@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "pnpm --filter @forge/core build && next build",
     "start": "next start",
     "typegen": "next typegen",
     "test": "vitest run --config tests.config.ts",
