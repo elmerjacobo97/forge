@@ -12,6 +12,7 @@ Forge es browser-only (ver `AGENTS.md`): nada de Tauri/Rust/native-IPC. Stack ac
 - **Resources** — enlaces viven en InsForge con RLS por usuario; web y CLI comparten filas.
 - **Dev Board** — kanban con time tracking, analítica y CLI (`forge-cli ticket ...`).
 - **Notes** — base de conocimiento personal (markdown, tags, proyecto opcional); web, CLI y MCP, con skill `forge-notes`.
+- **Journal** — bitácora semanal de entradas con tipo, junto a reuniones y tickets por día; web, CLI y MCP, con skills `forge-journal` y `forge-weekly`.
 - **Ideas** — captura de ideas con estado, categoría, tags y enlaces (web + CLI).
 - **Uptime Monitor** — chequeos programados, latencia, historial y alertas Telegram/Slack.
 - **Webhook Inspector** — URLs temporales con captura e inspección de requests.

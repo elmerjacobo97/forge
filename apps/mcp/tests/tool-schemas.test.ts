@@ -3,12 +3,14 @@ import { z } from "zod";
 import {
   activityReportInput,
   addTicketCommentInput,
+  createJournalEntryInput,
   createNoteInput,
   createProjectInput,
   createResourceInput,
   createTicketInput,
   getProjectInput,
   getTicketInput,
+  journalEntryIdInput,
   listNotesInput,
   listResourcesInput,
   listTicketsInput,
@@ -17,11 +19,13 @@ import {
   noteIdInput,
   resourceIdInput,
   ticketIdInput,
+  updateJournalEntryInput,
   updateNoteInput,
   updateResourceInput,
   updateTicketInput,
   upsertProjectFlowInput,
   upsertProjectModuleInput,
+  weekLogInput,
 } from "../src/tool-schemas.js";
 
 describe("activityReportInput", () => {
@@ -392,5 +396,44 @@ describe("project map inputs", () => {
     expect(schema.safeParse({ ...flow, steps: [] }).success).toBe(false);
     expect(schema.safeParse({ ...flow, steps: Array(21).fill(step) }).success).toBe(false);
     expect(schema.safeParse({ ...flow, steps: [{ ...step, kind: "cron" }] }).success).toBe(false);
+  });
+});
+
+describe("journal inputs", () => {
+  const projectId = "92acfbba-6bc4-456a-96eb-965ce5b090fd";
+
+  it("accepts a valid create and rejects bad kind, body and project id", () => {
+    const schema = z.object(createJournalEntryInput);
+    expect(schema.safeParse({ kind: "meeting", body: "Met the client" }).success).toBe(true);
+    expect(
+      schema.safeParse({ kind: "task", body: "Fix", entryDate: "2026-11-10", projectId }).success,
+    ).toBe(true);
+    expect(schema.safeParse({ kind: "call", body: "x" }).success).toBe(false);
+    expect(schema.safeParse({ kind: "task", body: "" }).success).toBe(false);
+    expect(schema.safeParse({ kind: "task", body: "a".repeat(2001) }).success).toBe(false);
+    expect(schema.safeParse({ kind: "task", body: "x", projectId: "nope" }).success).toBe(false);
+  });
+
+  it("requires entryId for delete", () => {
+    expect(z.object(journalEntryIdInput).safeParse({}).success).toBe(false);
+    expect(z.object(journalEntryIdInput).safeParse({ entryId: "e1" }).success).toBe(true);
+  });
+
+  it("rejects an update without fields and accepts a null project id", () => {
+    expect(updateJournalEntryInput.safeParse({ entryId: "e1" }).success).toBe(false);
+    expect(updateJournalEntryInput.safeParse({ entryId: "e1", projectId: null }).success).toBe(
+      true,
+    );
+    expect(updateJournalEntryInput.safeParse({ entryId: "e1", extra: 1 }).success).toBe(false);
+  });
+
+  it("requires a Monday and a valid time zone for the week log", () => {
+    const schema = z.object(weekLogInput);
+    expect(schema.safeParse({ weekStart: "2026-11-09" }).success).toBe(true);
+    expect(schema.safeParse({ weekStart: "2026-11-10" }).success).toBe(false);
+    expect(schema.safeParse({ weekStart: "2026-11-09", timeZone: "Mars/Base" }).success).toBe(
+      false,
+    );
+    expect(schema.safeParse({ weekStart: "2026-11-09", projectId: "nope" }).success).toBe(false);
   });
 });

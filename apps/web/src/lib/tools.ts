@@ -2,6 +2,7 @@ import type { IconSvgElement } from "@hugeicons/react";
 import {
   Activity01Icon,
   Bookmark01Icon,
+  BookOpen01Icon,
   Calendar03Icon,
   Idea01Icon,
   LayoutThreeColumnIcon,
@@ -42,6 +43,14 @@ export const tools: ToolDef[] = [
     name: "Ideas",
     description: "Capture and track product, app, and business ideas",
     icon: Idea01Icon,
+    category: "Productivity",
+  },
+  {
+    id: "journal",
+    path: "/journal",
+    name: "Journal",
+    description: "Weekly log of entries, meetings, and ticket activity",
+    icon: BookOpen01Icon,
     category: "Productivity",
   },
   {

@@ -1,8 +1,10 @@
 import type { InsForgeClient } from "@insforge/sdk";
 import {
+  DEFAULT_TIME_ZONE,
   createDevBoardService,
   createForgeClient,
   createIdeasService,
+  createJournalService,
   createNotesService,
   createProjectMapService,
   createProjectsService,
@@ -93,6 +95,15 @@ export async function createAuthedIdeasService() {
 export async function createAuthedNotesService() {
   const { client } = await createAuthedClient();
   return createNotesService({ client });
+}
+
+export function journalTimeZone(): string {
+  return process.env.FORGE_TIME_ZONE || DEFAULT_TIME_ZONE;
+}
+
+export async function createAuthedJournalService() {
+  const { client } = await createAuthedClient();
+  return createJournalService({ client, timeZone: journalTimeZone() });
 }
 
 export async function createAuthedDevBoardService() {

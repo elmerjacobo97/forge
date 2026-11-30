@@ -277,6 +277,54 @@ export type NoteListOptions = ListOptions & {
   projectId?: string;
 };
 
+export const JOURNAL_KINDS = ["meeting", "task", "other"] as const;
+export type JournalKind = (typeof JOURNAL_KINDS)[number];
+
+export type JournalEntry = {
+  id: string;
+  entryDate: string;
+  kind: JournalKind;
+  body: string;
+  projectId: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type JournalEntryCreateInput = {
+  entryDate?: string;
+  kind: JournalKind;
+  body: string;
+  projectId?: string | null;
+};
+
+export type JournalEntryUpdateInput = Partial<JournalEntryCreateInput>;
+
+export type WeekLogInput = {
+  weekStart: string;
+  timeZone?: string;
+  projectId?: string;
+};
+
+export type WeekLogMeeting = {
+  id: string;
+  title: string;
+  meetingAt: string;
+  project: { id: string; name: string } | null;
+};
+
+export type WeekLogDay = {
+  date: string;
+  entries: JournalEntry[];
+  meetings: WeekLogMeeting[];
+  tickets: ActivityTicket[];
+};
+
+export type WeekLog = {
+  weekStart: string;
+  weekEnd: string;
+  days: WeekLogDay[];
+};
+
 export type ListOptions = {
   limit?: number;
   offset?: number;

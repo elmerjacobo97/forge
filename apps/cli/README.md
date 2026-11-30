@@ -176,6 +176,19 @@ forge-cli note update <id> --clear-project
 forge-cli note delete <id>
 ```
 
+## Journal
+
+```bash
+forge-cli journal week                          # current week, Monday to Sunday
+forge-cli journal week --week 2026-11-09 --project-id <id> --json
+forge-cli journal add --kind meeting --body "Sync with the client" --date 2026-11-10
+forge-cli journal update <id> --body "Sync with the client and design"
+forge-cli journal update <id> --clear-project
+forge-cli journal delete <id>
+```
+
+`--kind` is `meeting`, `task` or `other`. The week uses `FORGE_TIME_ZONE` (default `America/Lima`) to decide which day a meeting or ticket event falls on; `--time-zone` overrides it.
+
 `--content` is markdown. Tags are stored lowercase. `list --q` searches title,
 content and exact tag. Notes sync to the InsForge `notes` table (same as the web
 `/notes` tool). `--json` applies to `add|list|get|update|delete`.

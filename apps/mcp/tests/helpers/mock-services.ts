@@ -1,5 +1,13 @@
 import { vi, type Mock } from "vitest";
-import type { Note, Project, Resource, Ticket, TicketComment, TicketEvent } from "@forge/core";
+import type {
+  JournalEntry,
+  Note,
+  Project,
+  Resource,
+  Ticket,
+  TicketComment,
+  TicketEvent,
+} from "@forge/core";
 import type { ForgeServices } from "../../src/services.js";
 
 export interface MockServices {
@@ -21,6 +29,7 @@ export interface MockServices {
   activity: { listEvents: Mock; listCommentsInRange: Mock };
   resources: { list: Mock; get: Mock; create: Mock; update: Mock; delete: Mock };
   notes: { list: Mock; get: Mock; create: Mock; update: Mock; delete: Mock };
+  journal: { weekLog: Mock; get: Mock; create: Mock; update: Mock; delete: Mock };
   projectMap: {
     getMap: Mock;
     getFlow: Mock;
@@ -58,6 +67,13 @@ export function createMockServices(): MockServices {
     },
     notes: {
       list: vi.fn(),
+      get: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
+    },
+    journal: {
+      weekLog: vi.fn(),
       get: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
@@ -144,5 +160,18 @@ export function event(id: string, ticketId: string, occurredAt: string): TicketE
     fromColumn: "todo",
     toColumn: "in_progress",
     occurredAt,
+  };
+}
+
+export function journalEntry(id: string, overrides: Partial<JournalEntry> = {}): JournalEntry {
+  return {
+    id,
+    entryDate: "2026-11-10",
+    kind: "task",
+    body: "body",
+    projectId: null,
+    createdAt: "2026-11-10T12:00:00.000Z",
+    updatedAt: "2026-11-10T12:00:00.000Z",
+    ...overrides,
   };
 }

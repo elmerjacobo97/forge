@@ -1,6 +1,7 @@
 import { resourceForgeUrl } from "@forge/core";
 import type {
   Idea,
+  JournalEntry,
   NextTicketContext,
   Note,
   Project,
@@ -10,6 +11,7 @@ import type {
   Resource,
   Ticket,
   TicketComment,
+  WeekLog,
 } from "@forge/core";
 
 function formatDuration(ms: number): string {
@@ -334,6 +336,69 @@ export function writeNoteOutput(note: Note, json: boolean): void {
 
 export function writeNoteListOutput(notes: Note[], json: boolean): void {
   process.stdout.write(json ? formatNoteListJson(notes) : `${formatNoteListText(notes)}\n`);
+}
+
+export function formatJournalEntryText(entry: JournalEntry): string {
+  return (
+    `id:          ${entry.id}\n` +
+    `date:        ${entry.entryDate}\n` +
+    `kind:        ${entry.kind}\n` +
+    `projectId:   ${entry.projectId ?? "(none)"}\n` +
+    `body:        ${entry.body}`
+  );
+}
+
+export function formatJournalEntryJson(entry: JournalEntry): string {
+  return `${JSON.stringify(entry, null, 2)}\n`;
+}
+
+export function writeJournalEntryOutput(entry: JournalEntry, json: boolean): void {
+  process.stdout.write(json ? formatJournalEntryJson(entry) : `${formatJournalEntryText(entry)}\n`);
+}
+
+function weekdayLabel(date: string): string {
+  const weekday = new Date(`${date}T00:00:00.000Z`).toLocaleDateString("en-US", {
+    weekday: "short",
+    timeZone: "UTC",
+  });
+  return `${weekday} ${date}`;
+}
+
+function pluralize(count: number, singular: string): string {
+  return `${count} ${count === 1 ? singular : `${singular}s`}`;
+}
+
+export function formatWeekLogText(log: WeekLog): string {
+  const days = log.days.map((day) => {
+    const lines = [
+      ...day.entries.map((entry) => `  [${entry.kind}] ${entry.body}  (id: ${entry.id})`),
+      ...day.meetings.map(
+        (meeting) =>
+          `  meeting: ${meeting.title}` + (meeting.project ? ` (${meeting.project.name})` : ""),
+      ),
+      ...day.tickets.map(({ ticket, project, events, comments }) => {
+        const activity = [
+          ...(events.length > 0 ? [pluralize(events.length, "move")] : []),
+          ...(comments.length > 0 ? [pluralize(comments.length, "comment")] : []),
+        ].join(", ");
+        return (
+          `  ticket: ${ticket.title} [${ticket.column}]` +
+          (project ? ` (${project.name})` : "") +
+          (activity ? ` — ${activity}` : "")
+        );
+      }),
+    ];
+    return [weekdayLabel(day.date), ...(lines.length > 0 ? lines : ["  (nothing)"])].join("\n");
+  });
+  return [`Week ${log.weekStart} to ${log.weekEnd}`, ...days].join("\n\n");
+}
+
+export function formatWeekLogJson(log: WeekLog): string {
+  return `${JSON.stringify(log, null, 2)}\n`;
+}
+
+export function writeWeekLogOutput(log: WeekLog, json: boolean): void {
+  process.stdout.write(json ? formatWeekLogJson(log) : `${formatWeekLogText(log)}\n`);
 }
 
 export function formatProjectMapText(map: ProjectMap): string {

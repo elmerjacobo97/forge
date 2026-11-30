@@ -1,6 +1,9 @@
 import {
   COLUMNS,
   PRIORITIES,
+  journalEntryCreateSchema,
+  journalEntryUpdateSchema,
+  weekLogInputSchema,
   noteCreateSchema,
   noteUpdateSchema,
   normalizeTags,
@@ -324,3 +327,38 @@ export const upsertProjectFlowInput = {
   steps: flowShape.steps,
   commit: flowShape.commit,
 };
+
+const journalCreateShape = journalEntryCreateSchema.shape;
+const journalUpdateShape = journalEntryUpdateSchema.shape;
+const journalEntryIdSchema = z.string().trim().min(1, "Journal entry id is required.");
+
+export const weekLogInput = {
+  weekStart: weekLogInputSchema.shape.weekStart.describe("Monday of the week, YYYY-MM-DD."),
+  timeZone: weekLogInputSchema.shape.timeZone,
+  projectId: weekLogInputSchema.shape.projectId,
+};
+
+export const journalEntryIdInput = {
+  entryId: journalEntryIdSchema,
+};
+
+export const createJournalEntryInput = {
+  entryDate: journalCreateShape.entryDate,
+  kind: journalCreateShape.kind,
+  body: journalCreateShape.body,
+  projectId: journalCreateShape.projectId,
+};
+
+export const updateJournalEntryInput = z
+  .strictObject({
+    entryId: journalEntryIdSchema,
+    entryDate: journalUpdateShape.entryDate,
+    kind: journalUpdateShape.kind,
+    body: journalUpdateShape.body,
+    projectId: journalUpdateShape.projectId,
+  })
+  .refine(
+    (value) =>
+      Object.entries(value).some(([key, field]) => key !== "entryId" && field !== undefined),
+    { message: "Provide at least one field to update." },
+  );

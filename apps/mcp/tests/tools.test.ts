@@ -5,12 +5,14 @@ import {
   ticketForgeUrl,
 } from "@forge/core";
 import { describe, expect, it } from "vitest";
+import { toToolError } from "../src/tool-result.js";
 import { createToolHandlers } from "../src/tools.js";
 import {
   asForgeServices,
   comment,
   createMockServices,
   event,
+  journalEntry,
   project,
   note,
   resource,
@@ -652,5 +654,62 @@ describe("project map handlers", () => {
       slug: "create",
     });
     expect(services.projectMap.deleteFlow).toHaveBeenCalledWith("p1", "create");
+  });
+});
+
+describe("journal handlers", () => {
+  it("reads the week log through the service", async () => {
+    const services = createMockServices();
+    const log = { weekStart: "2026-11-09", weekEnd: "2026-11-15", days: [] };
+    services.journal.weekLog.mockResolvedValue(log);
+    const handlers = createToolHandlers(asForgeServices(services));
+
+    await expect(handlers.weekLog({ weekStart: "2026-11-09", projectId: "p1" })).resolves.toEqual(
+      log,
+    );
+    expect(services.journal.weekLog).toHaveBeenCalledWith({
+      weekStart: "2026-11-09",
+      projectId: "p1",
+    });
+  });
+
+  it("creates an entry through the service", async () => {
+    const services = createMockServices();
+    const input = { kind: "meeting" as const, body: "Met the client", entryDate: "2026-11-10" };
+    services.journal.create.mockResolvedValue(journalEntry("e1", input));
+    const handlers = createToolHandlers(asForgeServices(services));
+
+    await expect(handlers.createJournalEntry(input)).resolves.toEqual(journalEntry("e1", input));
+    expect(services.journal.create).toHaveBeenCalledWith(input);
+  });
+
+  it("updates an entry without sending the id as a field", async () => {
+    const services = createMockServices();
+    services.journal.update.mockResolvedValue(journalEntry("e1", { projectId: null }));
+    const handlers = createToolHandlers(asForgeServices(services));
+
+    await handlers.updateJournalEntry({ entryId: "e1", projectId: null });
+    expect(services.journal.update).toHaveBeenCalledWith("e1", { projectId: null });
+  });
+
+  it("deletes an entry and returns its id", async () => {
+    const services = createMockServices();
+    services.journal.delete.mockResolvedValue(undefined);
+    const handlers = createToolHandlers(asForgeServices(services));
+
+    await expect(handlers.deleteJournalEntry({ entryId: "e1" })).resolves.toEqual({ id: "e1" });
+    expect(services.journal.delete).toHaveBeenCalledWith("e1");
+  });
+
+  it("surfaces a missing entry as a tool error", async () => {
+    const services = createMockServices();
+    services.journal.delete.mockRejectedValue(new Error("Journal entry not found."));
+    const handlers = createToolHandlers(asForgeServices(services));
+
+    const error = await handlers.deleteJournalEntry({ entryId: "missing" }).catch(toToolError);
+    expect(error).toEqual({
+      content: [{ type: "text", text: "Journal entry not found." }],
+      isError: true,
+    });
   });
 });

@@ -24,6 +24,8 @@ export interface DevBoardMockOptions {
   projects?: Row[];
   comments?: Row[];
   events?: Row[];
+  entries?: Row[];
+  meetings?: Row[];
   rpc?: (name: string, params: Record<string, unknown>) => MockResponse;
 }
 
@@ -54,6 +56,8 @@ export function createDevBoardMockClient(options: DevBoardMockOptions = {}) {
     if (table === "dev_board_projects") return options.projects ?? [];
     if (table === "dev_board_ticket_comments") return options.comments ?? [];
     if (table === "dev_board_events") return options.events ?? [];
+    if (table === "journal_entries") return options.entries ?? [];
+    if (table === "meetings") return options.meetings ?? [];
     return [];
   }
 

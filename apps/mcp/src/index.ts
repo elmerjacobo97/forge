@@ -10,11 +10,13 @@ import {
   adjustTicketTimeInput,
   addTicketCommentInput,
   createProjectInput,
+  createJournalEntryInput,
   createNoteInput,
   createResourceInput,
   createTicketInput,
   getProjectInput,
   getTicketInput,
+  journalEntryIdInput,
   listNotesInput,
   listResourcesInput,
   listTicketsInput,
@@ -25,11 +27,13 @@ import {
   projectMapInput,
   resourceIdInput,
   ticketIdInput,
+  updateJournalEntryInput,
   updateNoteInput,
   updateResourceInput,
   updateTicketInput,
   upsertProjectFlowInput,
   upsertProjectModuleInput,
+  weekLogInput,
 } from "./tool-schemas.js";
 import { toToolError, toToolResult } from "./tool-result.js";
 import { createToolHandlers, type ToolHandlers } from "./tools.js";
@@ -53,6 +57,7 @@ export class ForgeMcp extends McpAgent<Env> {
         const services = createForgeServices(
           { url: this.env.INSFORGE_URL, anonKey: this.env.INSFORGE_ANON_KEY },
           accessToken,
+          this.env.FORGE_TIME_ZONE,
         );
         return toToolResult(await execute(createToolHandlers(services)));
       } catch (error) {
@@ -308,6 +313,45 @@ export class ForgeMcp extends McpAgent<Env> {
         inputSchema: noteIdInput,
       },
       (args) => run((handlers) => handlers.deleteNote(args)),
+    );
+
+    this.server.registerTool(
+      "forge_week_log",
+      {
+        description:
+          "Read one calendar week (Monday to Sunday) of the user's journal. Returns exactly 7 days; each has the user's journal entries, the meetings held that day, and the tickets with activity that day (only that day's moves and comments; backlog tickets are left out). weekStart must be a Monday (YYYY-MM-DD). timeZone defaults to the Forge time zone; projectId limits entries, meetings and tickets to one project. Use it to write the weekly summary.",
+        inputSchema: weekLogInput,
+      },
+      (args) => run((handlers) => handlers.weekLog(args)),
+    );
+
+    this.server.registerTool(
+      "forge_create_journal_entry",
+      {
+        description:
+          "Add one journal entry: a short line about what the user did on a day. Requires kind (meeting, task or other) and body (up to 2000 characters). entryDate (YYYY-MM-DD) defaults to today and may be in the past, for example to log Tuesday's work on Friday. projectId is optional: omit it for global entries, set it only when the user names the project. Use only what the user said: do not invent entries or details. Use Meetings, not this, when a meeting has context and decisions.",
+        inputSchema: createJournalEntryInput,
+      },
+      (args) => run((handlers) => handlers.createJournalEntry(args)),
+    );
+
+    this.server.registerTool(
+      "forge_update_journal_entry",
+      {
+        description:
+          "Update a journal entry. Supported fields are entryDate, kind, body, and projectId (null unlinks the project). At least one field is required.",
+        inputSchema: updateJournalEntryInput,
+      },
+      (args) => run((handlers) => handlers.updateJournalEntry(args)),
+    );
+
+    this.server.registerTool(
+      "forge_delete_journal_entry",
+      {
+        description: "Delete a journal entry by id. Returns the deleted id. Cannot be undone.",
+        inputSchema: journalEntryIdInput,
+      },
+      (args) => run((handlers) => handlers.deleteJournalEntry(args)),
     );
 
     this.server.registerTool(

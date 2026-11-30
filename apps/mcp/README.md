@@ -38,6 +38,10 @@ Full from-scratch walkthrough (accounts, OAuth App, KV, secrets, deploy, clients
 | `forge_create_note`           | `{ title, content, tags?, projectId? }` (`content` is markdown; tags are stored lowercase; omit `projectId` for global notes)                                                                             | `Note`                                                       |
 | `forge_update_note`           | `{ noteId, title?, content?, projectId? \| null, tags? \| addTags? \| removeTags? }` (at least one field; `tags` cannot combine with `addTags`/`removeTags`)                                              | `Note`                                                       |
 | `forge_delete_note`           | `{ noteId }`                                                                                                                                                                                              | `{ id }`                                                     |
+| `forge_week_log`              | `{ weekStart, timeZone?, projectId? }` (`weekStart` must be a Monday, `YYYY-MM-DD`; returns 7 days, each with `entries`, `meetings`, and `tickets` active that day; backlog excluded)                     | `WeekLog`                                                    |
+| `forge_create_journal_entry`  | `{ kind, body, entryDate?, projectId? }` (`kind`: `meeting`, `task`, `other`; `body` up to 2000 characters; `entryDate` defaults to today and may be in the past)                                         | `JournalEntry`                                               |
+| `forge_update_journal_entry`  | `{ entryId, entryDate?, kind?, body?, projectId? \| null }` (at least one field)                                                                                                                          | `JournalEntry`                                               |
+| `forge_delete_journal_entry`  | `{ entryId }`                                                                                                                                                                                             | `{ id }`                                                     |
 | `forge_get_project_map`       | `{ projectId }`                                                                                                                                                                                           | `{ modules, flows }` (flows are summaries with `stepCount`)  |
 | `forge_get_project_flow`      | `{ projectId, slug }`                                                                                                                                                                                     | `ProjectFlow` (with `steps`)                                 |
 | `forge_upsert_project_module` | `{ projectId, slug, name, description?, dependsOn? }` (replaces by slug; `dependsOn` must be existing module slugs, not its own)                                                                          | `ProjectModule`                                              |
@@ -64,6 +68,7 @@ Create `apps/mcp/.dev.vars` (ignored by git, see `.dev.vars.example`):
 INSFORGE_URL="https://<project>.insforge.app"
 INSFORGE_ANON_KEY="anon_..."
 FORGE_REFRESH_TOKEN="..."
+FORGE_TIME_ZONE="America/Lima"
 ```
 
 The refresh token comes from the CLI login:

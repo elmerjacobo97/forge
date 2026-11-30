@@ -11,6 +11,9 @@ import type {
   ActivityReport,
   ColumnId,
   NextTicketContext,
+  JournalEntry,
+  JournalEntryCreateInput,
+  JournalEntryUpdateInput,
   Note,
   NoteCreateInput,
   NoteListOptions,
@@ -30,6 +33,8 @@ import type {
   TicketComment,
   TicketCreateInput,
   TicketUpdateInput,
+  WeekLog,
+  WeekLogInput,
 } from "@forge/core";
 import type { ForgeServices } from "./services.js";
 
@@ -219,6 +224,22 @@ export function createToolHandlers(services: ForgeServices) {
     createNote: (input: NoteCreateInput): Promise<Note> => services.notes.create(input),
 
     updateNote,
+
+    weekLog: (input: WeekLogInput): Promise<WeekLog> => services.journal.weekLog(input),
+
+    createJournalEntry: (input: JournalEntryCreateInput): Promise<JournalEntry> =>
+      services.journal.create(input),
+
+    updateJournalEntry: ({
+      entryId,
+      ...fields
+    }: JournalEntryUpdateInput & { entryId: string }): Promise<JournalEntry> =>
+      services.journal.update(entryId, fields),
+
+    deleteJournalEntry: async ({ entryId }: { entryId: string }): Promise<{ id: string }> => {
+      await services.journal.delete(entryId);
+      return { id: entryId };
+    },
 
     deleteNote: async ({ noteId }: { noteId: string }): Promise<{ id: string }> => {
       await services.notes.delete(noteId);

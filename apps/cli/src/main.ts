@@ -1,5 +1,6 @@
 import { runIdea } from "./commands/idea.js";
 import { runInit } from "./commands/init.js";
+import { runJournal } from "./commands/journal.js";
 import { runLogin } from "./commands/login.js";
 import { runLogout } from "./commands/logout.js";
 import { runNote } from "./commands/note.js";
@@ -26,6 +27,7 @@ Commands:
   bookmark  Alias for resource
   idea      Manage ideas (create|list|get|update|delete)
   note      Manage notes (add|list|get|update|delete)
+  journal   Weekly journal (week|add|update|delete)
   project   Manage Dev Board projects (create|list|get|update|delete|map)
   ticket    Manage Dev Board tickets (create|list|get|update|delete|move|next|comment|comments|report)
 
@@ -73,6 +75,9 @@ async function main(argv: string[]): Promise<void> {
       return;
     case "note":
       await runNote(rest);
+      return;
+    case "journal":
+      await runJournal(rest);
       return;
     case "project":
       await runProject(rest);

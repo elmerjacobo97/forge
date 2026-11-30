@@ -6,12 +6,13 @@
 
 - **Stack:** Next.js 16 (App Router, Server Components, Server Actions) + React 19 + InsForge (Postgres con RLS). Tailwind 4 + shadcn/ui.
 - **Sin TanStack Query:** el server-state se maneja con lecturas en servidor, Server Actions para mutaciones y Route Handlers para polling/paginación de cliente.
-- **Tools activas (7):** Dev Board, Meetings, Ideas, Notes, Resources, Webhook Inspector y Uptime Monitor.
+- **Tools activas (8):** Dev Board, Meetings, Ideas, Notes, Journal, Resources, Webhook Inspector y Uptime Monitor.
 - **Limpieza actual:** se quitaron utilidades de navegador, AI generation y Settings. Bookmarks pasa a Resources; su migración conserva links y elimina filas del Resources anterior. Webhook Inspector y Uptime Monitor permanecen intactos.
-- **Tests:** 689 tests con Vitest en core, web, CLI y MCP.
+- **Tests:** 888 tests con Vitest en core, web, CLI y MCP.
 
 ## Hecho en la última pasada
 
+- Bitácora semanal (SPEC 33): entradas diarias con tipo en una lista lun–dom junto a reuniones y tickets; web `/journal`, CLI `forge-cli journal` y MCP `forge_week_log` (skills `forge-journal` y `forge-weekly`).
 - Mapas de flujo por proyecto (SPEC 32): módulos y flujos paso a paso que el agente escribe por MCP y CLI (skill `forge-flows`) y que se leen en `/dev-board/[projectId]/flows`.
 - Poda de herramientas y dependencias huérfanas.
 - Resources ahora comparte una tabla y un contrato entre web y CLI; `bookmark` sigue como alias.
