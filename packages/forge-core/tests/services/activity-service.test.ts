@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createActivityService, mapRowToTicketEvent } from "../../src/activity-service.js";
-import { createDevBoardMockClient, type DevBoardMockCall } from "../helpers/insforge-client.js";
+import { createDevBoardMockClient, type DevBoardMockCall } from "../helpers/supabase-client.js";
 
 type Overrides = Record<string, unknown>;
 

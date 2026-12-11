@@ -1,5 +1,5 @@
-import type { InsForgeClient } from "@insforge/sdk";
-import { asRecord, asRows, stringField, throwIfError } from "./insforge-data.js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { asRecord, asRows, stringField, throwIfError } from "./supabase-data.js";
 import { RESOURCE_CATEGORIES } from "./types.js";
 import type {
   Resource,
@@ -53,11 +53,11 @@ function toResourcePayload(input: ResourceCreateInput) {
   };
 }
 
-export type ResourcesServiceDeps = { client: InsForgeClient };
+export type ResourcesServiceDeps = { client: SupabaseClient };
 
 export function createResourcesService({ client }: ResourcesServiceDeps) {
   async function get(id: string): Promise<Resource> {
-    const response = await client.database.from(TABLE).select(COLUMNS).eq("id", id).maybeSingle();
+    const response = await client.from(TABLE).select(COLUMNS).eq("id", id).maybeSingle();
     throwIfError(response.error, "Failed to get resource.");
     const data: unknown = response.data;
     if (data === null) throw new Error("Resource not found.");
@@ -66,7 +66,7 @@ export function createResourcesService({ client }: ResourcesServiceDeps) {
 
   return {
     async list(options: ResourceListOptions = {}): Promise<Resource[]> {
-      let query = client.database.from(TABLE).select(COLUMNS);
+      let query = client.from(TABLE).select(COLUMNS);
       if (options.category !== undefined) {
         query = query.eq("category", options.category);
       }
@@ -84,7 +84,7 @@ export function createResourcesService({ client }: ResourcesServiceDeps) {
     get,
 
     async create(input: ResourceCreateInput): Promise<Resource> {
-      const response = await client.database
+      const response = await client
         .from(TABLE)
         .insert([toResourcePayload(input)])
         .select(COLUMNS)
@@ -106,7 +106,7 @@ export function createResourcesService({ client }: ResourcesServiceDeps) {
       }
 
       await get(id);
-      const response = await client.database
+      const response = await client
         .from(TABLE)
         .update(changes)
         .eq("id", id)
@@ -119,7 +119,7 @@ export function createResourcesService({ client }: ResourcesServiceDeps) {
 
     async delete(id: string): Promise<void> {
       await get(id);
-      const response = await client.database.from(TABLE).delete().eq("id", id);
+      const response = await client.from(TABLE).delete().eq("id", id);
       throwIfError(response.error, "Failed to delete resource.");
     },
   };

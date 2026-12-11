@@ -41,9 +41,7 @@ export function getLatencyRangeConfig(range: LatencyRange): RangeBucketConfig {
 }
 
 function alignBucketStart(timestampMs: number, bucketMs: number): number {
-  return (
-    BUCKET_ORIGIN_MS + Math.floor((timestampMs - BUCKET_ORIGIN_MS) / bucketMs) * bucketMs
-  );
+  return BUCKET_ORIGIN_MS + Math.floor((timestampMs - BUCKET_ORIGIN_MS) / bucketMs) * bucketMs;
 }
 
 export function formatLatencyAxisLabel(iso: string, range: LatencyRange): string {

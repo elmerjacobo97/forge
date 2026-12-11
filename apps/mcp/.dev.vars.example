@@ -1,4 +1,4 @@
-INSFORGE_URL=""
-INSFORGE_ANON_KEY=""
+SUPABASE_URL="https://<project>.supabase.co"
+SUPABASE_PUBLISHABLE_KEY="sb_publishable_..."
 FORGE_REFRESH_TOKEN=""
 FORGE_TIME_ZONE="America/Lima"

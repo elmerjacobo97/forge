@@ -1,7 +1,7 @@
 {
   "name": "@codigoconelmer/forge-cli",
   "version": "0.15.0",
-  "description": "CLI for Forge resources, ideas, and Dev Board against InsForge",
+  "description": "CLI for Forge resources, ideas, and Dev Board against Supabase",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -35,7 +35,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@insforge/sdk": "1.4.5",
+    "@supabase/supabase-js": "2.120.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {

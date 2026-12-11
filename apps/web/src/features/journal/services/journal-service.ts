@@ -9,7 +9,7 @@ import {
   type WeekLog,
 } from "@forge/core";
 
-import { createInsForgeServerClient } from "@/lib/insforge/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export function journalTimeZone(): string {
   return process.env.FORGE_TIME_ZONE || DEFAULT_TIME_ZONE;
@@ -21,7 +21,7 @@ export function todayInJournalZone(): string {
 
 async function core() {
   return createJournalService({
-    client: await createInsForgeServerClient(),
+    client: await createSupabaseServerClient(),
     timeZone: journalTimeZone(),
   });
 }

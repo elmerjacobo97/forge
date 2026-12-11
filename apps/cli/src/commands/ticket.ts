@@ -1,4 +1,4 @@
-import { createAuthedClient, createAuthedDevBoardService } from "../insforge.js";
+import { createAuthedClient, createAuthedDevBoardService } from "../supabase.js";
 import { getFlagValue, getFlagValues, getPositionals, hasFlag } from "../flags.js";
 import {
   writeCommentListOutput,

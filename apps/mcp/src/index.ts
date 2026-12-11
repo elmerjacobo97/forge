@@ -43,7 +43,7 @@ export class ForgeMcp extends McpAgent<Env> {
 
   async init() {
     const session = createForgeSession({
-      config: { url: this.env.INSFORGE_URL, anonKey: this.env.INSFORGE_ANON_KEY },
+      config: { url: this.env.SUPABASE_URL, anonKey: this.env.SUPABASE_PUBLISHABLE_KEY },
       seedRefreshToken: this.env.FORGE_REFRESH_TOKEN,
       store: {
         get: (key) => this.ctx.storage.get<string>(key),
@@ -55,7 +55,7 @@ export class ForgeMcp extends McpAgent<Env> {
       try {
         const accessToken = await session.getAccessToken();
         const services = createForgeServices(
-          { url: this.env.INSFORGE_URL, anonKey: this.env.INSFORGE_ANON_KEY },
+          { url: this.env.SUPABASE_URL, anonKey: this.env.SUPABASE_PUBLISHABLE_KEY },
           accessToken,
           this.env.FORGE_TIME_ZONE,
         );

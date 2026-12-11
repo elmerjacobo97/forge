@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const cookies = vi.hoisted(() => vi.fn());
+const createSupabaseServerClient = vi.hoisted(() => vi.fn());
 const signInWithOAuth = vi.hoisted(() => vi.fn());
 const signInWithPassword = vi.hoisted(() => vi.fn());
 const signOut = vi.hoisted(() => vi.fn());
@@ -12,9 +13,7 @@ const redirect = vi.hoisted(() =>
 
 vi.mock("next/headers", () => ({ cookies }));
 vi.mock("next/navigation", () => ({ redirect }));
-vi.mock("@insforge/sdk/ssr", () => ({
-  createAuthActions: () => ({ signInWithOAuth, signInWithPassword, signOut }),
-}));
+vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient }));
 
 import { signInAction, signInWithGitHubAction, signOutAction } from "./actions";
 
@@ -23,13 +22,16 @@ const cookieStore = { set: vi.fn() };
 beforeEach(() => {
   vi.clearAllMocks();
   cookies.mockResolvedValue(cookieStore);
+  createSupabaseServerClient.mockResolvedValue({
+    auth: { signInWithOAuth, signInWithPassword, signOut },
+  });
   process.env.NEXT_PUBLIC_APP_URL = "https://forge.example";
   signInWithOAuth.mockResolvedValue({
-    data: { url: "https://auth.insforge.app/oauth", codeVerifier: "pkce-verifier" },
+    data: { url: "https://hacenycunvzfvvnqcvpo.supabase.co/auth/v1/authorize" },
     error: null,
   });
   signInWithPassword.mockResolvedValue({ error: null });
-  signOut.mockResolvedValue(undefined);
+  signOut.mockResolvedValue({ error: null });
 });
 
 describe("signInAction", () => {
@@ -39,7 +41,7 @@ describe("signInAction", () => {
       message: "Enter a valid email and password.",
     });
     expect(signInWithPassword).not.toHaveBeenCalled();
-    expect(cookies).not.toHaveBeenCalled();
+    expect(createSupabaseServerClient).not.toHaveBeenCalled();
   });
 
   it("signs in and redirects only to a safe internal path", async () => {
@@ -72,23 +74,19 @@ describe("signOutAction", () => {
 });
 
 describe("signInWithGitHubAction", () => {
-  it("starts GitHub OAuth and stores only short-lived httpOnly flow cookies", async () => {
+  it("starts GitHub OAuth and stores only the short-lived redirect cookie", async () => {
     await expect(signInWithGitHubAction("/tickets?filter=open")).rejects.toThrow(
-      "REDIRECT:https://auth.insforge.app/oauth",
+      "REDIRECT:https://hacenycunvzfvvnqcvpo.supabase.co/auth/v1/authorize",
     );
 
-    expect(signInWithOAuth).toHaveBeenCalledWith("github", {
-      redirectTo: "https://forge.example/api/auth/callback",
-      skipBrowserRedirect: true,
+    expect(signInWithOAuth).toHaveBeenCalledWith({
+      provider: "github",
+      options: {
+        redirectTo: "https://forge.example/api/auth/callback",
+        skipBrowserRedirect: true,
+      },
     });
-    expect(cookieStore.set).toHaveBeenNthCalledWith(
-      1,
-      "insforge_code_verifier",
-      "pkce-verifier",
-      expect.objectContaining({ httpOnly: true, sameSite: "lax", path: "/", maxAge: 600 }),
-    );
-    expect(cookieStore.set).toHaveBeenNthCalledWith(
-      2,
+    expect(cookieStore.set).toHaveBeenCalledWith(
       "forge_oauth_redirect",
       "/tickets?filter=open",
       expect.objectContaining({ httpOnly: true, sameSite: "lax", path: "/", maxAge: 600 }),

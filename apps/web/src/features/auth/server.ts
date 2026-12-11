@@ -4,22 +4,23 @@ import { cache } from "react";
 
 import { profileAvatarUrl } from "@/features/auth/profile";
 import type { AuthUser } from "@/features/auth/types";
-import { createInsForgeServerClient } from "@/lib/insforge/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-function profileName(profile: unknown): string {
-  if (typeof profile !== "object" || profile === null || !("name" in profile)) return "Developer";
-  return typeof profile.name === "string" && profile.name ? profile.name : "Developer";
+function profileName(metadata: unknown): string {
+  if (typeof metadata !== "object" || metadata === null || !("name" in metadata))
+    return "Developer";
+  return typeof metadata.name === "string" && metadata.name ? metadata.name : "Developer";
 }
 
 export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
-  const insforge = await createInsForgeServerClient();
-  const { data, error } = await insforge.auth.getCurrentUser();
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return null;
 
   return {
     id: data.user.id,
-    email: data.user.email,
-    name: profileName(data.user.profile),
-    avatarUrl: profileAvatarUrl(data.user.profile),
+    email: data.user.email ?? "",
+    name: profileName(data.user.user_metadata),
+    avatarUrl: profileAvatarUrl(data.user.user_metadata),
   };
 });

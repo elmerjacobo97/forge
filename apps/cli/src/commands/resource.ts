@@ -3,7 +3,7 @@ import {
   parseResourceUpdateInput,
   RESOURCE_CATEGORIES,
 } from "@forge/core";
-import { createAuthedResourcesService } from "../insforge.js";
+import { createAuthedResourcesService } from "../supabase.js";
 import {
   getFlagValue,
   getPositionals,

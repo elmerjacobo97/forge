@@ -1,12 +1,12 @@
 # Forge
 
-Forge is a personal developer workspace: Dev Board, Meetings, Ideas, Notes, Resources for programming links, Uptime Monitor and Webhook Inspector. Web, CLI and MCP share the same InsForge data; Meetings is web only.
+Forge is a personal developer workspace: Dev Board, Meetings, Ideas, Notes, Resources for programming links, Uptime Monitor and Webhook Inspector. Web, CLI and MCP share the same Supabase data; Meetings is web only.
 
 ## Stack
 
 - **Web:** Next.js 16 (App Router, Server Components, Server Actions) + React 19 + strict TypeScript + Tailwind CSS 4 + shadcn/ui.
-- **Backend:** InsForge (Postgres with RLS, auth, storage, realtime).
-- **CLI:** `@codigoconelmer/forge-cli` (`forge-cli` binary) on the same InsForge project.
+- **Backend:** Supabase (Postgres with RLS, auth and realtime).
+- **CLI:** `@codigoconelmer/forge-cli` (`forge-cli` binary) on the same Supabase project.
 - **Approach:** browser-first, no Tauri, Rust or native IPC.
 
 ## Structure
@@ -15,7 +15,7 @@ Forge is a personal developer workspace: Dev Board, Meetings, Ideas, Notes, Reso
 apps/web        Next.js 16: routes in src/app, features in src/features
 apps/cli        forge-cli: resources, ideas, projects and tickets
 apps/mcp        Remote MCP: Dev Board tools
-migrations      InsForge schema (tables, RLS, RPCs)
+supabase/migrations  Supabase schema (tables, RLS, RPCs)
 docs            Product, roadmap and ideas
 specs           Feature specifications
 ```
@@ -45,7 +45,7 @@ Dev Board, Meetings, Ideas, Notes, Resources, Webhook Inspector and Uptime Monit
 ## CLI
 
 ```bash
-forge-cli init --from-web-env   # Configure against the InsForge project
+forge-cli init --from-web-env   # Configure against the Supabase project
 forge-cli login --email "<email>"
 forge-cli resource list --json
 forge-cli bookmark list --json  # compatible alias for resource

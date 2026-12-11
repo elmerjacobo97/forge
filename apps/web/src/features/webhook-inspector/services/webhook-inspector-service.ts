@@ -1,9 +1,7 @@
 import "server-only";
 
-import { createInsForgeServerClient } from "@/lib/insforge/server";
-import {
-  WEBHOOK_MAX_ENDPOINTS_PER_USER,
-} from "../constants";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { WEBHOOK_MAX_ENDPOINTS_PER_USER } from "../constants";
 import {
   createWebhookEndpointSchema,
   webhookEndpointRowSchema,
@@ -11,14 +9,10 @@ import {
   type CreateWebhookEndpointInput,
 } from "../schemas/webhook-inspector-schema";
 import type { WebhookEndpoint, WebhookEvent } from "../types";
-import {
-  assertCanCreateEndpoint,
-  buildEndpointExpiresAt,
-} from "../utils/limits";
+import { assertCanCreateEndpoint, buildEndpointExpiresAt } from "../utils/limits";
 import { generateWebhookToken } from "../utils/token";
 
-const ENDPOINT_COLUMNS =
-  "id,user_id,token,name,expires_at,created_at" as const;
+const ENDPOINT_COLUMNS = "id,user_id,token,name,expires_at,created_at" as const;
 const EVENT_COLUMNS =
   "id,endpoint_id,method,path,headers,body,body_truncated,source_ip,user_agent,received_at" as const;
 
@@ -59,7 +53,7 @@ function toEvent(value: unknown): WebhookEvent {
 }
 
 async function countActiveEndpoints(
-  database: Awaited<ReturnType<typeof createInsForgeServerClient>>["database"],
+  database: Awaited<ReturnType<typeof createSupabaseServerClient>>,
   nowIso: string,
 ): Promise<number> {
   const { count, error } = await database
@@ -73,8 +67,8 @@ async function countActiveEndpoints(
 export const webhookInspectorService = {
   async listEndpoints(userId?: string): Promise<WebhookEndpoint[]> {
     requireUser(userId);
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("webhook_endpoints")
       .select(ENDPOINT_COLUMNS)
       .order("created_at", { ascending: false });
@@ -88,18 +82,15 @@ export const webhookInspectorService = {
   ): Promise<WebhookEndpoint> {
     requireUser(userId);
     const { name } = createWebhookEndpointSchema.parse(input ?? { name: "" });
-    const insforge = await createInsForgeServerClient();
+    const supabase = await createSupabaseServerClient();
     const now = new Date();
-    const activeCount = await countActiveEndpoints(
-      insforge.database,
-      now.toISOString(),
-    );
+    const activeCount = await countActiveEndpoints(supabase, now.toISOString());
     assertCanCreateEndpoint(activeCount);
 
     const token = generateWebhookToken();
     const expiresAt = buildEndpointExpiresAt(now);
 
-    const { data, error } = await insforge.database
+    const { data, error } = await supabase
       .from("webhook_endpoints")
       .insert([
         {
@@ -125,21 +116,15 @@ export const webhookInspectorService = {
 
   async deleteEndpoint(endpointId: string, userId?: string): Promise<void> {
     requireUser(userId);
-    const insforge = await createInsForgeServerClient();
-    const { error } = await insforge.database
-      .from("webhook_endpoints")
-      .delete()
-      .eq("id", endpointId);
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.from("webhook_endpoints").delete().eq("id", endpointId);
     if (error) throw failure(error, "Failed to delete webhook endpoint.");
   },
 
-  async listEvents(
-    endpointId: string,
-    userId?: string,
-  ): Promise<WebhookEvent[]> {
+  async listEvents(endpointId: string, userId?: string): Promise<WebhookEvent[]> {
     requireUser(userId);
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("webhook_events")
       .select(EVENT_COLUMNS)
       .eq("endpoint_id", endpointId)

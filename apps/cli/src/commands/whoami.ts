@@ -1,10 +1,10 @@
-import { createAuthedClient } from "../insforge.js";
-import { asRecord, stringField, throwIfError } from "@forge/core";
+import { createAuthedClient } from "../supabase.js";
+import { throwIfError } from "@forge/core";
 
 const WHOAMI_HELP = `Usage:
   forge-cli whoami
 
-Shows the currently authenticated InsForge user.
+Shows the currently authenticated Supabase user.
 
 Options:
   --help    Show this help
@@ -16,18 +16,15 @@ export async function runWhoami(args: string[]): Promise<void> {
     return;
   }
 
-  const { client } = await createAuthedClient();
-  const response = await client.auth.getCurrentUser();
+  const { client, session } = await createAuthedClient();
+  const response = await client.auth.getUser(session.accessToken);
   throwIfError(response.error, "Failed to get current user.");
-  const data = asRecord(response.data as unknown, "current user response");
-  const user = asRecord(data.user, "current user");
-  const id = stringField(user, "id", "current user");
-  const email = stringField(user, "email", "current user");
-  const profile = user.profile === null ? null : asRecord(user.profile, "current user profile");
-  const name = profile?.name;
-  if (name !== undefined && typeof name !== "string") {
-    throw new Error("Invalid current user profile: name must be a string.");
-  }
+  const user = response.data.user;
+  if (!user) throw new Error("Failed to get current user.");
+  const metadata = user.user_metadata;
+  const name = typeof metadata?.name === "string" ? metadata.name : undefined;
 
-  process.stdout.write(`id:    ${id}\n` + `email: ${email}\n` + `name:  ${name || "(none)"}\n`);
+  process.stdout.write(
+    `id:    ${user.id}\n` + `email: ${user.email}\n` + `name:  ${name || "(none)"}\n`,
+  );
 }

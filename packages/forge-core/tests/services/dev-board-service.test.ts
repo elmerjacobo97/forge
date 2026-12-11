@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createDevBoardService } from "../../src/dev-board-service.js";
-import { createDevBoardMockClient, type DevBoardMockCall } from "../helpers/insforge-client.js";
+import { createDevBoardMockClient, type DevBoardMockCall } from "../helpers/supabase-client.js";
 
 type Overrides = Record<string, unknown>;
 

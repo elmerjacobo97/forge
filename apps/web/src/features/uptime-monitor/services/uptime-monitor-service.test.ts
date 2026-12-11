@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const database = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn() }));
-const createInsForgeServerClient = vi.hoisted(() => vi.fn(async () => ({ database })));
+const createSupabaseServerClient = vi.hoisted(() => vi.fn(async () => database));
 
-vi.mock("@/lib/insforge/server", () => ({
-  createInsForgeServerClient,
+vi.mock("@/lib/supabase/server", () => ({
+  createSupabaseServerClient,
 }));
 
 import { uptimeMonitorService } from "./uptime-monitor-service";
@@ -61,7 +61,7 @@ describe("uptimeMonitorService", () => {
     ).rejects.toThrow();
   });
 
-  it("maps monitor rows from InsForge", async () => {
+  it("maps monitor rows from PostgREST", async () => {
     const order = vi.fn().mockResolvedValue({ data: [monitorRow], error: null });
     database.from.mockReturnValue({
       select: vi.fn(() => ({ order })),

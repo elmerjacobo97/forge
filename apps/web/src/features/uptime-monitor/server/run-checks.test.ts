@@ -4,7 +4,7 @@ import { runUptimeChecks } from "./run-checks";
 
 type Row = Record<string, unknown>;
 
-/** Minimal in-memory stand-in for the InsForge/PostgREST query builder, just
+/** Minimal in-memory stand-in for the PostgREST/PostgREST query builder, just
  * enough of the chain (select/eq/is/lt/order/limit/insert/update/delete +
  * maybeSingle/await) for run-checks.ts's queries. */
 function createFakeDatabase(seed: {

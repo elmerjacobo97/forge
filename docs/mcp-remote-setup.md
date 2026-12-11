@@ -11,7 +11,7 @@ Claude web / móvil, Claude Code, opencode, Cursor  o  MCP Inspector
 Worker forge-mcp (Cloudflare)  ──  Durable Object (sesión Forge, rotación de token)
         │
         ▼
-@forge/core services  →  InsForge (RLS de tu cuenta, lectura y escritura de tickets)
+@forge/core services  →  Supabase (RLS de tu cuenta, lectura y escritura de tickets)
 ```
 
 El Worker expone seis herramientas de consulta (`forge_list_projects`, `forge_get_project`, `forge_list_tickets`, `forge_next_ticket`, `forge_get_ticket`, `forge_activity_report`) y siete de escritura de tickets (`forge_create_ticket`, `forge_move_ticket`, `forge_update_ticket`, `forge_add_ticket_comment`, `forge_pause_ticket`, `forge_resume_ticket`, `forge_adjust_ticket_time`). Las escrituras no incluyen borrado ni edición de título, descripción o prioridad; ver `apps/mcp/README.md` para los parámetros actuales.
@@ -61,12 +61,12 @@ El Worker expone seis herramientas de consulta (`forge_list_projects`, `forge_ge
 - `apps/mcp/wrangler.jsonc` ya define el Worker: binding del Durable Object (`MCP_OBJECT` → `ForgeMcp`, migración SQLite), el KV `OAUTH_KV` y las `vars` no secretas:
   - `GITHUB_CLIENT_ID` (público)
   - `ALLOWED_GITHUB_LOGIN` (tu usuario de GitHub; aquí `elmerjacobo97`)
-  - `INSFORGE_URL` e `INSFORGE_ANON_KEY` (públicas, las mismas del front)
+  - `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` (públicas, las mismas del front)
 - Para desarrollo local crea `apps/mcp/.dev.vars` (está ignorado por git; hay un `.dev.vars.example`):
 
   ```bash
-  INSFORGE_URL="https://<proyecto>.insforge.app"
-  INSFORGE_ANON_KEY="anon_..."
+  SUPABASE_URL="https://<proyecto>.supabase.co"
+  SUPABASE_PUBLISHABLE_KEY="sb_publishable_..."
   FORGE_REFRESH_TOKEN="..."
   ```
 

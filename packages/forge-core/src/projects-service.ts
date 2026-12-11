@@ -1,5 +1,5 @@
-import type { InsForgeClient } from "@insforge/sdk";
-import { asRecord, asRows, errorMessage, stringField, throwIfError } from "./insforge-data.js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { asRecord, asRows, errorMessage, stringField, throwIfError } from "./supabase-data.js";
 import type { Project, ProjectCreateInput, ProjectUpdateInput } from "./types.js";
 
 const TABLE = "dev_board_projects";
@@ -18,11 +18,11 @@ export function mapRowToProject(value: unknown): Project {
   };
 }
 
-export type ProjectsServiceDeps = { client: InsForgeClient };
+export type ProjectsServiceDeps = { client: SupabaseClient };
 
 export function createProjectsService({ client }: ProjectsServiceDeps) {
   async function get(id: string): Promise<Project> {
-    const response = await client.database.from(TABLE).select(COLUMNS).eq("id", id).maybeSingle();
+    const response = await client.from(TABLE).select(COLUMNS).eq("id", id).maybeSingle();
     throwIfError(response.error, "Failed to get project.");
     const data: unknown = response.data;
     if (data === null) throw new Error("Project not found.");
@@ -31,7 +31,7 @@ export function createProjectsService({ client }: ProjectsServiceDeps) {
 
   return {
     async list(): Promise<Project[]> {
-      const response = await client.database
+      const response = await client
         .from(TABLE)
         .select(COLUMNS)
         .order("created_at", { ascending: false });
@@ -43,7 +43,7 @@ export function createProjectsService({ client }: ProjectsServiceDeps) {
     get,
 
     async create(input: ProjectCreateInput): Promise<Project> {
-      const response = await client.database
+      const response = await client
         .from(TABLE)
         .insert([{ name: input.name, description: input.description }])
         .select(COLUMNS)
@@ -62,7 +62,7 @@ export function createProjectsService({ client }: ProjectsServiceDeps) {
       }
 
       await get(id);
-      const response = await client.database
+      const response = await client
         .from(TABLE)
         .update(changes)
         .eq("id", id)
@@ -74,7 +74,7 @@ export function createProjectsService({ client }: ProjectsServiceDeps) {
     },
 
     async delete(id: string): Promise<void> {
-      const response = await client.database.rpc("delete_empty_dev_board_project", {
+      const response = await client.rpc("delete_empty_dev_board_project", {
         p_project_id: id,
       });
       if (response.error) {

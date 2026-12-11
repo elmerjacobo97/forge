@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mapRowToTicket } from "../../src/dev-board-service.js";
 import { mapRowToProject } from "../../src/projects-service.js";
 
-describe("InsForge row mapping", () => {
+describe("Supabase row mapping", () => {
   it("maps project snake_case fields to stable CLI fields", () => {
     expect(
       mapRowToProject({
@@ -24,7 +24,7 @@ describe("InsForge row mapping", () => {
       id: "ticket-1",
       project_id: "project-1",
       title: "Migrate CLI",
-      description: "Use InsForge",
+      description: "Use Supabase",
       column_id: "in_progress",
       position: 0,
       priority: "high",

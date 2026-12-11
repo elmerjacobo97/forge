@@ -4,12 +4,7 @@ import { toast } from "sonner";
 import { createTicketAction, deleteTicketAction, updateTicketAction } from "../actions";
 import type { TicketFormValues } from "../schemas/ticket";
 import type { ColumnId, Ticket } from "../types/board";
-import {
-  removeTicket,
-  restoreTicket,
-  upsertTicket,
-  type ColumnRecord,
-} from "../utils/board-state";
+import { removeTicket, restoreTicket, upsertTicket, type ColumnRecord } from "../utils/board-state";
 import { staleSessionMsForMove } from "../utils/stale-session";
 import { moveTicket } from "../utils/tickets";
 

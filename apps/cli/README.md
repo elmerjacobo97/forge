@@ -1,6 +1,6 @@
 # `@codigoconelmer/forge-cli` (`forge-cli`)
 
-Node CLI for Forge resources, ideas, notes, and Dev Board against the linked Forge InsForge backend.
+Node CLI for Forge resources, ideas, notes, and Dev Board against the linked Forge Supabase project.
 
 npm package: **`@codigoconelmer/forge-cli`**. Binary name is **`forge-cli`** (not `forge`) to avoid clashing with Laravel Forge CLI / Herd.
 
@@ -87,8 +87,8 @@ pnpm check-cli-release-tag -- vX.Y.Z
 
 ## Configure and sign in
 
-From this monorepo, `init` can read `NEXT_PUBLIC_INSFORGE_URL` and
-`NEXT_PUBLIC_INSFORGE_ANON_KEY` from `apps/web/.env.local` (or Vite-prefixed
+From this monorepo, `init` can read `NEXT_PUBLIC_SUPABASE_URL` and
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from `apps/web/.env.local` (or Vite-prefixed
 equivalents from `apps/web/.env`):
 
 ```bash
@@ -96,7 +96,7 @@ forge-cli init --from-web-env
 # or interactive with detected defaults
 forge-cli init
 # or explicit values
-forge-cli init --url https://project.region.insforge.app --anon-key <key>
+forge-cli init --url https://project.supabase.co --publishable-key <key>
 
 forge-cli login --email you@example.com
 forge-cli whoami
@@ -104,7 +104,7 @@ forge-cli logout
 ```
 
 Config and session live under `~/.forge/` with `0600` file modes. Config stores
-the InsForge URL and public anon key. Session stores user ID plus Node/mobile
+the Supabase project URL and publishable key. Session stores user ID plus Node/mobile
 access and refresh tokens; authenticated commands refresh and rotate these
 tokens before database access.
 
@@ -131,7 +131,7 @@ forge-cli bookmark list --json
 Categories: `docs` | `git` | `tool` | `article` | `other`.
 
 Resources use categories `docs` | `git` | `tool` | `article` | `other`.
-Both commands access the same InsForge `resources` rows shown in web `/resources`.
+Both commands access the same Supabase `resources` rows shown in web `/resources`.
 `--json` applies to `create|list|get|update|delete`.
 
 ## Ideas
@@ -156,7 +156,7 @@ forge-cli idea delete <id>
 Statuses: `seed` | `exploring` | `building` | `parked` | `shipped` (default
 `seed`). Categories: `app` | `web` | `mobile` | `business` | `other` (default
 `other`). `--links` takes up to 10 comma-separated URLs. Ideas sync to the
-InsForge `ideas` table (same as the web `/ideas` tool). `--json` applies to
+Supabase `ideas` table (same as the web `/ideas` tool). `--json` applies to
 `create|list|get|update|delete`.
 
 ## Notes
@@ -190,7 +190,7 @@ forge-cli journal delete <id>
 `--kind` is `meeting`, `task` or `other`. The week uses `FORGE_TIME_ZONE` (default `America/Lima`) to decide which day a meeting or ticket event falls on; `--time-zone` overrides it.
 
 `--content` is markdown. Tags are stored lowercase. `list --q` searches title,
-content and exact tag. Notes sync to the InsForge `notes` table (same as the web
+content and exact tag. Notes sync to the Supabase `notes` table (same as the web
 `/notes` tool). `--json` applies to `add|list|get|update|delete`.
 
 ## Dev Board projects
@@ -340,7 +340,7 @@ carries only the successful payload.
 pnpm --filter ./apps/cli test
 ```
 
-Unit tests validate command inputs, stable formatting, and untrusted InsForge
+Unit tests validate command inputs, stable formatting, and untrusted PostgREST
 row/RPC response mapping. They do not call the live backend.
 
 ## Agent skills

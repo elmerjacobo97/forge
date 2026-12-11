@@ -1,5 +1,5 @@
-import type { InsForgeClient } from "@insforge/sdk";
-import { asRecord, asRows, stringField, throwIfError } from "./insforge-data.js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { asRecord, asRows, stringField, throwIfError } from "./supabase-data.js";
 import type {
   ProjectFlow,
   ProjectFlowStep,
@@ -61,11 +61,11 @@ export function mapRowToProjectFlow(value: unknown, moduleSlug: string): Project
   };
 }
 
-export type ProjectMapServiceDeps = { client: InsForgeClient };
+export type ProjectMapServiceDeps = { client: SupabaseClient };
 
 export function createProjectMapService({ client }: ProjectMapServiceDeps) {
   async function listModules(projectId: string): Promise<ProjectModule[]> {
-    const response = await client.database
+    const response = await client
       .from(MODULES)
       .select(MODULE_COLUMNS)
       .eq("project_id", projectId)
@@ -76,7 +76,7 @@ export function createProjectMapService({ client }: ProjectMapServiceDeps) {
   }
 
   async function findModule(projectId: string, slug: string): Promise<ProjectModule | null> {
-    const response = await client.database
+    const response = await client
       .from(MODULES)
       .select(MODULE_COLUMNS)
       .eq("project_id", projectId)
@@ -88,7 +88,7 @@ export function createProjectMapService({ client }: ProjectMapServiceDeps) {
   }
 
   async function findFlowRow(projectId: string, slug: string): Promise<unknown> {
-    const response = await client.database
+    const response = await client
       .from(FLOWS)
       .select(FLOW_COLUMNS)
       .eq("project_id", projectId)
@@ -112,7 +112,7 @@ export function createProjectMapService({ client }: ProjectMapServiceDeps) {
   return {
     async getMap(projectId: string): Promise<ProjectMap> {
       const modules = await listModules(projectId);
-      const response = await client.database
+      const response = await client
         .from(FLOWS)
         .select(FLOW_COLUMNS)
         .eq("project_id", projectId)
@@ -141,13 +141,13 @@ export function createProjectMapService({ client }: ProjectMapServiceDeps) {
       const existing = await findModule(projectId, input.slug);
       // ponytail: select-then-write, not atomic; a racing duplicate hits UNIQUE(project_id, slug)
       const response = existing
-        ? await client.database
+        ? await client
             .from(MODULES)
             .update(fields)
             .eq("id", existing.id)
             .select(MODULE_COLUMNS)
             .single()
-        : await client.database
+        : await client
             .from(MODULES)
             .insert([{ ...fields, project_id: projectId, slug: input.slug }])
             .select(MODULE_COLUMNS)
@@ -160,7 +160,7 @@ export function createProjectMapService({ client }: ProjectMapServiceDeps) {
     async deleteModule(projectId: string, slug: string): Promise<void> {
       const existing = await findModule(projectId, slug);
       if (existing === null) throw new Error("Module not found.");
-      const response = await client.database.from(MODULES).delete().eq("id", existing.id);
+      const response = await client.from(MODULES).delete().eq("id", existing.id);
       throwIfError(response.error, "Failed to delete project module.");
     },
 
@@ -190,12 +190,12 @@ export function createProjectMapService({ client }: ProjectMapServiceDeps) {
       const existing = await findFlowRow(projectId, input.slug);
       const response =
         existing === null
-          ? await client.database
+          ? await client
               .from(FLOWS)
               .insert([{ ...fields, project_id: projectId, slug: input.slug }])
               .select(FLOW_COLUMNS)
               .single()
-          : await client.database
+          : await client
               .from(FLOWS)
               .update(fields)
               .eq(
@@ -213,7 +213,7 @@ export function createProjectMapService({ client }: ProjectMapServiceDeps) {
       const row = await findFlowRow(projectId, slug);
       if (row === null) throw new Error("Flow not found.");
       const id = stringField(asRecord(row, "project flow row"), "id", "project flow row");
-      const response = await client.database.from(FLOWS).delete().eq("id", id);
+      const response = await client.from(FLOWS).delete().eq("id", id);
       throwIfError(response.error, "Failed to delete project flow.");
     },
   };

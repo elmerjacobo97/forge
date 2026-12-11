@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { createInsForgeServerClient } from "@/lib/insforge/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { MeetingFilters, MeetingInput } from "../schemas/meeting";
 import type { Meeting, MeetingsPage } from "../types";
 import { buildMeetingSearchFilter } from "../utils/query-filters";
@@ -65,8 +65,8 @@ export const meetingsService = {
       throw new Error("Meeting page size must be between 1 and 100.");
     }
 
-    const insforge = await createInsForgeServerClient();
-    let query = insforge.database.from("meetings").select(MEETING_COLUMNS, { count: "exact" });
+    const supabase = await createSupabaseServerClient();
+    let query = supabase.from("meetings").select(MEETING_COLUMNS, { count: "exact" });
     if (filters.projectId) query = query.eq("project_id", filters.projectId);
     const search = filters.q.trim();
     if (search) query = query.or(buildMeetingSearchFilter(search));
@@ -84,8 +84,8 @@ export const meetingsService = {
   },
 
   async getMeeting(meetingId: string): Promise<Meeting | null> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("meetings")
       .select(MEETING_COLUMNS)
       .eq("id", meetingId)
@@ -96,8 +96,8 @@ export const meetingsService = {
   },
 
   async createMeeting(input: MeetingInput): Promise<Meeting> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("meetings")
       .insert([meetingPayload(input)])
       .select(MEETING_COLUMNS)
@@ -107,8 +107,8 @@ export const meetingsService = {
   },
 
   async updateMeeting(meetingId: string, input: MeetingInput): Promise<Meeting> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("meetings")
       .update(meetingPayload(input))
       .eq("id", meetingId)
@@ -119,8 +119,8 @@ export const meetingsService = {
   },
 
   async deleteMeeting(meetingId: string): Promise<void> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("meetings")
       .delete()
       .eq("id", meetingId)

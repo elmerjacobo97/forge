@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { createInsForgeServerClient } from "@/lib/insforge/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { FLOW_STEP_KINDS } from "../types";
 import type { ProjectFlow, ProjectMap } from "../types";
 
@@ -39,8 +39,8 @@ function failure(error: { message?: string } | null, fallback: string): Error {
 }
 
 async function listModuleRows(projectId: string) {
-  const insforge = await createInsForgeServerClient();
-  const { data, error } = await insforge.database
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
     .from("project_modules")
     .select("id,slug,name,description,depends_on")
     .eq("project_id", projectId)
@@ -51,10 +51,10 @@ async function listModuleRows(projectId: string) {
 
 export const projectMapService = {
   async getMap(projectId: string): Promise<ProjectMap> {
-    const insforge = await createInsForgeServerClient();
+    const supabase = await createSupabaseServerClient();
     const [moduleRows, flowsResponse] = await Promise.all([
       listModuleRows(projectId),
-      insforge.database
+      supabase
         .from("project_flows")
         .select("module_id,slug,title,summary,steps,commit")
         .eq("project_id", projectId)
@@ -92,10 +92,10 @@ export const projectMapService = {
   },
 
   async getFlow(projectId: string, slug: string): Promise<ProjectFlow | null> {
-    const insforge = await createInsForgeServerClient();
+    const supabase = await createSupabaseServerClient();
     const [moduleRows, flowResponse] = await Promise.all([
       listModuleRows(projectId),
-      insforge.database
+      supabase
         .from("project_flows")
         .select("module_id,slug,title,summary,steps,commit")
         .eq("project_id", projectId)
@@ -119,8 +119,8 @@ export const projectMapService = {
   },
 
   async deleteModule(projectId: string, slug: string): Promise<void> {
-    const insforge = await createInsForgeServerClient();
-    const { error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase
       .from("project_modules")
       .delete()
       .eq("project_id", projectId)
@@ -129,8 +129,8 @@ export const projectMapService = {
   },
 
   async deleteFlow(projectId: string, slug: string): Promise<void> {
-    const insforge = await createInsForgeServerClient();
-    const { error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase
       .from("project_flows")
       .delete()
       .eq("project_id", projectId)

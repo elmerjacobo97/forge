@@ -1,4 +1,4 @@
-import type { InsForgeClient } from "@insforge/sdk";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
 import { createNotesService, mapRowToNote } from "../../src/notes-service.js";
 
@@ -39,7 +39,7 @@ function createNotesClient(data: unknown) {
     query[key].mockReturnValue(query);
   }
   const from = vi.fn(() => query);
-  return { client: { database: { from } } as unknown as InsForgeClient, from, query };
+  return { client: { from } as unknown as SupabaseClient, from, query };
 }
 
 describe("mapRowToNote", () => {

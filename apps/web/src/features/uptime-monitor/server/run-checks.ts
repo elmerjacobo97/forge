@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { InsForgeClient } from "@insforge/sdk";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 import {
   UPTIME_CHECK_RETENTION_DAYS,
@@ -17,7 +17,7 @@ import {
 import { sendSlackWebhook } from "./slack";
 import { sendTelegramMessage } from "./telegram";
 
-type AdminDatabase = InsForgeClient["database"];
+type AdminDatabase = SupabaseClient;
 
 type MonitorRow = {
   id: string;

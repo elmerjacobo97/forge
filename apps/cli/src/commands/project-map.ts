@@ -9,7 +9,7 @@ import {
   writeProjectMapOutput,
   writeProjectModuleOutput,
 } from "../format.js";
-import { createAuthedProjectMapService } from "../insforge.js";
+import { createAuthedProjectMapService } from "../supabase.js";
 
 export const PROJECT_MAP_HELP = `Usage:
   forge-cli project map <command> [options]

@@ -6,16 +6,16 @@ import { loadConfigFromWebEnv } from "../web-env.js";
 const INIT_HELP = `Usage:
   forge-cli init
   forge-cli init --from-web-env
-  forge-cli init --url <url> --anon-key <key>
+  forge-cli init --url <url> --publishable-key <key>
 
 With no flags, prompts interactively. If apps/web/.env.local or apps/web/.env is
 found in the monorepo, values are offered as defaults (press Enter to accept).
 
 Options:
-  --from-web-env       Read InsForge values from apps/web environment
-  --url <url>          InsForge backend URL (--endpoint remains an alias)
-  --anon-key <key>     InsForge anonymous key
-  --help               Show this help
+  --from-web-env          Read Supabase values from apps/web environment
+  --url <url>             Supabase project URL (--endpoint remains an alias)
+  --publishable-key <key> Supabase publishable key (--anon-key remains an alias)
+  --help                  Show this help
 `;
 
 async function promptWithDefault(
@@ -39,10 +39,11 @@ export async function runInit(args: string[]): Promise<void> {
   const fromWebEnv = hasFlag(args, "--from-web-env");
   const webEnv = await loadConfigFromWebEnv();
   let url = getFlagValue(args, "--url") ?? getFlagValue(args, "--endpoint") ?? webEnv?.url;
-  let anonKey = getFlagValue(args, "--anon-key") ?? webEnv?.anonKey;
+  let anonKey =
+    getFlagValue(args, "--publishable-key") ?? getFlagValue(args, "--anon-key") ?? webEnv?.anonKey;
   const flagsComplete = Boolean(
     (getFlagValue(args, "--url") ?? getFlagValue(args, "--endpoint")) &&
-    getFlagValue(args, "--anon-key"),
+    (getFlagValue(args, "--publishable-key") ?? getFlagValue(args, "--anon-key")),
   );
 
   if (fromWebEnv) {
@@ -60,16 +61,16 @@ export async function runInit(args: string[]): Promise<void> {
     if (webEnv && !fromWebEnv) {
       process.stdout.write(`Found ${webEnv.envPath} - press Enter to accept defaults.\n\n`);
     } else if (!webEnv) {
-      process.stdout.write("No web environment found. Enter InsForge values.\n\n");
+      process.stdout.write("No web environment found. Enter Supabase values.\n\n");
     }
-    url = await promptWithDefault("InsForge URL", url);
-    anonKey = await promptWithDefault("Anon key", anonKey, true);
+    url = await promptWithDefault("Supabase URL", url);
+    anonKey = await promptWithDefault("Publishable key", anonKey, true);
   }
 
   if (!url || !anonKey) {
     process.stderr.write(
-      "url and anon key are required.\n" +
-        "Tip: run forge-cli init --from-web-env or pass --url and --anon-key.\n",
+      "url and publishable key are required.\n" +
+        "Tip: run forge-cli init --from-web-env or pass --url and --publishable-key.\n",
     );
     process.exitCode = 1;
     return;
@@ -80,7 +81,7 @@ export async function runInit(args: string[]): Promise<void> {
   process.stdout.write(
     `Wrote config to ${path}\n` +
       `  url: ${config.url}\n` +
-      "  anonKey: configured\n\n" +
+      "  publishableKey: configured\n\n" +
       "Next: forge-cli login\n",
   );
 }

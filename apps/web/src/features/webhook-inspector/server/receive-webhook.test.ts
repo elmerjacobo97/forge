@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/insforge/admin", () => ({
-  createInsForgeAdminClient: vi.fn(),
+vi.mock("@/lib/supabase/admin", () => ({
+  createSupabaseAdminClient: vi.fn(),
 }));
 
 import {
@@ -9,14 +9,8 @@ import {
   WEBHOOK_MAX_EVENTS_PER_ENDPOINT,
   WEBHOOK_RATE_LIMIT_PER_MINUTE,
 } from "../constants";
-import {
-  receiveWebhookRequest,
-  type ReceiveWebhookDeps,
-} from "./receive-webhook";
-import {
-  rateLimitWindowStart,
-  truncateWebhookBody,
-} from "../utils/receive";
+import { receiveWebhookRequest, type ReceiveWebhookDeps } from "./receive-webhook";
+import { rateLimitWindowStart, truncateWebhookBody } from "../utils/receive";
 
 const TOKEN = "a".repeat(64);
 const ENDPOINT_ID = "550e8400-e29b-41d4-a716-446655440001";
@@ -101,17 +95,13 @@ function createMockDatabase(state: MockState) {
   };
 }
 
-function createAdmin(
-  state: MockState,
-): NonNullable<ReceiveWebhookDeps["createAdminClient"]> {
-  return (() => ({
-    database: createMockDatabase(state),
-  })) as unknown as NonNullable<ReceiveWebhookDeps["createAdminClient"]>;
+function createAdmin(state: MockState): NonNullable<ReceiveWebhookDeps["createAdminClient"]> {
+  return (() => createMockDatabase(state)) as unknown as NonNullable<
+    ReceiveWebhookDeps["createAdminClient"]
+  >;
 }
 
-function activeEndpoint(
-  expiresAt = "2026-07-27T00:00:00.000Z",
-): MockState["endpoint"] {
+function activeEndpoint(expiresAt = "2026-07-27T00:00:00.000Z"): MockState["endpoint"] {
   return { id: ENDPOINT_ID, token: TOKEN, expires_at: expiresAt };
 }
 

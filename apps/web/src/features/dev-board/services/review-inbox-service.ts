@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { createInsForgeServerClient } from "@/lib/insforge/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { PROJECT_STATUSES } from "../types/project";
 import { REVIEW_INBOX_COLUMNS, type ReviewInboxItem } from "../types/review-inbox";
 import { reviewInboxExcerpt, sortReviewInboxItems } from "../utils/review-inbox";
@@ -51,8 +51,8 @@ function latestCommentByTicket(comments: CommentRow[]): Map<string, CommentRow> 
 }
 
 export async function listReviewInbox(): Promise<ReviewInboxItem[]> {
-  const insforge = await createInsForgeServerClient();
-  const { data: ticketData, error: ticketError } = await insforge.database
+  const supabase = await createSupabaseServerClient();
+  const { data: ticketData, error: ticketError } = await supabase
     .from("dev_board_tickets")
     .select(TICKET_COLUMNS)
     .in("column_id", [...REVIEW_INBOX_COLUMNS]);
@@ -62,7 +62,7 @@ export async function listReviewInbox(): Promise<ReviewInboxItem[]> {
   if (tickets.length === 0) return [];
 
   const projectIds = [...new Set(tickets.map((ticket) => ticket.project_id))];
-  const { data: projectData, error: projectError } = await insforge.database
+  const { data: projectData, error: projectError } = await supabase
     .from("dev_board_projects")
     .select(PROJECT_COLUMNS)
     .in("id", projectIds);
@@ -80,7 +80,7 @@ export async function listReviewInbox(): Promise<ReviewInboxItem[]> {
   });
   if (visible.length === 0) return [];
 
-  const { data: commentData, error: commentError } = await insforge.database
+  const { data: commentData, error: commentError } = await supabase
     .from("dev_board_ticket_comments")
     .select(COMMENT_COLUMNS)
     .in(

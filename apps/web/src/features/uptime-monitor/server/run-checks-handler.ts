@@ -1,10 +1,10 @@
 import "server-only";
 
-import { createInsForgeAdminClient } from "@/lib/insforge/admin";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { runUptimeChecks } from "./run-checks";
 
 export type RunChecksHandlerDeps = {
-  createAdminClient?: typeof createInsForgeAdminClient;
+  createAdminClient?: typeof createSupabaseAdminClient;
 };
 
 function isAuthorized(request: Request): boolean {
@@ -23,15 +23,15 @@ export async function handleUptimeRunRequest(
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  const createAdmin = deps.createAdminClient ?? createInsForgeAdminClient;
+  const createAdmin = deps.createAdminClient ?? createSupabaseAdminClient;
 
-  let admin: ReturnType<typeof createInsForgeAdminClient>;
+  let admin: ReturnType<typeof createSupabaseAdminClient>;
   try {
     admin = createAdmin();
   } catch {
     return Response.json({ error: "misconfigured" }, { status: 503 });
   }
 
-  const summary = await runUptimeChecks({ database: admin.database });
+  const summary = await runUptimeChecks({ database: admin });
   return Response.json(summary, { status: 200 });
 }

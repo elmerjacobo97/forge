@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { createInsForgeServerClient } from "@/lib/insforge/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { NoteFilters } from "../schemas/note-filters";
 import type { Note } from "../types";
 import { buildNoteSearchFilter } from "../utils/query-filters";
@@ -57,8 +57,8 @@ const noteTagsRowSchema = z.object({
 
 export const notesService = {
   async fetchNotesPage(filters: NoteFilters, visible: number): Promise<NotesPage> {
-    const insforge = await createInsForgeServerClient();
-    let query = insforge.database.from("notes").select(noteSelect, { count: "exact" });
+    const supabase = await createSupabaseServerClient();
+    let query = supabase.from("notes").select(noteSelect, { count: "exact" });
 
     if (filters.project !== "all") {
       query = query.eq("project_id", filters.project);
@@ -78,7 +78,7 @@ export const notesService = {
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
         .range(0, visible - 1),
-      insforge.database.from("notes").select("tags"),
+      supabase.from("notes").select("tags"),
     ]);
     if (pageResult.error) throw failure(pageResult.error, "Failed to load notes.");
     if (tagsResult.error) throw failure(tagsResult.error, "Failed to load note tags.");
@@ -97,8 +97,8 @@ export const notesService = {
   },
 
   async createNote(note: NoteInput): Promise<Note> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("notes")
       .insert([toNotePayload(note)])
       .select(noteSelect)
@@ -108,8 +108,8 @@ export const notesService = {
   },
 
   async updateNote(noteId: string, note: NoteInput): Promise<Note> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("notes")
       .update(toNotePayload(note))
       .eq("id", noteId)
@@ -120,8 +120,8 @@ export const notesService = {
   },
 
   async deleteNote(noteId: string): Promise<void> {
-    const insforge = await createInsForgeServerClient();
-    const { error } = await insforge.database.from("notes").delete().eq("id", noteId);
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.from("notes").delete().eq("id", noteId);
     if (error) throw failure(error, "Failed to delete note.");
   },
 };

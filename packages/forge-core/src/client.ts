@@ -1,11 +1,9 @@
-import { createClient as createSdkClient, type InsForgeClient } from "@insforge/sdk";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { ForgeConfig } from "./types.js";
 
-export function createForgeClient(config: ForgeConfig, accessToken?: string): InsForgeClient {
-  return createSdkClient({
-    baseUrl: config.url,
-    anonKey: config.anonKey,
-    accessToken,
-    isServerMode: true,
+export function createForgeClient(config: ForgeConfig, accessToken?: string): SupabaseClient {
+  return createClient(config.url, config.anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    ...(accessToken ? { global: { headers: { Authorization: `Bearer ${accessToken}` } } } : {}),
   });
 }

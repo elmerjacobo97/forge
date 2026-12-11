@@ -129,7 +129,12 @@ describe("ProjectBoard realtime ticket changes", () => {
 
   function mountBoard() {
     return render(
-      <ProjectBoard project={project} userId="user-1" initialColumns={initialColumns} initialTicket={null} />,
+      <ProjectBoard
+        project={project}
+        userId="user-1"
+        initialColumns={initialColumns}
+        initialTicket={null}
+      />,
     );
   }
 

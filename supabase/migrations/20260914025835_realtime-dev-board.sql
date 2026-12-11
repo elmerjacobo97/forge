@@ -1,14 +1,9 @@
--- Dev Board realtime: publica cambios de tickets y comentarios al canal por
--- usuario `dev-board:<user_id>` y restringe la suscripción al dueño.
+-- Dev Board realtime: publica cambios de tickets y comentarios al canal privado
+-- por usuario `dev-board:<user_id>` y restringe la suscripción al dueño.
 --
--- Otros módulos que usen realtime deben añadir su propio patrón y su propia
--- política SELECT en realtime.channels; con RLS activo, lo no permitido se niega.
-
-INSERT INTO realtime.channels (pattern, description, enabled)
-VALUES ('dev-board:%', 'Dev Board live updates per user', true)
-ON CONFLICT (pattern) DO UPDATE
-SET description = EXCLUDED.description,
-    enabled = EXCLUDED.enabled;
+-- Supabase Realtime no expone `realtime.channels` ni permite DDL sobre el
+-- esquema `realtime`; los broadcasts privados se autorizan con una política
+-- SELECT sobre `realtime.messages` (realtime.topic()).
 
 CREATE OR REPLACE FUNCTION public.publish_dev_board_ticket_change()
 RETURNS TRIGGER
@@ -34,14 +29,15 @@ BEGIN
     ELSE NULL
   END;
 
-  PERFORM realtime.publish(
-    'dev-board:' || v_user_id::text,
-    'dev-board:ticket',
+  PERFORM realtime.send(
     jsonb_build_object(
       'action', lower(TG_OP),
       'from_column', v_from_column,
       'ticket', v_ticket
-    )
+    ),
+    'dev-board:ticket',
+    'dev-board:' || v_user_id::text,
+    true
   );
 
   RETURN NULL;
@@ -60,13 +56,14 @@ SECURITY DEFINER
 SET search_path = pg_catalog, public, pg_temp
 AS $$
 BEGIN
-  PERFORM realtime.publish(
-    'dev-board:' || NEW.user_id::text,
-    'dev-board:comment',
+  PERFORM realtime.send(
     jsonb_build_object(
       'action', 'insert',
       'comment', to_jsonb(NEW)
-    )
+    ),
+    'dev-board:comment',
+    'dev-board:' || NEW.user_id::text,
+    true
   );
 
   RETURN NULL;
@@ -78,24 +75,13 @@ CREATE TRIGGER dev_board_ticket_comments_realtime
   AFTER INSERT ON public.dev_board_ticket_comments
   FOR EACH ROW EXECUTE FUNCTION public.publish_dev_board_comment_change();
 
-ALTER TABLE realtime.channels ENABLE ROW LEVEL SECURITY;
+-- Trigger functions are not RPCs: nobody needs direct EXECUTE.
+REVOKE ALL ON FUNCTION public.publish_dev_board_ticket_change() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.publish_dev_board_comment_change() FROM PUBLIC, anon, authenticated;
 
-DROP POLICY IF EXISTS dev_board_channels_subscribe_own ON realtime.channels;
-CREATE POLICY dev_board_channels_subscribe_own
-  ON realtime.channels FOR SELECT
+-- Private broadcast channels require a SELECT policy on realtime.messages.
+DROP POLICY IF EXISTS dev_board_messages_subscribe_own ON realtime.messages;
+CREATE POLICY dev_board_messages_subscribe_own
+  ON realtime.messages FOR SELECT
   TO authenticated
-  USING (
-    pattern = 'dev-board:%'
-    AND split_part(realtime.channel_name(), ':', 2) = (SELECT auth.uid())::text
-  );
-
-ALTER TABLE realtime.messages ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS dev_board_messages_publish_own ON realtime.messages;
-CREATE POLICY dev_board_messages_publish_own
-  ON realtime.messages FOR INSERT
-  TO authenticated
-  WITH CHECK (
-    channel_name LIKE 'dev-board:%'
-    AND split_part(channel_name, ':', 2) = (SELECT auth.uid())::text
-  );
+  USING (realtime.topic() = 'dev-board:' || (SELECT auth.uid())::text);

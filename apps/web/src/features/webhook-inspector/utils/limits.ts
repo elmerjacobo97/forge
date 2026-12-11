@@ -1,10 +1,9 @@
-import {
-  WEBHOOK_ENDPOINT_TTL_MS,
-  WEBHOOK_MAX_ENDPOINTS_PER_USER,
-} from "../constants";
+import { WEBHOOK_ENDPOINT_TTL_MS, WEBHOOK_MAX_ENDPOINTS_PER_USER } from "../constants";
 
 export class WebhookEndpointLimitError extends Error {
-  constructor(message = `You can have at most ${WEBHOOK_MAX_ENDPOINTS_PER_USER} active webhook endpoints.`) {
+  constructor(
+    message = `You can have at most ${WEBHOOK_MAX_ENDPOINTS_PER_USER} active webhook endpoints.`,
+  ) {
     super(message);
     this.name = "WebhookEndpointLimitError";
   }

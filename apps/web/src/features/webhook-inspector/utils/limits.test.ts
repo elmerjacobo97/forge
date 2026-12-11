@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  WEBHOOK_ENDPOINT_TTL_MS,
-  WEBHOOK_MAX_ENDPOINTS_PER_USER,
-} from "../constants";
+import { WEBHOOK_ENDPOINT_TTL_MS, WEBHOOK_MAX_ENDPOINTS_PER_USER } from "../constants";
 import { createWebhookEndpointSchema } from "../schemas/webhook-inspector-schema";
 import {
   assertCanCreateEndpoint,
@@ -16,18 +13,16 @@ import { generateWebhookToken } from "./token";
 
 describe("webhook inspector limits", () => {
   it("allows create while under the active endpoint cap", () => {
-    expect(() =>
-      assertCanCreateEndpoint(WEBHOOK_MAX_ENDPOINTS_PER_USER - 1),
-    ).not.toThrow();
+    expect(() => assertCanCreateEndpoint(WEBHOOK_MAX_ENDPOINTS_PER_USER - 1)).not.toThrow();
   });
 
   it("rejects a 6th active endpoint with a clear error", () => {
-    expect(() =>
-      assertCanCreateEndpoint(WEBHOOK_MAX_ENDPOINTS_PER_USER),
-    ).toThrow(WebhookEndpointLimitError);
-    expect(() =>
-      assertCanCreateEndpoint(WEBHOOK_MAX_ENDPOINTS_PER_USER),
-    ).toThrow(/at most 5 active webhook endpoints/i);
+    expect(() => assertCanCreateEndpoint(WEBHOOK_MAX_ENDPOINTS_PER_USER)).toThrow(
+      WebhookEndpointLimitError,
+    );
+    expect(() => assertCanCreateEndpoint(WEBHOOK_MAX_ENDPOINTS_PER_USER)).toThrow(
+      /at most 5 active webhook endpoints/i,
+    );
   });
 
   it("treats expires_at at or before now as expired", () => {
@@ -56,9 +51,9 @@ describe("webhook inspector validation", () => {
   });
 
   it("rejects names longer than 80 characters", () => {
-    expect(() =>
-      createWebhookEndpointSchema.parse({ name: "x".repeat(81) }),
-    ).toThrow(/at most 80/i);
+    expect(() => createWebhookEndpointSchema.parse({ name: "x".repeat(81) })).toThrow(
+      /at most 80/i,
+    );
   });
 });
 
@@ -73,9 +68,7 @@ describe("webhook inspector token and public URL", () => {
     const previous = process.env.NEXT_PUBLIC_APP_URL;
     process.env.NEXT_PUBLIC_APP_URL = "https://forge.example/";
     try {
-      expect(buildWebhookPublicUrl("abc")).toBe(
-        "https://forge.example/api/hooks/abc",
-      );
+      expect(buildWebhookPublicUrl("abc")).toBe("https://forge.example/api/hooks/abc");
     } finally {
       process.env.NEXT_PUBLIC_APP_URL = previous;
     }

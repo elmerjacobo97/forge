@@ -32,7 +32,7 @@
     "GITHUB_CLIENT_ID": "Ov23lig4KNW92JjjcRw1",
     "ALLOWED_GITHUB_LOGIN": "elmerjacobo97",
     "FORGE_TIME_ZONE": "America/Lima",
-    "INSFORGE_URL": "https://w8x6am34.us-east.insforge.app",
-    "INSFORGE_ANON_KEY": "anon_2a8e88cf082e114e6a75b979ddd5d129d99d1c4f51141bb7e25f5c556883077e",
+    "SUPABASE_URL": "https://hacenycunvzfvvnqcvpo.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_Mc-fxJYrlJffyv_VCAK1oA_7HUSERsP",
   },
 }

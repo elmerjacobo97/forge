@@ -68,11 +68,7 @@ describe("dispatchUptimeAlert", () => {
       { channel: "telegram", ok: true },
       { channel: "slack", ok: true },
     ]);
-    expect(sendTelegram).toHaveBeenCalledWith(
-      "tok",
-      "chat",
-      formatTelegramAlertText(downEvent),
-    );
+    expect(sendTelegram).toHaveBeenCalledWith("tok", "chat", formatTelegramAlertText(downEvent));
     expect(sendSlack).toHaveBeenCalledWith(
       bothChannels.slackWebhookUrl,
       formatSlackAlertPayload(downEvent),

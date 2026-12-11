@@ -57,9 +57,9 @@ describe("filterAndSortProjects", () => {
   });
 
   it("keeps archived projects in the all view and filters them when archived is selected", () => {
-    expect(
-      filterAndSortProjects(projects, parseProjectFilters({})).map(({ id }) => id),
-    ).toContain("archived");
+    expect(filterAndSortProjects(projects, parseProjectFilters({})).map(({ id }) => id)).toContain(
+      "archived",
+    );
     expect(
       filterAndSortProjects(projects, parseProjectFilters({ status: "archived" })).map(
         ({ id }) => id,

@@ -18,7 +18,7 @@ npm install -g @codigoconelmer/forge-cli@latest
 forge-cli note --help   # fails with "Unknown command: note" on older versions: update
 ```
 
-Notes sync to the InsForge `notes` table used by the web `/notes` tool. Auth is per-user; there is no offline mode.
+Notes sync to the Supabase `notes` table used by the web `/notes` tool. Auth is per-user; there is no offline mode.
 
 ## Transport: CLI or MCP
 

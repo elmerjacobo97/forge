@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  assertProjectHasNoTickets,
-  PROJECT_HAS_TICKETS_MESSAGE,
-} from "./project-delete";
+import { assertProjectHasNoTickets, PROJECT_HAS_TICKETS_MESSAGE } from "./project-delete";
 
 describe("assertProjectHasNoTickets", () => {
   it("allows delete when there are no tickets", () => {

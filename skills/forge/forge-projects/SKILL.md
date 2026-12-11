@@ -16,7 +16,7 @@ npm install -g @codigoconelmer/forge-cli
 forge-cli --version
 ```
 
-Projects sync to the same InsForge table and RLS policies as the web app. Auth is per-user; there is no offline mode.
+Projects sync to the same Supabase table and RLS policies as the web app. Auth is per-user; there is no offline mode.
 
 ## Transport: CLI or MCP
 

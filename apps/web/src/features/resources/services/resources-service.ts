@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { createInsForgeServerClient } from "@/lib/insforge/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { ResourceFilters } from "../schemas/resources-schema";
 import type { Resource } from "../types";
 import { buildResourceSearchFilter } from "../utils/query-filters";
@@ -45,8 +45,8 @@ function failure(error: { message?: string } | null, fallback: string): Error {
 
 export const resourcesService = {
   async fetchResources(filters: ResourceFilters, visible: number): Promise<ResourcesPage> {
-    const insforge = await createInsForgeServerClient();
-    let query = insforge.database.from("resources").select(COLUMNS, { count: "exact" });
+    const supabase = await createSupabaseServerClient();
+    let query = supabase.from("resources").select(COLUMNS, { count: "exact" });
 
     if (filters.category !== "all") {
       query = query.eq("category", filters.category);
@@ -70,8 +70,8 @@ export const resourcesService = {
   },
 
   async createResource(resource: ResourceInput): Promise<Resource> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("resources")
       .insert([resource])
       .select(COLUMNS)
@@ -81,8 +81,8 @@ export const resourcesService = {
   },
 
   async updateResource(resourceId: string, resource: ResourceInput): Promise<Resource> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("resources")
       .update(resource)
       .eq("id", resourceId)
@@ -93,8 +93,8 @@ export const resourcesService = {
   },
 
   async deleteResource(resourceId: string): Promise<void> {
-    const insforge = await createInsForgeServerClient();
-    const { error } = await insforge.database.from("resources").delete().eq("id", resourceId);
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.from("resources").delete().eq("id", resourceId);
     if (error) throw failure(error, "Failed to delete resource.");
   },
 };

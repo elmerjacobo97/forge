@@ -1,8 +1,8 @@
-import type { InsForgeClient } from "@insforge/sdk";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 type Row = Record<string, unknown>;
 
-/** In-memory InsForge stand-in: eq filters, insert, update, delete, single/maybeSingle. */
+/** In-memory Supabase stand-in: eq filters, insert, update, delete, single/maybeSingle. */
 export function createTableClient(initial: Record<string, Row[]> = {}) {
   const tables: Record<string, Row[]> = structuredClone(initial);
   let nextId = 1;
@@ -59,6 +59,6 @@ export function createTableClient(initial: Record<string, Row[]> = {}) {
     return proxy;
   }
 
-  const client = { database: { from: builder } } as unknown as InsForgeClient;
+  const client = { from: builder } as unknown as SupabaseClient;
   return { client, tables };
 }

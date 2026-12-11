@@ -1,7 +1,7 @@
-import type { InsForgeClient } from "@insforge/sdk";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createActivityService } from "./activity-service.js";
 import { createDevBoardService } from "./dev-board-service.js";
-import { asRecord, asRows, stringField, throwIfError } from "./insforge-data.js";
+import { asRecord, asRows, stringField, throwIfError } from "./supabase-data.js";
 import { addDays, localDate } from "./journal-dates.js";
 import { createProjectsService } from "./projects-service.js";
 import { groupActivity } from "./report-helpers.js";
@@ -71,7 +71,7 @@ function ticketOnDate(
 }
 
 export type JournalServiceDeps = {
-  client: InsForgeClient;
+  client: SupabaseClient;
   /** IANA zone that decides which calendar day an instant falls on. */
   timeZone: string;
 };
@@ -82,7 +82,7 @@ export function createJournalService({ client, timeZone: defaultTimeZone }: Jour
   const projects = createProjectsService({ client });
 
   async function get(id: string): Promise<JournalEntry> {
-    const response = await client.database.from(TABLE).select(COLUMNS).eq("id", id).maybeSingle();
+    const response = await client.from(TABLE).select(COLUMNS).eq("id", id).maybeSingle();
     throwIfError(response.error, "Failed to get journal entry.");
     const data: unknown = response.data;
     if (data === null) throw new Error("Journal entry not found.");
@@ -94,7 +94,7 @@ export function createJournalService({ client, timeZone: defaultTimeZone }: Jour
     weekEnd: string,
     projectId?: string,
   ): Promise<JournalEntry[]> {
-    let query = client.database
+    let query = client
       .from(TABLE)
       .select(COLUMNS)
       .gte("entry_date", weekStart)
@@ -111,7 +111,7 @@ export function createJournalService({ client, timeZone: defaultTimeZone }: Jour
     to: string,
     projectId?: string,
   ): Promise<Array<WeekLogMeeting & { projectId: string | null }>> {
-    let query = client.database
+    let query = client
       .from("meetings")
       .select(MEETING_COLUMNS)
       .gte("meeting_at", from)
@@ -141,7 +141,7 @@ export function createJournalService({ client, timeZone: defaultTimeZone }: Jour
 
     async create(input: JournalEntryCreateInput): Promise<JournalEntry> {
       await assertProjectExists(input.projectId);
-      const response = await client.database
+      const response = await client
         .from(TABLE)
         .insert([
           {
@@ -170,7 +170,7 @@ export function createJournalService({ client, timeZone: defaultTimeZone }: Jour
 
       await get(id);
       await assertProjectExists(input.projectId);
-      const response = await client.database
+      const response = await client
         .from(TABLE)
         .update(changes)
         .eq("id", id)
@@ -183,7 +183,7 @@ export function createJournalService({ client, timeZone: defaultTimeZone }: Jour
 
     async delete(id: string): Promise<void> {
       await get(id);
-      const response = await client.database.from(TABLE).delete().eq("id", id);
+      const response = await client.from(TABLE).delete().eq("id", id);
       throwIfError(response.error, "Failed to delete journal entry.");
     },
 

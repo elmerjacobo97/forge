@@ -12,7 +12,7 @@ import {
   writeJournalEntryOutput,
   writeWeekLogOutput,
 } from "../format.js";
-import { createAuthedJournalService, journalTimeZone } from "../insforge.js";
+import { createAuthedJournalService, journalTimeZone } from "../supabase.js";
 
 const JOURNAL_HELP = `Usage:
   forge-cli journal <command> [options]

@@ -1,5 +1,5 @@
-import type { InsForgeClient } from "@insforge/sdk";
-import { asRecord, asRows, stringField, throwIfError } from "./insforge-data.js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { asRecord, asRows, stringField, throwIfError } from "./supabase-data.js";
 import { IDEA_CATEGORIES, IDEA_STATUSES } from "./types.js";
 import type {
   Idea,
@@ -63,11 +63,11 @@ function toIdeaPayload(input: IdeaCreateInput) {
   };
 }
 
-export type IdeasServiceDeps = { client: InsForgeClient };
+export type IdeasServiceDeps = { client: SupabaseClient };
 
 export function createIdeasService({ client }: IdeasServiceDeps) {
   async function get(id: string): Promise<Idea> {
-    const response = await client.database.from(TABLE).select(COLUMNS).eq("id", id).maybeSingle();
+    const response = await client.from(TABLE).select(COLUMNS).eq("id", id).maybeSingle();
     throwIfError(response.error, "Failed to get idea.");
     const data: unknown = response.data;
     if (data === null) throw new Error("Idea not found.");
@@ -76,10 +76,7 @@ export function createIdeasService({ client }: IdeasServiceDeps) {
 
   return {
     async list(options: ListOptions = {}): Promise<Idea[]> {
-      let query = client.database
-        .from(TABLE)
-        .select(COLUMNS)
-        .order("created_at", { ascending: false });
+      let query = client.from(TABLE).select(COLUMNS).order("created_at", { ascending: false });
       if (options.limit !== undefined) {
         const offset = options.offset ?? 0;
         query = query.range(offset, offset + options.limit - 1);
@@ -93,7 +90,7 @@ export function createIdeasService({ client }: IdeasServiceDeps) {
     get,
 
     async create(input: IdeaCreateInput): Promise<Idea> {
-      const response = await client.database
+      const response = await client
         .from(TABLE)
         .insert([toIdeaPayload(input)])
         .select(COLUMNS)
@@ -116,7 +113,7 @@ export function createIdeasService({ client }: IdeasServiceDeps) {
       }
 
       await get(id);
-      const response = await client.database
+      const response = await client
         .from(TABLE)
         .update(changes)
         .eq("id", id)
@@ -129,7 +126,7 @@ export function createIdeasService({ client }: IdeasServiceDeps) {
 
     async delete(id: string): Promise<void> {
       await get(id);
-      const response = await client.database.from(TABLE).delete().eq("id", id);
+      const response = await client.from(TABLE).delete().eq("id", id);
       throwIfError(response.error, "Failed to delete idea.");
     },
   };

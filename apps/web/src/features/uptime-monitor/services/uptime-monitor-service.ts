@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createInsForgeServerClient } from "@/lib/insforge/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { UPTIME_CHECK_HISTORY_LIMIT } from "../constants";
 import type {
   CreateUptimeMonitorInput,
@@ -230,7 +230,7 @@ function toMonitorPayload(
 }
 
 async function countMonitors(
-  database: Awaited<ReturnType<typeof createInsForgeServerClient>>["database"],
+  database: Awaited<ReturnType<typeof createSupabaseServerClient>>,
 ): Promise<number> {
   const { count, error } = await database
     .from("uptime_monitors")
@@ -242,8 +242,8 @@ async function countMonitors(
 export const uptimeMonitorService = {
   async listMonitors(userId?: string): Promise<UptimeMonitor[]> {
     requireUser(userId);
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("uptime_monitors")
       .select(MONITOR_COLUMNS)
       .order("created_at", { ascending: false });
@@ -258,12 +258,12 @@ export const uptimeMonitorService = {
     requireUser(userId);
     const parsed = createUptimeMonitorSchema.parse(input);
     const requestHeaders = resolveCreateRequestHeaders(parsed.requestHeaders);
-    const insforge = await createInsForgeServerClient();
+    const supabase = await createSupabaseServerClient();
 
-    const existingCount = await countMonitors(insforge.database);
+    const existingCount = await countMonitors(supabase);
     assertCanCreateMonitor(existingCount);
 
-    const { data, error } = await insforge.database
+    const { data, error } = await supabase
       .from("uptime_monitors")
       .insert([
         {
@@ -284,8 +284,8 @@ export const uptimeMonitorService = {
   ): Promise<UptimeMonitor> {
     requireUser(userId);
     const parsed = createUptimeMonitorSchema.parse(input);
-    const insforge = await createInsForgeServerClient();
-    const { data: existingData, error: existingError } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data: existingData, error: existingError } = await supabase
       .from("uptime_monitors")
       .select("request_headers")
       .eq("id", monitorId)
@@ -296,7 +296,7 @@ export const uptimeMonitorService = {
       .pick({ request_headers: true })
       .parse(existingData).request_headers;
     const requestHeaders = resolveUpdateRequestHeaders(parsed.requestHeaders, existing);
-    const { data, error } = await insforge.database
+    const { data, error } = await supabase
       .from("uptime_monitors")
       .update(toMonitorPayload(parsed, requestHeaders))
       .eq("id", monitorId)
@@ -312,8 +312,8 @@ export const uptimeMonitorService = {
     userId?: string,
   ): Promise<UptimeMonitor> {
     requireUser(userId);
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("uptime_monitors")
       .update({ enabled })
       .eq("id", monitorId)
@@ -325,8 +325,8 @@ export const uptimeMonitorService = {
 
   async deleteMonitor(monitorId: string, userId?: string): Promise<void> {
     requireUser(userId);
-    const insforge = await createInsForgeServerClient();
-    const { error } = await insforge.database.from("uptime_monitors").delete().eq("id", monitorId);
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.from("uptime_monitors").delete().eq("id", monitorId);
     if (error) throw failure(error, "Failed to delete monitor.");
   },
 
@@ -336,11 +336,8 @@ export const uptimeMonitorService = {
     options: { sinceIso?: string; limit?: number } = {},
   ): Promise<UptimeCheck[]> {
     requireUser(userId);
-    const insforge = await createInsForgeServerClient();
-    let query = insforge.database
-      .from("uptime_checks")
-      .select(CHECK_COLUMNS)
-      .eq("monitor_id", monitorId);
+    const supabase = await createSupabaseServerClient();
+    let query = supabase.from("uptime_checks").select(CHECK_COLUMNS).eq("monitor_id", monitorId);
     if (options.sinceIso) query = query.gte("checked_at", options.sinceIso);
     query = query.order("checked_at", { ascending: false });
     if (options.limit) query = query.limit(options.limit);
@@ -351,8 +348,8 @@ export const uptimeMonitorService = {
 
   async listIncidents(monitorId: string, userId?: string): Promise<UptimeIncident[]> {
     requireUser(userId);
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("uptime_incidents")
       .select(INCIDENT_COLUMNS)
       .eq("monitor_id", monitorId)
@@ -363,8 +360,8 @@ export const uptimeMonitorService = {
 
   async getNotificationSettings(userId?: string): Promise<UptimeNotificationSettings | null> {
     requireUser(userId);
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("uptime_notification_settings")
       .select(SETTINGS_COLUMNS)
       .eq("user_id", userId)
@@ -375,8 +372,8 @@ export const uptimeMonitorService = {
 
   async getSlackNotificationSettings(userId?: string): Promise<SlackNotificationSettings | null> {
     requireUser(userId);
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("uptime_notification_settings")
       .select(SLACK_SETTINGS_COLUMNS)
       .eq("user_id", userId)
@@ -389,8 +386,8 @@ export const uptimeMonitorService = {
     userId?: string,
   ): Promise<SlackNotificationSettingsServer | null> {
     requireUser(userId);
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("uptime_notification_settings")
       .select(SLACK_SETTINGS_COLUMNS)
       .eq("user_id", userId)
@@ -405,9 +402,9 @@ export const uptimeMonitorService = {
   ): Promise<SlackNotificationSettings> {
     requireUser(userId);
     const parsed = slackNotificationSettingsSchema.parse(input);
-    const insforge = await createInsForgeServerClient();
+    const supabase = await createSupabaseServerClient();
 
-    const { data: existingData, error: selectError } = await insforge.database
+    const { data: existingData, error: selectError } = await supabase
       .from("uptime_notification_settings")
       .select(SLACK_SETTINGS_COLUMNS)
       .eq("user_id", userId)
@@ -432,7 +429,7 @@ export const uptimeMonitorService = {
     };
 
     if (existing) {
-      const { data, error } = await insforge.database
+      const { data, error } = await supabase
         .from("uptime_notification_settings")
         .update(payload)
         .eq("user_id", userId)
@@ -442,7 +439,7 @@ export const uptimeMonitorService = {
       return toSlackSettings(data);
     }
 
-    const { data, error } = await insforge.database
+    const { data, error } = await supabase
       .from("uptime_notification_settings")
       .insert([{ user_id: userId, ...payload }])
       .select(SLACK_SETTINGS_COLUMNS)
@@ -457,13 +454,13 @@ export const uptimeMonitorService = {
   ): Promise<UptimeNotificationSettings> {
     requireUser(userId);
     const parsed = notificationSettingsSchema.parse(input);
-    const insforge = await createInsForgeServerClient();
+    const supabase = await createSupabaseServerClient();
     const payload = {
       telegram_bot_token: parsed.telegramBotToken,
       telegram_chat_id: parsed.telegramChatId,
     };
 
-    const { data: existing, error: selectError } = await insforge.database
+    const { data: existing, error: selectError } = await supabase
       .from("uptime_notification_settings")
       .select("user_id")
       .eq("user_id", userId)
@@ -473,7 +470,7 @@ export const uptimeMonitorService = {
     }
 
     if (existing) {
-      const { data, error } = await insforge.database
+      const { data, error } = await supabase
         .from("uptime_notification_settings")
         .update(payload)
         .eq("user_id", userId)
@@ -483,7 +480,7 @@ export const uptimeMonitorService = {
       return toSettings(data);
     }
 
-    const { data, error } = await insforge.database
+    const { data, error } = await supabase
       .from("uptime_notification_settings")
       .insert([{ user_id: userId, ...payload }])
       .select(SETTINGS_COLUMNS)
@@ -499,8 +496,8 @@ export const uptimeMonitorService = {
   ): Promise<LatencyBucket[]> {
     requireUser(userId);
     const parsedRange = latencyRangeSchema.parse(range);
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database.rpc("uptime_latency_buckets", {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.rpc("uptime_latency_buckets", {
       p_monitor_id: monitorId,
       p_range: parsedRange,
     });
@@ -513,8 +510,8 @@ export const uptimeMonitorService = {
 
   async getDailyUptime(monitorId: string, userId?: string): Promise<DailyUptime[]> {
     requireUser(userId);
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database.rpc("uptime_daily_uptime", {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.rpc("uptime_daily_uptime", {
       p_monitor_id: monitorId,
     });
     if (error) throw failure(error, "Failed to load daily uptime.");
@@ -527,8 +524,8 @@ export const uptimeMonitorService = {
   async getSparklines(monitorIds: string[], userId?: string): Promise<MonitorSparkline[]> {
     requireUser(userId);
     if (monitorIds.length === 0) return [];
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database.rpc("uptime_sparklines", {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.rpc("uptime_sparklines", {
       p_monitor_ids: monitorIds,
     });
     if (error) throw failure(error, "Failed to load sparklines.");

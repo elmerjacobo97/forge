@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { createInsForgeServerClient } from "@/lib/insforge/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { AnalyticsData, AnalyticsRange } from "../types/analytics";
 import { COLUMNS, type Ticket } from "../types/board";
 import { devBoardService } from "./dev-board-service";
@@ -48,16 +48,16 @@ export const devBoardAnalyticsService = {
     const ticketIds = tickets.map((ticket) => ticket.id);
     if (ticketIds.length === 0) return { tickets, events: [], timeEntries: [] };
 
-    const insforge = await createInsForgeServerClient();
+    const supabase = await createSupabaseServerClient();
     const [eventsResult, timeEntriesResult] = await Promise.all([
-      insforge.database
+      supabase
         .from("dev_board_events")
         .select("id,ticket_id,event_type,from_column,to_column,occurred_at")
         .in("ticket_id", ticketIds)
         .gte("occurred_at", range.from)
         .lte("occurred_at", range.to)
         .order("occurred_at", { ascending: false }),
-      insforge.database
+      supabase
         .from("dev_board_time_entries")
         .select("id,ticket_id,started_at,ended_at,duration_ms")
         .in("ticket_id", ticketIds)
