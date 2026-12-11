@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { asRecord, asRows, asSingleRow, stringField, throwIfError } from "./insforge-data.js";
+import { asRecord, asRows, asSingleRow, stringField, throwIfError } from "./supabase-data.js";
 import { COLUMNS, COMPLEXITY_LEVELS, PRIORITIES } from "./types.js";
 import type {
   ColumnId,

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mapRowToTicketComment } from "./dev-board-service.js";
-import { asRecord, asRows, stringField, throwIfError } from "./insforge-data.js";
+import { asRecord, asRows, stringField, throwIfError } from "./supabase-data.js";
 import { COLUMNS, EVENT_TYPES } from "./types.js";
 import type { ColumnId, TicketComment, TicketEvent, TicketEventType } from "./types.js";
 

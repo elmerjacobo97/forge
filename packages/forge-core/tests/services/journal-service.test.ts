@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createJournalService, mapRowToJournalEntry } from "../../src/journal-service.js";
-import { createDevBoardMockClient } from "../helpers/insforge-client.js";
+import { createDevBoardMockClient } from "../helpers/supabase-client.js";
 
 type Row = Record<string, unknown>;
 

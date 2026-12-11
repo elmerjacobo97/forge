@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createResourcesService, mapRowToResource } from "../../src/resources-service.js";
-import { createListClient } from "../helpers/insforge-client.js";
+import { createListClient } from "../helpers/supabase-client.js";
 
 const row = {
   id: "d7f1ce67-cf72-4f8e-8545-f0d2fb4ec501",

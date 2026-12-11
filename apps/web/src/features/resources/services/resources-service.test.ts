@@ -12,7 +12,7 @@ const COLUMNS = "id,title,url,category,description,tags,created_at";
 
 const row = {
   id: "resource-1",
-  title: "InsForge",
+  title: "Supabase",
   url: "https://supabase.dev",
   category: "docs",
   description: "Backend documentation",

@@ -1,10 +1,10 @@
 # Roadmap — Forge
 
-> Complementa `docs/product.md` (alcance) y `docs/IDEAS.md` (ideas sin priorizar). Forge es browser-first: `apps/cli` ya existe sobre la misma API InsForge y no hay plan de app nativa.
+> Complementa `docs/product.md` (alcance) y `docs/IDEAS.md` (ideas sin priorizar). Forge es browser-first: `apps/cli` ya existe sobre la misma API Supabase y no hay plan de app nativa.
 
 ## Estado actual
 
-- **Stack:** Next.js 16 (App Router, Server Components, Server Actions) + React 19 + InsForge (Postgres con RLS). Tailwind 4 + shadcn/ui.
+- **Stack:** Next.js 16 (App Router, Server Components, Server Actions) + React 19 + Supabase (Postgres con RLS). Tailwind 4 + shadcn/ui.
 - **Sin TanStack Query:** el server-state se maneja con lecturas en servidor, Server Actions para mutaciones y Route Handlers para polling/paginación de cliente.
 - **Tools activas (8):** Dev Board, Meetings, Ideas, Notes, Journal, Resources, Webhook Inspector y Uptime Monitor.
 - **Limpieza actual:** se quitaron utilidades de navegador, AI generation y Settings. Bookmarks pasa a Resources; su migración conserva links y elimina filas del Resources anterior. Webhook Inspector y Uptime Monitor permanecen intactos.
@@ -45,4 +45,4 @@
 | Tool              | Restricción  | Comportamiento                                |
 | ----------------- | ------------ | --------------------------------------------- |
 | Webhook Inspector | Polling      | Eventos vía Route Handler cada pocos segundos |
-| Uptime Monitor    | Cron externo | InsForge programa los chequeos                |
+| Uptime Monitor    | Cron externo | Supabase programa los chequeos                |

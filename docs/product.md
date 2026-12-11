@@ -4,7 +4,7 @@
 
 ## Qué es
 
-Forge es un workspace personal de desarrollo con Dev Board, Meetings, Ideas y Resources para enlaces de programación. También conserva Uptime Monitor y Webhook Inspector. Web, CLI y MCP comparten datos de InsForge; Meetings es una superficie privada disponible solo en la web.
+Forge es un workspace personal de desarrollo con Dev Board, Meetings, Ideas y Resources para enlaces de programación. También conserva Uptime Monitor y Webhook Inspector. Web, CLI y MCP comparten datos de Supabase; Meetings es una superficie privada disponible solo en la web.
 
 Hoy el objetivo no es ser un producto SaaS, sino la herramienta diaria del autor: rápida, privada y útil sin fricción.
 
@@ -12,7 +12,7 @@ Hoy el objetivo no es ser un producto SaaS, sino la herramienta diaria del autor
 
 - **Simplicidad:** cada herramienta resuelve un problema concreto; si no se usa, se poda.
 - **Server-first, cliente mínimo:** las vistas de datos se renderizan en el servidor; el estado de cliente queda en las islas interactivas (filtros en URL, arrastrar, diálogos).
-- **Privacidad:** datos persistentes viven en el InsForge propio con RLS por usuario.
+- **Privacidad:** datos persistentes viven en el Supabase propio con RLS por usuario.
 - **Browser-only:** sin Tauri, Rust ni IPC nativo. Si el navegador no puede, no entra.
 - **Criterio antes que volumen:** pocas herramientas, bien hechas. Cada feature nueva debe ganarse su lugar.
 
@@ -20,7 +20,7 @@ Hoy el objetivo no es ser un producto SaaS, sino la herramienta diaria del autor
 
 ### Superficies con datos
 
-- **Dev Board:** kanban por proyecto con columnas fijas, drag & drop, time tracking automático en "In Progress", analítica (cycle time, tiempo registrado, throughput), responsable de texto libre opcional y actualización en vivo vía InsForge realtime (los cambios del CLI se reflejan sin recargar).
+- **Dev Board:** kanban por proyecto con columnas fijas, drag & drop, time tracking automático en "In Progress", analítica (cycle time, tiempo registrado, throughput), responsable de texto libre opcional y actualización en vivo vía Supabase realtime (los cambios del CLI se reflejan sin recargar).
 - **Meetings:** diario privado de reuniones manuales con proyecto opcional, fecha/hora, asistentes, contexto y decisiones; la herramienta no está expuesta por CLI ni MCP.
 - **Resources:** enlaces con categoría, tags y descripción. Web y CLI usan misma tabla `resources`.
 - **Notes:** base de conocimiento personal en markdown con tags y proyecto opcional; web, CLI y MCP comparten la tabla `notes`.

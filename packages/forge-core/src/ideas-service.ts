@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { asRecord, asRows, stringField, throwIfError } from "./insforge-data.js";
+import { asRecord, asRows, stringField, throwIfError } from "./supabase-data.js";
 import { IDEA_CATEGORIES, IDEA_STATUSES } from "./types.js";
 import type {
   Idea,

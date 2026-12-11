@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createActivityService } from "./activity-service.js";
 import { createDevBoardService } from "./dev-board-service.js";
-import { asRecord, asRows, stringField, throwIfError } from "./insforge-data.js";
+import { asRecord, asRows, stringField, throwIfError } from "./supabase-data.js";
 import { addDays, localDate } from "./journal-dates.js";
 import { createProjectsService } from "./projects-service.js";
 import { groupActivity } from "./report-helpers.js";

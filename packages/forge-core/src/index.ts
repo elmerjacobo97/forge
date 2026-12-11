@@ -1,7 +1,7 @@
 export * from "./types.js";
 export * from "./schema-utils.js";
 export * from "./client.js";
-export * from "./insforge-data.js";
+export * from "./supabase-data.js";
 export * from "./project-schema.js";
 export {
   resourceCreateSchema,

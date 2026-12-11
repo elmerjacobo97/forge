@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { asRecord, asRows, errorMessage, stringField, throwIfError } from "./insforge-data.js";
+import { asRecord, asRows, errorMessage, stringField, throwIfError } from "./supabase-data.js";
 import type { Project, ProjectCreateInput, ProjectUpdateInput } from "./types.js";
 
 const TABLE = "dev_board_projects";

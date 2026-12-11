@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createIdeasService, mapRowToIdea } from "../../src/ideas-service.js";
-import { createListClient } from "../helpers/insforge-client.js";
+import { createListClient } from "../helpers/supabase-client.js";
 
 describe("mapRowToIdea", () => {
   const row = {
@@ -14,7 +14,7 @@ describe("mapRowToIdea", () => {
     created_at: "2026-09-01T00:00:00.000Z",
   };
 
-  it("maps a valid InsForge row to the stable CLI format", () => {
+  it("maps a valid Supabase row to the stable CLI format", () => {
     expect(mapRowToIdea(row)).toEqual({
       id: row.id,
       title: "Coffee meetup app",

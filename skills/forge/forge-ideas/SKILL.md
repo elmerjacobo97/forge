@@ -16,7 +16,7 @@ npm install -g @codigoconelmer/forge-cli
 forge-cli --version   # requires >= 0.7.0 (idea command)
 ```
 
-Ideas sync to the InsForge `ideas` table and RLS policies used by the web `/ideas` tool. Auth is per-user; there is no offline mode.
+Ideas sync to the Supabase `ideas` table and RLS policies used by the web `/ideas` tool. Auth is per-user; there is no offline mode.
 
 ## Transport: CLI only
 

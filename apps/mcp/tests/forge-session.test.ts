@@ -18,7 +18,7 @@ function memoryStore(initial: Record<string, string> = {}) {
   return store;
 }
 
-const config = { url: "https://example.insforge.app", anonKey: "anon" };
+const config = { url: "https://example.supabase.co", anonKey: "anon" };
 
 describe("createForgeSession", () => {
   it("seeds from the environment token and persists the rotated token", async () => {

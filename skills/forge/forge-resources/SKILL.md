@@ -16,7 +16,7 @@ npm install -g @codigoconelmer/forge-cli
 forge-cli --version
 ```
 
-Resources sync to the InsForge `resources` table and RLS policies used by the web `/resources` tool. Auth is per-user; there is no offline mode.
+Resources sync to the Supabase `resources` table and RLS policies used by the web `/resources` tool. Auth is per-user; there is no offline mode.
 
 ## Transport: CLI or MCP
 

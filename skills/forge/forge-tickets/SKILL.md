@@ -21,7 +21,7 @@ forge-cli --version   # requires >= 0.5.0 (comments, next, validation column, --
 
 If the installed version is older than 0.5.0, update it before any ticket mutation — older binaries lack commands the agent loop depends on and fail with `Unknown ticket command`.
 
-Tickets sync to the same InsForge tables and transactional RPCs as the web app. Auth is per-user; there is no offline mode. Every ticket belongs to a **project** (`--project-id`).
+Tickets sync to the same Supabase tables and transactional RPCs as the web app. Auth is per-user; there is no offline mode. Every ticket belongs to a **project** (`--project-id`).
 
 ## Transport: CLI or MCP
 
