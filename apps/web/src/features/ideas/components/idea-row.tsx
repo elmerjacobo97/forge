@@ -59,7 +59,7 @@ export function IdeaRow({ idea }: { idea: Idea }) {
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Badge
             variant="outline"
-            className="text-xs capitalize"
+            className="text-xs capitalize rounded-md"
           >
             {getStatusLabel(idea.status)}
           </Badge>
@@ -82,19 +82,21 @@ export function IdeaRow({ idea }: { idea: Idea }) {
       </div>
 
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="text-muted-foreground"
-            aria-label={`Actions for ${idea.title}`}
-          >
-            <HugeiconsIcon
-              icon={MoreHorizontalIcon}
-              strokeWidth={2}
-              className="size-3.5"
+        <DropdownMenuTrigger
+          render={
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              className="text-muted-foreground"
+              aria-label={`Actions for ${idea.title}`}
             />
-          </Button>
+          }
+        >
+          <HugeiconsIcon
+            icon={MoreHorizontalIcon}
+            strokeWidth={2}
+            className="size-3.5"
+          />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {menuActions.map((action) => (

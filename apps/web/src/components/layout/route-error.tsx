@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/link-button";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 
 export type RouteErrorBoundaryProps = {
   error: Error & { digest?: string };
@@ -53,14 +55,18 @@ export function RouteError({
               Try again
             </Button>
             {backHref ? (
-              <Button
-                asChild
+              <LinkButton
+                href={backHref}
                 size="sm"
-                variant="ghost"
-                className="w-fit"
+                variant="outline"
               >
-                <Link href={backHref}>{backLabel}</Link>
-              </Button>
+                <HugeiconsIcon
+                  icon={ArrowLeft01Icon}
+                  strokeWidth={2}
+                  className="size-3.5"
+                />
+                {backLabel}
+              </LinkButton>
             ) : null}
           </div>
         </AlertDescription>

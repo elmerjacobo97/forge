@@ -23,7 +23,7 @@ export function MeetingLogRow({ meeting }: { meeting: WeekLogMeeting }) {
       {meeting.project ? (
         <Badge
           variant="outline"
-          className="max-w-40 truncate text-xs"
+          className="max-w-40 truncate text-xs rounded-md"
         >
           {meeting.project.name}
         </Badge>

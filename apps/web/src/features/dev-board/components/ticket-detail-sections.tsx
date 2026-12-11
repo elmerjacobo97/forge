@@ -54,23 +54,16 @@ function TicketPlanningItem({ ticket }: { ticket: Ticket }) {
 }
 
 function TicketPullRequestItem({ prUrl }: { prUrl: string | null }) {
-  return (
+  const item = (
     <Item
       variant="outline"
       size="sm"
-      asChild={Boolean(prUrl)}
     >
       {prUrl ? (
-        <a
-          href={prUrl}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <ItemContent>
-            <ItemTitle>Pull request</ItemTitle>
-            <ItemDescription className="line-clamp-none break-all text-xs">{prUrl}</ItemDescription>
-          </ItemContent>
-        </a>
+        <ItemContent>
+          <ItemTitle>Pull request</ItemTitle>
+          <ItemDescription className="line-clamp-none break-all text-xs">{prUrl}</ItemDescription>
+        </ItemContent>
       ) : (
         <ItemContent>
           <ItemTitle>Pull request</ItemTitle>
@@ -78,6 +71,18 @@ function TicketPullRequestItem({ prUrl }: { prUrl: string | null }) {
         </ItemContent>
       )}
     </Item>
+  );
+
+  if (!prUrl) return item;
+  return (
+    <a
+      href={prUrl}
+      target="_blank"
+      rel="noreferrer"
+      className="block"
+    >
+      {item}
+    </a>
   );
 }
 

@@ -71,7 +71,7 @@ export default function EditMeetingLoading() {
             <Skeleton className="h-6 w-36" />
             <Skeleton className="h-9 w-32" />
           </div>
-          <div className="divide-y divide-border border border-border">
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
             {actionRows.map((row) => (
               <div
                 key={row}

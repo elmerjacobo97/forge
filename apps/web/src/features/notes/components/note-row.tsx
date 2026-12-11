@@ -66,7 +66,7 @@ export function NoteRow({ note, projects }: { note: Note; projects: NoteProject[
           {projectName ? (
             <Badge
               variant="outline"
-              className="text-xs"
+              className="text-xs rounded-md"
             >
               {projectName}
             </Badge>
@@ -84,19 +84,21 @@ export function NoteRow({ note, projects }: { note: Note; projects: NoteProject[
       </div>
 
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="text-muted-foreground"
-            aria-label={`Actions for ${note.title}`}
-          >
-            <HugeiconsIcon
-              icon={MoreHorizontalIcon}
-              strokeWidth={2}
-              className="size-3.5"
+        <DropdownMenuTrigger
+          render={
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              className="text-muted-foreground"
+              aria-label={`Actions for ${note.title}`}
             />
-          </Button>
+          }
+        >
+          <HugeiconsIcon
+            icon={MoreHorizontalIcon}
+            strokeWidth={2}
+            className="size-3.5"
+          />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {menuActions.map((action) => (

@@ -109,7 +109,7 @@ export function MonitorHeadersEditor({
             return (
               <div
                 key={rowIds[index]}
-                className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 border p-3 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)_auto]"
+                className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 rounded-lg border p-3 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)_auto]"
               >
                 <Field data-invalid={nameInvalid}>
                   <FieldLabel htmlFor={nameId}>Name</FieldLabel>

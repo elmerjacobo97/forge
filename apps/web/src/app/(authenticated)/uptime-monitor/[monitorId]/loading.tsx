@@ -26,7 +26,7 @@ export default function MonitorDetailLoading() {
         </div>
         <section className="min-h-0 flex-1 space-y-3">
           <Skeleton className="h-5 w-32" />
-          <div className="divide-y divide-border border border-border">
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
             {incidents.map((incident) => (
               <div
                 key={incident}

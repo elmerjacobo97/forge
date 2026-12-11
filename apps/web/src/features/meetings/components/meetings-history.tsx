@@ -1,13 +1,11 @@
 "use client";
 
 import { useCallback, useTransition } from "react";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Calendar03Icon, PlusSignIcon, Search01Icon } from "@hugeicons/core-free-icons";
 
 import { ListPagination } from "@/components/list-pagination";
-import { Button } from "@/components/ui/button";
 import {
   Empty,
   EmptyDescription,
@@ -28,6 +26,7 @@ import type { MeetingFilters } from "../schemas/meeting";
 import type { MeetingsPage } from "../types";
 import type { Project } from "@/features/dev-board/types/project";
 import { MeetingRow } from "./meeting-row";
+import { LinkButton } from "@/components/link-button";
 
 function buildQuery(filters: MeetingFilters): string {
   const params = new URLSearchParams();
@@ -69,16 +68,14 @@ export function MeetingsHistory({
             Decisions, context, and the work that follows each conversation.
           </p>
         </div>
-        <Button asChild>
-          <Link href="/meetings/new">
-            <HugeiconsIcon
-              icon={PlusSignIcon}
-              strokeWidth={2}
-              className="size-4"
-            />
-            New meeting
-          </Link>
-        </Button>
+        <LinkButton href="/meetings/new">
+          <HugeiconsIcon
+            icon={PlusSignIcon}
+            strokeWidth={2}
+            className="size-4"
+          />
+          New meeting
+        </LinkButton>
       </header>
 
       <div className="flex flex-col gap-2 border-y border-border/70 py-3 sm:flex-row sm:items-center">
@@ -100,6 +97,10 @@ export function MeetingsHistory({
         </div>
         <Select
           value={filters.projectId ?? "all"}
+          items={[
+            { value: "all", label: "All projects" },
+            ...projects.map((project) => ({ value: project.id, label: project.name })),
+          ]}
           onValueChange={(value) => applyFilters({ projectId: value === "all" ? null : value })}
         >
           <SelectTrigger
@@ -142,16 +143,16 @@ export function MeetingsHistory({
               </EmptyDescription>
             </EmptyHeader>
             {page.total === 0 ? (
-              <Button
-                asChild
+              <LinkButton
+                href="/meetings/new"
                 size="sm"
               >
-                <Link href="/meetings/new">Write the first note</Link>
-              </Button>
+                Write the first note
+              </LinkButton>
             ) : null}
           </Empty>
         ) : (
-          <div className="divide-y divide-border border border-border bg-card">
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
             {page.meetings.map((meeting) => (
               <MeetingRow
                 key={meeting.id}

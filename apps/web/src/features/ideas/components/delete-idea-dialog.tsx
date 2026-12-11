@@ -39,13 +39,11 @@ export function DeleteIdeaDialog({ idea, isOpen, onOpenChange }: DeleteIdeaDialo
 
   return (
     <Dialog
+      disablePointerDismissal
       open={isOpen}
       onOpenChange={onOpenChange}
     >
-      <DialogContent
-        onInteractOutside={(event) => event.preventDefault()}
-        className="max-w-md"
-      >
+      <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Delete idea?</DialogTitle>
           <DialogDescription>{`"${idea.title}" will be permanently removed.`}</DialogDescription>

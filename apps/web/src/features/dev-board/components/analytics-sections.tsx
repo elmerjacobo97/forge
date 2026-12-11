@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { format } from "date-fns";
 import type { DateRange } from "react-day-picker";
@@ -39,6 +38,7 @@ import { downloadCsv, formatRangeLabel } from "../utils/analytics-range";
 import { analyticsCsv } from "../utils/analytics";
 import { formatDuration } from "../utils/timer";
 import { StatItem } from "./stat-item";
+import { LinkButton } from "@/components/link-button";
 
 function formatCustomRange(range: DateRange | undefined): string {
   if (!range?.from) return "Select date range";
@@ -62,20 +62,18 @@ export function AnalyticsHeader({
         </p>
       </div>
       <div className="flex items-center gap-2">
-        <Button
-          asChild
+        <LinkButton
+          href={`/dev-board/${project.id}`}
           size="sm"
           variant="outline"
         >
-          <Link href={`/dev-board/${project.id}`}>
-            <HugeiconsIcon
-              icon={ArrowLeft01Icon}
-              strokeWidth={2}
-              className="size-3.5"
-            />
-            Board
-          </Link>
-        </Button>
+          <HugeiconsIcon
+            icon={ArrowLeft01Icon}
+            strokeWidth={2}
+            className="size-3.5"
+          />
+          Board
+        </LinkButton>
         <Button
           size="sm"
           onClick={() => summary && downloadCsv(analyticsCsv(summary))}
@@ -114,9 +112,11 @@ export function AnalyticsRangeControls({
     <Card size="sm">
       <CardContent className="flex flex-wrap items-center gap-3">
         <ToggleGroup
-          type="single"
-          value={preset}
-          onValueChange={onPresetChange}
+          value={[preset]}
+          onValueChange={(groupValue) => {
+            const next = groupValue[0];
+            if (next) onPresetChange(next);
+          }}
           variant="outline"
           size="sm"
           className="flex-wrap"
@@ -131,19 +131,21 @@ export function AnalyticsRangeControls({
             open={isCalendarOpen}
             onOpenChange={setIsCalendarOpen}
           >
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className="min-w-56 justify-start text-left font-normal"
-              >
-                <HugeiconsIcon
-                  icon={Calendar03Icon}
-                  strokeWidth={2}
-                  className="size-3.5"
+            <PopoverTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="min-w-56 justify-start text-left font-normal"
                 />
-                {formatCustomRange(customRange)}
-              </Button>
+              }
+            >
+              <HugeiconsIcon
+                icon={Calendar03Icon}
+                strokeWidth={2}
+                className="size-3.5"
+              />
+              {formatCustomRange(customRange)}
             </PopoverTrigger>
             <PopoverContent
               align="start"
@@ -265,7 +267,7 @@ export function AnalyticsLeaderboard({ summary }: { summary: AnalyticsSummary })
                 variant="outline"
               >
                 <ItemMedia>
-                  <span className="flex size-6 items-center justify-center bg-muted font-mono text-xs tabular-nums">
+                  <span className="flex size-6 items-center justify-center rounded-md bg-muted font-mono text-xs tabular-nums">
                     {index + 1}
                   </span>
                 </ItemMedia>

@@ -47,7 +47,7 @@ export async function createUptimeMonitorAction(
   if (!auth.ok) return auth;
 
   try {
-    const monitor = await uptimeMonitorService.createMonitor(input, auth.userId);
+    const monitor = await uptimeMonitorService.createMonitor(input);
     revalidatePath("/uptime-monitor", "layout");
     return { ok: true, data: monitor };
   } catch (error) {
@@ -67,7 +67,7 @@ export async function updateUptimeMonitorAction(
   }
 
   try {
-    const monitor = await uptimeMonitorService.updateMonitor(monitorId, input, auth.userId);
+    const monitor = await uptimeMonitorService.updateMonitor(monitorId, input);
     revalidatePath("/uptime-monitor", "layout");
     return { ok: true, data: monitor };
   } catch (error) {
@@ -90,7 +90,7 @@ export async function setUptimeMonitorEnabledAction(
   }
 
   try {
-    const monitor = await uptimeMonitorService.setMonitorEnabled(monitorId, enabled, auth.userId);
+    const monitor = await uptimeMonitorService.setMonitorEnabled(monitorId, enabled);
     revalidatePath("/uptime-monitor", "layout");
     return { ok: true, data: monitor };
   } catch (error) {
@@ -107,7 +107,7 @@ export async function deleteUptimeMonitorAction(monitorId: unknown): Promise<Upt
   }
 
   try {
-    await uptimeMonitorService.deleteMonitor(monitorId, auth.userId);
+    await uptimeMonitorService.deleteMonitor(monitorId);
     revalidatePath("/uptime-monitor", "layout");
     return { ok: true, data: undefined };
   } catch (error) {
@@ -130,7 +130,7 @@ export async function saveNotificationSettingsAction(
   }
 
   try {
-    const settings = await uptimeMonitorService.saveNotificationSettings(parsed.data, auth.userId);
+    const settings = await uptimeMonitorService.saveNotificationSettings(parsed.data);
     revalidatePath("/uptime-monitor", "layout");
     return { ok: true, data: settings };
   } catch (error) {
@@ -142,7 +142,7 @@ export async function sendTestTelegramMessageAction(): Promise<UptimeActionResul
   const auth = await requireAuthUser();
   if (!auth.ok) return auth;
 
-  const settings = await uptimeMonitorService.getNotificationSettings(auth.userId);
+  const settings = await uptimeMonitorService.getNotificationSettings();
   if (!settings?.telegramBotToken || !settings.telegramChatId) {
     return {
       ok: false,
@@ -174,10 +174,7 @@ export async function saveSlackNotificationSettingsAction(
   }
 
   try {
-    const settings = await uptimeMonitorService.saveSlackNotificationSettings(
-      parsed.data,
-      auth.userId,
-    );
+    const settings = await uptimeMonitorService.saveSlackNotificationSettings(parsed.data);
     revalidatePath("/uptime-monitor", "layout");
     return { ok: true, data: settings };
   } catch (error) {
@@ -198,7 +195,7 @@ export async function sendTestSlackMessageAction(): Promise<UptimeActionResult> 
   const auth = await requireAuthUser();
   if (!auth.ok) return auth;
 
-  const settings = await uptimeMonitorService.getSlackNotificationSettingsServerOnly(auth.userId);
+  const settings = await uptimeMonitorService.getSlackNotificationSettingsServerOnly();
   if (!settings?.slackWebhookUrl) {
     return {
       ok: false,

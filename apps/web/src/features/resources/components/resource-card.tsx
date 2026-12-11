@@ -13,6 +13,14 @@ import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -27,13 +35,16 @@ export function ResourceCard({ resource }: { resource: Resource }) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   return (
-    <div className="group flex flex-col border border-border bg-card p-4 transition-colors hover:border-foreground/20">
-      <div className="flex items-start justify-between gap-2">
+    <Card
+      size="sm"
+      className="group transition-colors hover:ring-foreground/20"
+    >
+      <CardHeader className="flex items-start justify-between gap-2">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
             <Badge
               variant="outline"
-              className="capitalize"
+              className="capitalize rounded-md"
             >
               {resource.category}
             </Badge>
@@ -41,22 +52,26 @@ export function ResourceCard({ resource }: { resource: Resource }) {
               {format(new Date(resource.createdAt), "MMM d, yyyy")}
             </span>
           </div>
-          <h3 className="font-heading text-base font-medium leading-snug">{resource.title}</h3>
+          <CardTitle className="font-heading text-base font-medium leading-snug">
+            {resource.title}
+          </CardTitle>
         </div>
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              className="text-muted-foreground"
-              aria-label={`Actions for ${resource.title}`}
-            >
-              <HugeiconsIcon
-                icon={MoreHorizontalIcon}
-                strokeWidth={2}
-                className="size-3.5"
+          <DropdownMenuTrigger
+            render={
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                className="text-muted-foreground"
+                aria-label={`Actions for ${resource.title}`}
               />
-            </Button>
+            }
+          >
+            <HugeiconsIcon
+              icon={MoreHorizontalIcon}
+              strokeWidth={2}
+              className="size-3.5"
+            />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => setIsEditOpen(true)}>
@@ -80,24 +95,24 @@ export function ResourceCard({ resource }: { resource: Resource }) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </div>
+      </CardHeader>
 
-      <div className="mt-3 flex-1 space-y-3">
-        <p className="text-sm text-muted-foreground">{resource.description}</p>
+      <CardContent className="flex-1 space-y-3">
+        <CardDescription>{resource.description}</CardDescription>
         <div className="flex flex-wrap gap-1.5">
           {resource.tags.map((t) => (
             <Badge
               key={t}
               variant="secondary"
-              className="text-xs font-mono"
+              className="text-xs font-mono rounded-md"
             >
               #{t}
             </Badge>
           ))}
         </div>
-      </div>
+      </CardContent>
 
-      <div className="mt-4 border-t border-border pt-3">
+      <CardFooter className="border-t">
         <Button
           variant="outline"
           size="sm"
@@ -111,7 +126,7 @@ export function ResourceCard({ resource }: { resource: Resource }) {
             className="size-3.5"
           />
         </Button>
-      </div>
+      </CardFooter>
 
       {isEditOpen ? (
         <EditResourceDialog
@@ -128,6 +143,6 @@ export function ResourceCard({ resource }: { resource: Resource }) {
           onOpenChange={setIsDeleteOpen}
         />
       ) : null}
-    </div>
+    </Card>
   );
 }

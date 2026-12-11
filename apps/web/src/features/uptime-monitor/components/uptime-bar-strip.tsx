@@ -68,16 +68,18 @@ export function UptimeBarStrip({ days, loading }: UptimeBarStripProps) {
             <div className="flex h-8 w-full items-stretch gap-0.5">
               {points.map((point) => (
                 <Tooltip key={point.date}>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      className={cn(
-                        "min-w-0 flex-1 outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring",
-                        LEVEL_CLASS[point.level],
-                      )}
-                      aria-label={`${formatDailyUptimeTooltip(point.date)}: ${formatUptimePercentage(point.uptimePercentage)}`}
-                    />
-                  </TooltipTrigger>
+                  <TooltipTrigger
+                    render={
+                      <button
+                        type="button"
+                        className={cn(
+                          "min-w-0 flex-1 rounded-sm outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring",
+                          LEVEL_CLASS[point.level],
+                        )}
+                        aria-label={`${formatDailyUptimeTooltip(point.date)}: ${formatUptimePercentage(point.uptimePercentage)}`}
+                      />
+                    }
+                  ></TooltipTrigger>
                   <TooltipContent>
                     <div className="flex flex-col gap-0.5">
                       <span>{formatDailyUptimeTooltip(point.date)}</span>

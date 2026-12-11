@@ -31,7 +31,7 @@ export function EventsPanel({
     return (
       <div className="flex h-full min-h-0 flex-col gap-1.5 p-2 pt-0">
         <Label className="text-xs font-medium text-muted-foreground">Events</Label>
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 border border-dashed border-input/40 bg-muted/10 p-6 text-center">
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-input/40 bg-muted/10 p-6 text-center">
           <HugeiconsIcon
             icon={WebhookIcon}
             strokeWidth={2}
@@ -66,7 +66,7 @@ export function EventsPanel({
             minSize={20}
             className="pr-2"
           >
-            <div className="h-full min-h-0 overflow-hidden border border-input/60 bg-muted/20">
+            <div className="h-full min-h-0 overflow-hidden rounded-xl border border-input/60 bg-muted/20">
               <EventFeed
                 events={events}
                 selectedId={activeEventId}
@@ -86,7 +86,7 @@ export function EventsPanel({
             minSize={30}
             className="pl-2"
           >
-            <div className="h-full min-h-0 overflow-hidden border border-input/60 bg-muted/20">
+            <div className="h-full min-h-0 overflow-hidden rounded-xl border border-input/60 bg-muted/20">
               <EventDetail event={selectedEvent} />
             </div>
           </ResizablePanel>

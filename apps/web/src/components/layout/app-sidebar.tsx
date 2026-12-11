@@ -38,25 +38,25 @@ export function AppSidebar({ activePath, user, version }: AppSidebarProps) {
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
-              asChild
               tooltip="Forge"
+              render={
+                <Link
+                  href="/"
+                  aria-label="Forge"
+                  onClick={() => setOpenMobile(false)}
+                />
+              }
             >
-              <Link
-                href="/"
-                aria-label="Forge"
-                onClick={() => setOpenMobile(false)}
-              >
-                <div className="flex aspect-square size-8 items-center justify-center bg-sidebar-primary text-sidebar-primary-foreground">
-                  <HugeiconsIcon
-                    icon={HammerIcon}
-                    strokeWidth={2}
-                  />
-                </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">Forge</span>
-                  <span className="truncate text-xs">dev toolkit</span>
-                </div>
-              </Link>
+              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                <HugeiconsIcon
+                  icon={HammerIcon}
+                  strokeWidth={2}
+                />
+              </div>
+              <div className="grid flex-1 text-left text-sm leading-tight">
+                <span className="truncate font-medium">Forge</span>
+                <span className="truncate text-xs">dev toolkit</span>
+              </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

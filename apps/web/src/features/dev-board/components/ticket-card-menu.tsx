@@ -63,19 +63,21 @@ export function TicketCardMenu({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 data-[state=open]:opacity-100"
-          aria-label="Ticket actions"
-        >
-          <HugeiconsIcon
-            icon={MoreHorizontalIcon}
-            strokeWidth={2}
-            className="size-3.5"
+      <DropdownMenuTrigger
+        render={
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 data-[state=open]:opacity-100"
+            aria-label="Ticket actions"
           />
-        </Button>
+        }
+      >
+        <HugeiconsIcon
+          icon={MoreHorizontalIcon}
+          strokeWidth={2}
+          className="size-3.5"
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"

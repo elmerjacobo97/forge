@@ -45,13 +45,11 @@ export function DeleteMeetingDialog({
 
   return (
     <Dialog
+      disablePointerDismissal
       open={isOpen}
       onOpenChange={onOpenChange}
     >
-      <DialogContent
-        onInteractOutside={(event) => event.preventDefault()}
-        className="max-w-md sm:max-w-md"
-      >
+      <DialogContent className="max-w-md sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Delete this meeting?</DialogTitle>
           <DialogDescription>

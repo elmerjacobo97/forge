@@ -24,18 +24,18 @@ export function FlowSteps({ steps }: { steps: ProjectFlowStep[] }) {
         const where = location(step);
         return (
           <li
-            key={`${index}-${step.label}`}
-            className="flex flex-col gap-1 border border-border p-3"
+            key={`${step.kind}-${step.label}-${step.symbol ?? ""}-${where ?? ""}`}
+            className="flex flex-col gap-1 rounded-lg border border-border p-3"
           >
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-muted-foreground tabular-nums">{index + 1}</span>
-              <Badge className={cn(KIND_STYLES[step.kind])}>{step.kind}</Badge>
+              <Badge className={cn(KIND_STYLES[step.kind], "rounded-md")}>{step.kind}</Badge>
               <span className="min-w-0 text-sm font-medium">{step.label}</span>
               {step.inferred && (
                 <Badge
                   variant="outline"
                   title="Not backed by a graph edge; read from the code"
-                  className="text-amber-700 dark:text-amber-300"
+                  className="text-amber-700 dark:text-amber-300 rounded-md"
                 >
                   inferred
                 </Badge>

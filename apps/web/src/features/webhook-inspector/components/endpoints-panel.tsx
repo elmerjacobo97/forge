@@ -24,7 +24,7 @@ export function EndpointsPanel({
   return (
     <div className="flex h-full min-h-0 flex-col gap-1.5">
       <Label className="text-xs font-medium text-muted-foreground">Endpoints</Label>
-      <div className="min-h-0 flex-1 overflow-y-auto border border-input/60 bg-muted/20 p-2">
+      <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-input/60 bg-muted/20 p-2">
         {endpoints.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
             <HugeiconsIcon

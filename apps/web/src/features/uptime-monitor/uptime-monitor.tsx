@@ -41,7 +41,7 @@ export function UptimeMonitor({
         </Alert>
       ) : null}
 
-      <div className="min-h-0 flex-1 overflow-y-auto border border-input/60">
+      <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-input/60">
         {rows.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 p-10 text-center">
             <HugeiconsIcon

@@ -62,6 +62,7 @@ export function IdeaFormFields({ form }: { form: IdeaFormApi }) {
                 <FieldLabel htmlFor={field.name}>Status</FieldLabel>
                 <Select
                   value={field.state.value}
+                  items={STATUS_OPTIONS}
                   onValueChange={(value) => field.handleChange(value as IdeaSchema["status"])}
                 >
                   <SelectTrigger
@@ -95,6 +96,7 @@ export function IdeaFormFields({ form }: { form: IdeaFormApi }) {
                 <FieldLabel htmlFor={field.name}>Category</FieldLabel>
                 <Select
                   value={field.state.value}
+                  items={CATEGORY_OPTIONS}
                   onValueChange={(value) => field.handleChange(value as IdeaSchema["category"])}
                 >
                   <SelectTrigger

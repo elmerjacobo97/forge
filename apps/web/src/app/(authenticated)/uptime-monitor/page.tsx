@@ -12,19 +12,16 @@ export default async function UptimeMonitorPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const monitors = await uptimeMonitorService.listMonitors(user.id);
+  const monitors = await uptimeMonitorService.listMonitors();
   const sinceIso = windowStartIso(UPTIME_UPTIME_WINDOW_HOURS);
 
   const [sparklines, checksByMonitor, telegramSettings, slackSettings] = await Promise.all([
-    uptimeMonitorService.getSparklines(
-      monitors.map((monitor) => monitor.id),
-      user.id,
-    ),
+    uptimeMonitorService.getSparklines(monitors.map((monitor) => monitor.id)),
     Promise.all(
-      monitors.map((monitor) => uptimeMonitorService.listChecks(monitor.id, user.id, { sinceIso })),
+      monitors.map((monitor) => uptimeMonitorService.listChecks(monitor.id, { sinceIso })),
     ),
-    uptimeMonitorService.getNotificationSettings(user.id),
-    uptimeMonitorService.getSlackNotificationSettings(user.id),
+    uptimeMonitorService.getNotificationSettings(),
+    uptimeMonitorService.getSlackNotificationSettings(),
   ]);
 
   const bucketsByMonitor = new Map(sparklines.map((line) => [line.monitorId, line.buckets]));

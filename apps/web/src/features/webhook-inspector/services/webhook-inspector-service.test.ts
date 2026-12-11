@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const database = vi.hoisted(() => ({ from: vi.fn() }));
+const database = vi.hoisted(() => ({ from: vi.fn(), auth: { getUser: vi.fn() } }));
 const createSupabaseServerClient = vi.hoisted(() => vi.fn(async () => database));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -41,9 +41,14 @@ const eventRow = {
 describe("webhookInspectorService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    database.auth.getUser.mockResolvedValue({
+      data: { user: { id: userId, user_metadata: {} } },
+      error: null,
+    });
   });
 
   it("requires an authenticated user", async () => {
+    database.auth.getUser.mockResolvedValueOnce({ data: { user: null }, error: null });
     await expect(webhookInspectorService.listEndpoints()).rejects.toThrow("Sign in");
   });
 
@@ -53,7 +58,7 @@ describe("webhookInspectorService", () => {
       select: vi.fn(() => ({ order })),
     });
 
-    await expect(webhookInspectorService.listEndpoints(userId)).resolves.toEqual([
+    await expect(webhookInspectorService.listEndpoints()).resolves.toEqual([
       {
         id: endpointId,
         userId,
@@ -73,7 +78,7 @@ describe("webhookInspectorService", () => {
     };
     database.from.mockReturnValue(countQuery);
 
-    await expect(webhookInspectorService.createEndpoint({ name: "Extra" }, userId)).rejects.toThrow(
+    await expect(webhookInspectorService.createEndpoint({ name: "Extra" })).rejects.toThrow(
       /at most 5 active webhook endpoints/i,
     );
   });
@@ -92,7 +97,7 @@ describe("webhookInspectorService", () => {
       .mockReturnValueOnce({ insert });
 
     await expect(
-      webhookInspectorService.createEndpoint({ name: " Stripe " }, userId),
+      webhookInspectorService.createEndpoint({ name: " Stripe " }),
     ).resolves.toMatchObject({
       id: endpointId,
       name: "Stripe",
@@ -101,7 +106,6 @@ describe("webhookInspectorService", () => {
 
     expect(insert).toHaveBeenCalledWith([
       expect.objectContaining({
-        user_id: userId,
         name: "Stripe",
         token: "a".repeat(64),
       }),
@@ -114,9 +118,7 @@ describe("webhookInspectorService", () => {
       delete: vi.fn(() => ({ eq })),
     });
 
-    await expect(
-      webhookInspectorService.deleteEndpoint(endpointId, userId),
-    ).resolves.toBeUndefined();
+    await expect(webhookInspectorService.deleteEndpoint(endpointId)).resolves.toBeUndefined();
     expect(eq).toHaveBeenCalledWith("id", endpointId);
   });
 
@@ -127,7 +129,7 @@ describe("webhookInspectorService", () => {
       select: vi.fn(() => ({ eq })),
     });
 
-    await expect(webhookInspectorService.listEvents(endpointId, userId)).resolves.toEqual([
+    await expect(webhookInspectorService.listEvents(endpointId)).resolves.toEqual([
       {
         id: eventRow.id,
         endpointId,

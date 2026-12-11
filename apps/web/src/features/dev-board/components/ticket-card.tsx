@@ -60,7 +60,7 @@ export function TicketCard({
       ref={sortable.setNodeRef}
       style={style}
       className={cn(
-        "group relative border border-input/50 bg-card py-2.5 pr-2.5 pl-6 shadow-xs transition-[border-color,box-shadow] hover:border-foreground/20 hover:shadow-md",
+        "group relative overflow-hidden rounded-lg border border-input/50 bg-card py-2.5 pr-2.5 pl-6 shadow-xs transition-[border-color,box-shadow] hover:border-foreground/20 hover:shadow-md",
         sortable.isDragging && "opacity-30",
         timerRunning && "border-primary/40 bg-primary/5",
       )}

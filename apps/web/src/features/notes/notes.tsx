@@ -47,7 +47,7 @@ export function Notes({
             <p className="text-xs text-muted-foreground">Refine your search or add a new note.</p>
           </div>
         ) : (
-          <div className="divide-y divide-border border border-border bg-card">
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
             {notes.map((note) => (
               <NoteRow
                 key={note.id}

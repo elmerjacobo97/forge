@@ -8,7 +8,7 @@ export default async function WebhookInspectorPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const endpoints = await webhookInspectorService.listEndpoints(user.id);
+  const endpoints = await webhookInspectorService.listEndpoints();
 
   return <WebhookInspector initialEndpoints={endpoints} />;
 }

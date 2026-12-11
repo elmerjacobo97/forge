@@ -44,13 +44,13 @@ export function EndpointRow({ endpoint, selected = false, onSelect, onDelete }: 
         }
       }}
       className={cn(
-        "flex flex-col gap-3 border border-border bg-card p-4 transition-colors sm:flex-row sm:items-center",
+        "flex flex-col gap-3 rounded-lg border border-border bg-card p-4 transition-colors sm:flex-row sm:items-center",
         onSelect && "cursor-pointer hover:bg-accent/30",
         selected && "border-primary/40 bg-accent/40",
       )}
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
-        <div className="mt-0.5 border border-border bg-muted/40 p-2 text-muted-foreground">
+        <div className="mt-0.5 rounded-md border border-border bg-muted/40 p-2 text-muted-foreground">
           <HugeiconsIcon
             icon={WebhookIcon}
             strokeWidth={2}
@@ -61,9 +61,19 @@ export function EndpointRow({ endpoint, selected = false, onSelect, onDelete }: 
           <div className="flex flex-wrap items-center gap-2">
             <p className="truncate text-sm font-medium">{label}</p>
             {expired ? (
-              <Badge variant="destructive">Expired</Badge>
+              <Badge
+                className="rounded-md"
+                variant="destructive"
+              >
+                Expired
+              </Badge>
             ) : (
-              <Badge variant="secondary">Active</Badge>
+              <Badge
+                className="rounded-md"
+                variant="secondary"
+              >
+                Active
+              </Badge>
             )}
           </div>
           <p
@@ -84,52 +94,56 @@ export function EndpointRow({ endpoint, selected = false, onSelect, onDelete }: 
 
       <div className="flex shrink-0 items-center gap-1 self-end sm:self-center">
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={(event) => {
-                event.stopPropagation();
-                copy(url);
-              }}
-            >
-              {copied ? (
-                <HugeiconsIcon
-                  icon={Tick02Icon}
-                  strokeWidth={2}
-                  data-icon="inline-start"
-                />
-              ) : (
-                <HugeiconsIcon
-                  icon={Copy01Icon}
-                  strokeWidth={2}
-                  data-icon="inline-start"
-                />
-              )}
-              {copied ? "Copied" : "Copy URL"}
-            </Button>
+          <TooltipTrigger
+            render={
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  copy(url);
+                }}
+              />
+            }
+          >
+            {copied ? (
+              <HugeiconsIcon
+                icon={Tick02Icon}
+                strokeWidth={2}
+                data-icon="inline-start"
+              />
+            ) : (
+              <HugeiconsIcon
+                icon={Copy01Icon}
+                strokeWidth={2}
+                data-icon="inline-start"
+              />
+            )}
+            {copied ? "Copied" : "Copy URL"}
           </TooltipTrigger>
           <TooltipContent>Copy public webhook URL</TooltipContent>
         </Tooltip>
 
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              aria-label={`Delete ${label}`}
-              onClick={(event) => {
-                event.stopPropagation();
-                onDelete(endpoint);
-              }}
-            >
-              <HugeiconsIcon
-                icon={Delete02Icon}
-                strokeWidth={2}
+          <TooltipTrigger
+            render={
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                aria-label={`Delete ${label}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onDelete(endpoint);
+                }}
               />
-            </Button>
+            }
+          >
+            <HugeiconsIcon
+              icon={Delete02Icon}
+              strokeWidth={2}
+            />
           </TooltipTrigger>
           <TooltipContent>Delete endpoint</TooltipContent>
         </Tooltip>

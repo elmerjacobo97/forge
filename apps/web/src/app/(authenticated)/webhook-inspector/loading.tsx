@@ -16,7 +16,7 @@ export default function WebhookInspectorLoading() {
           <Skeleton className="h-9 w-24 shrink-0" />
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-3">
-          <section className="flex min-h-0 flex-[0.7] flex-col gap-2 border border-input/60 p-3">
+          <section className="flex min-h-0 flex-[0.7] flex-col gap-2 rounded-xl border border-input/60 p-3">
             <Skeleton className="h-4 w-20" />
             {endpoints.map((endpoint) => (
               <Skeleton
@@ -25,7 +25,7 @@ export default function WebhookInspectorLoading() {
               />
             ))}
           </section>
-          <section className="grid min-h-0 flex-1 gap-3 border border-input/60 p-3 lg:grid-cols-2">
+          <section className="grid min-h-0 flex-1 gap-3 rounded-xl border border-input/60 p-3 lg:grid-cols-2">
             <div className="flex min-h-0 flex-col gap-2">
               <Skeleton className="h-4 w-24" />
               {events.map((event) => (

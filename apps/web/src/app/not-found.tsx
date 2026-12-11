@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowLeft01Icon,
@@ -8,7 +7,7 @@ import {
   SearchXIcon,
 } from "@hugeicons/core-free-icons";
 
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/link-button";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -35,9 +34,9 @@ export default function NotFound() {
         <div className="relative mx-auto flex aspect-square w-full max-w-sm items-center justify-center">
           <div
             aria-hidden
-            className="absolute inset-8 rotate-3 border border-primary/25 bg-primary/8"
+            className="absolute inset-8 rotate-3 rounded-xl border border-primary/25 bg-primary/8"
           />
-          <div className="relative flex size-56 -rotate-3 flex-col items-center justify-center border border-border bg-card shadow-xl sm:size-64">
+          <div className="relative flex size-56 -rotate-3 flex-col items-center justify-center rounded-xl border border-border bg-card shadow-xl sm:size-64">
             <span className="font-mono text-[5.5rem] font-semibold leading-none tracking-[-0.12em] text-primary sm:text-[6.5rem]">
               404
             </span>
@@ -53,7 +52,7 @@ export default function NotFound() {
           </div>
           <div
             aria-hidden
-            className="absolute right-1 bottom-8 flex size-14 rotate-6 items-center justify-center border border-border/60 bg-card text-primary shadow-xl sm:right-5"
+            className="absolute right-1 bottom-8 flex size-14 rotate-6 items-center justify-center rounded-xl border border-border/60 bg-card text-primary shadow-xl sm:right-5"
           >
             <HugeiconsIcon
               icon={HammerIcon}
@@ -64,7 +63,7 @@ export default function NotFound() {
         </div>
 
         <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-          <span className="inline-flex items-center gap-2 border border-primary/25 bg-primary/8 px-3 py-1 text-[11px] font-medium tracking-widest text-primary uppercase">
+          <span className="inline-flex items-center gap-2 rounded-md border border-primary/25 bg-primary/8 px-3 py-1 text-[11px] font-medium tracking-widest text-primary uppercase">
             <span className="size-1.5 bg-primary" />
             Broken link in the chain
           </span>
@@ -76,35 +75,31 @@ export default function NotFound() {
             tools that are ready to ship.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
-            <Button
+            <LinkButton
+              href="/"
               size="lg"
               className="h-10 px-5"
-              asChild
             >
-              <Link href="/">
-                <HugeiconsIcon
-                  icon={ArrowLeft01Icon}
-                  strokeWidth={2}
-                  data-icon="inline-start"
-                />
-                Return home
-              </Link>
-            </Button>
-            <Button
+              <HugeiconsIcon
+                icon={ArrowLeft01Icon}
+                strokeWidth={2}
+                data-icon="inline-start"
+              />
+              Return home
+            </LinkButton>
+            <LinkButton
+              href="/dev-board"
               variant="outline"
               size="lg"
               className="h-10 px-5"
-              asChild
             >
-              <Link href="/dev-board">
-                <HugeiconsIcon
-                  icon={LayoutDashboardIcon}
-                  strokeWidth={2}
-                  data-icon="inline-start"
-                />
-                Open workspace
-              </Link>
-            </Button>
+              <HugeiconsIcon
+                icon={LayoutDashboardIcon}
+                strokeWidth={2}
+                data-icon="inline-start"
+              />
+              Open workspace
+            </LinkButton>
           </div>
         </div>
       </div>

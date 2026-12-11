@@ -73,13 +73,11 @@ export function EditResourceDialog({ resource, isOpen, onOpenChange }: EditResou
 
   return (
     <Dialog
+      disablePointerDismissal
       open={isOpen}
       onOpenChange={onOpenChange}
     >
-      <DialogContent
-        onInteractOutside={(event) => event.preventDefault()}
-        className="max-h-[90vh] max-w-md grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden"
-      >
+      <DialogContent className="max-h-[90vh] max-w-md grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden">
         <DialogHeader>
           <DialogTitle>Edit Resource</DialogTitle>
           <DialogDescription>Update this resource. Changes save to your library.</DialogDescription>
@@ -149,6 +147,13 @@ export function EditResourceDialog({ resource, isOpen, onOpenChange }: EditResou
                       <FieldLabel htmlFor={field.name}>Category</FieldLabel>
                       <Select
                         value={field.state.value}
+                        items={[
+                          { value: "docs", label: "Docs" },
+                          { value: "git", label: "Git Repo" },
+                          { value: "tool", label: "Tool" },
+                          { value: "article", label: "Article" },
+                          { value: "other", label: "Other" },
+                        ]}
                         onValueChange={(val) =>
                           field.handleChange(val as ResourcesSchema["category"])
                         }

@@ -64,7 +64,7 @@ const components: Components = {
   },
   pre: ({ node: _node, ...props }) => (
     <pre
-      className="my-1 overflow-x-auto bg-muted/60 p-2 font-mono text-[10px]"
+      className="my-1 overflow-x-auto rounded-md bg-muted/60 p-2 font-mono text-[10px]"
       {...props}
     />
   ),

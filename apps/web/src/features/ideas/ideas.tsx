@@ -44,7 +44,7 @@ export function Ideas({
             <p className="text-xs text-muted-foreground">Refine your search or add a new idea.</p>
           </div>
         ) : (
-          <div className="divide-y divide-border border border-border bg-card">
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
             {ideas.map((idea) => (
               <IdeaRow
                 key={idea.id}

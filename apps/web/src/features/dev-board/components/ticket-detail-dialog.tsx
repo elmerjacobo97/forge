@@ -16,6 +16,7 @@ import {
 import { COLUMN_LABELS, PRIORITY_LABELS, type Ticket } from "../types/board";
 import { TicketDetailBody } from "./ticket-detail-sections";
 import type { ReviewInboxColumn, ReviewInboxComment } from "../types/review-inbox";
+import { cn } from "@/lib/utils";
 
 const COLUMN_BADGE: Record<ReviewInboxColumn, string> = {
   validation:
@@ -53,11 +54,13 @@ export function TicketDetailDialog({
           {ticket ? (
             <div className="flex flex-wrap gap-2 pt-1">
               {column ? (
-                <Badge className={COLUMN_BADGE[column]}>{COLUMN_LABELS[ticket.column]}</Badge>
+                <Badge className={cn(COLUMN_BADGE[column], "rounded-md")}>
+                  {COLUMN_LABELS[ticket.column]}
+                </Badge>
               ) : null}
               <Badge
                 variant="outline"
-                className="border px-1.5 normal-case tracking-normal"
+                className="border px-1.5 normal-case tracking-normal rounded-md"
               >
                 {PRIORITY_LABELS[ticket.priority]}
               </Badge>

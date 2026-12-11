@@ -59,7 +59,11 @@ export function NoteFormFields({ form, projects }: { form: NoteFormApi; projects
             <FieldLabel htmlFor={field.name}>Project</FieldLabel>
             <Select
               value={field.state.value}
-              onValueChange={field.handleChange}
+              items={[
+                { value: NO_PROJECT, label: "No project (global)" },
+                ...projects.map((project) => ({ value: project.id, label: project.name })),
+              ]}
+              onValueChange={(value) => field.handleChange(value ?? "")}
             >
               <SelectTrigger id={field.name}>
                 <SelectValue placeholder="No project" />

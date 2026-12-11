@@ -75,6 +75,13 @@ export function ProjectListToolbar({ filters }: { filters: ProjectFilters }) {
 
       <Select
         value={filters.status}
+        items={[
+          { value: "all", label: "All" },
+          ...PROJECT_STATUSES.map((status) => ({
+            value: status,
+            label: PROJECT_STATUS_LABELS[status],
+          })),
+        ]}
         onValueChange={(value) => applyFilters({ status: value as ProjectFilters["status"] })}
       >
         <SelectTrigger
@@ -98,6 +105,7 @@ export function ProjectListToolbar({ filters }: { filters: ProjectFilters }) {
 
       <Select
         value={filters.sort}
+        items={SORT_OPTIONS}
         onValueChange={(value) => applyFilters({ sort: value as ProjectFilters["sort"] })}
       >
         <SelectTrigger

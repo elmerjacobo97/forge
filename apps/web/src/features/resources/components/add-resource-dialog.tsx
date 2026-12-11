@@ -74,6 +74,7 @@ function CategoryField({ field }: { field: AnyFieldApi }) {
       <FieldLabel htmlFor={field.name}>Category</FieldLabel>
       <Select
         value={field.state.value}
+        items={CATEGORY_OPTIONS}
         onValueChange={(val) => field.handleChange(val as ResourcesSchema["category"])}
       >
         <SelectTrigger
@@ -163,13 +164,11 @@ export function AddResourceDialog({ isOpen, onOpenChange }: AddResourceDialogPro
 
   return (
     <Dialog
+      disablePointerDismissal
       open={isOpen}
       onOpenChange={onOpenChange}
     >
-      <DialogContent
-        onInteractOutside={(event) => event.preventDefault()}
-        className="max-h-[90vh] max-w-md grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden"
-      >
+      <DialogContent className="max-h-[90vh] max-w-md grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden">
         <DialogHeader>
           <DialogTitle>Add Resource</DialogTitle>
           <DialogDescription>

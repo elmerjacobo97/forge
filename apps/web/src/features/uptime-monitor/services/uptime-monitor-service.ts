@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getCurrentUser } from "@/features/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { UPTIME_CHECK_HISTORY_LIMIT } from "../constants";
 import type {
@@ -44,8 +45,10 @@ const INCIDENT_COLUMNS = "id,monitor_id,started_at,ended_at" as const;
 const SETTINGS_COLUMNS = "user_id,telegram_bot_token,telegram_chat_id,updated_at" as const;
 const SLACK_SETTINGS_COLUMNS = "user_id,slack_webhook_url,slack_enabled,updated_at" as const;
 
-function requireUser(userId?: string): asserts userId is string {
-  if (!userId) throw new Error("Sign in to use Uptime Monitor.");
+async function currentUserId(): Promise<string> {
+  const user = await getCurrentUser();
+  if (!user) throw new Error("Sign in to use Uptime Monitor.");
+  return user.id;
 }
 
 function failure(error: { message?: string } | null, fallback: string): Error {
@@ -240,8 +243,8 @@ async function countMonitors(
 }
 
 export const uptimeMonitorService = {
-  async listMonitors(userId?: string): Promise<UptimeMonitor[]> {
-    requireUser(userId);
+  async listMonitors(): Promise<UptimeMonitor[]> {
+    await currentUserId();
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase
       .from("uptime_monitors")
@@ -251,11 +254,8 @@ export const uptimeMonitorService = {
     return uptimeMonitorRowSchema.array().parse(data).map(toMonitor);
   },
 
-  async createMonitor(
-    input: CreateUptimeMonitorInput | unknown,
-    userId?: string,
-  ): Promise<UptimeMonitor> {
-    requireUser(userId);
+  async createMonitor(input: CreateUptimeMonitorInput | unknown): Promise<UptimeMonitor> {
+    await currentUserId();
     const parsed = createUptimeMonitorSchema.parse(input);
     const requestHeaders = resolveCreateRequestHeaders(parsed.requestHeaders);
     const supabase = await createSupabaseServerClient();
@@ -267,7 +267,6 @@ export const uptimeMonitorService = {
       .from("uptime_monitors")
       .insert([
         {
-          user_id: userId,
           ...toMonitorPayload(parsed, requestHeaders),
         },
       ])
@@ -280,9 +279,8 @@ export const uptimeMonitorService = {
   async updateMonitor(
     monitorId: string,
     input: CreateUptimeMonitorInput | unknown,
-    userId?: string,
   ): Promise<UptimeMonitor> {
-    requireUser(userId);
+    await currentUserId();
     const parsed = createUptimeMonitorSchema.parse(input);
     const supabase = await createSupabaseServerClient();
     const { data: existingData, error: existingError } = await supabase
@@ -306,12 +304,8 @@ export const uptimeMonitorService = {
     return toMonitor(data);
   },
 
-  async setMonitorEnabled(
-    monitorId: string,
-    enabled: boolean,
-    userId?: string,
-  ): Promise<UptimeMonitor> {
-    requireUser(userId);
+  async setMonitorEnabled(monitorId: string, enabled: boolean): Promise<UptimeMonitor> {
+    await currentUserId();
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase
       .from("uptime_monitors")
@@ -323,8 +317,8 @@ export const uptimeMonitorService = {
     return toMonitor(data);
   },
 
-  async deleteMonitor(monitorId: string, userId?: string): Promise<void> {
-    requireUser(userId);
+  async deleteMonitor(monitorId: string): Promise<void> {
+    await currentUserId();
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.from("uptime_monitors").delete().eq("id", monitorId);
     if (error) throw failure(error, "Failed to delete monitor.");
@@ -332,10 +326,9 @@ export const uptimeMonitorService = {
 
   async listChecks(
     monitorId: string,
-    userId?: string,
     options: { sinceIso?: string; limit?: number } = {},
   ): Promise<UptimeCheck[]> {
-    requireUser(userId);
+    await currentUserId();
     const supabase = await createSupabaseServerClient();
     let query = supabase.from("uptime_checks").select(CHECK_COLUMNS).eq("monitor_id", monitorId);
     if (options.sinceIso) query = query.gte("checked_at", options.sinceIso);
@@ -346,8 +339,8 @@ export const uptimeMonitorService = {
     return uptimeCheckRowSchema.array().parse(data).map(toCheck);
   },
 
-  async listIncidents(monitorId: string, userId?: string): Promise<UptimeIncident[]> {
-    requireUser(userId);
+  async listIncidents(monitorId: string): Promise<UptimeIncident[]> {
+    await currentUserId();
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase
       .from("uptime_incidents")
@@ -358,8 +351,8 @@ export const uptimeMonitorService = {
     return uptimeIncidentRowSchema.array().parse(data).map(toIncident);
   },
 
-  async getNotificationSettings(userId?: string): Promise<UptimeNotificationSettings | null> {
-    requireUser(userId);
+  async getNotificationSettings(): Promise<UptimeNotificationSettings | null> {
+    const userId = await currentUserId();
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase
       .from("uptime_notification_settings")
@@ -370,8 +363,8 @@ export const uptimeMonitorService = {
     return data ? toSettings(data) : null;
   },
 
-  async getSlackNotificationSettings(userId?: string): Promise<SlackNotificationSettings | null> {
-    requireUser(userId);
+  async getSlackNotificationSettings(): Promise<SlackNotificationSettings | null> {
+    const userId = await currentUserId();
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase
       .from("uptime_notification_settings")
@@ -382,10 +375,8 @@ export const uptimeMonitorService = {
     return data ? toSlackSettings(data) : null;
   },
 
-  async getSlackNotificationSettingsServerOnly(
-    userId?: string,
-  ): Promise<SlackNotificationSettingsServer | null> {
-    requireUser(userId);
+  async getSlackNotificationSettingsServerOnly(): Promise<SlackNotificationSettingsServer | null> {
+    const userId = await currentUserId();
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase
       .from("uptime_notification_settings")
@@ -398,9 +389,8 @@ export const uptimeMonitorService = {
 
   async saveSlackNotificationSettings(
     input: SlackNotificationSettingsInput | unknown,
-    userId?: string,
   ): Promise<SlackNotificationSettings> {
-    requireUser(userId);
+    const userId = await currentUserId();
     const parsed = slackNotificationSettingsSchema.parse(input);
     const supabase = await createSupabaseServerClient();
 
@@ -441,7 +431,7 @@ export const uptimeMonitorService = {
 
     const { data, error } = await supabase
       .from("uptime_notification_settings")
-      .insert([{ user_id: userId, ...payload }])
+      .insert([{ ...payload }])
       .select(SLACK_SETTINGS_COLUMNS)
       .single();
     if (error) throw failure(error, "Failed to save Slack notification settings.");
@@ -450,9 +440,8 @@ export const uptimeMonitorService = {
 
   async saveNotificationSettings(
     input: NotificationSettingsInput | unknown,
-    userId?: string,
   ): Promise<UptimeNotificationSettings> {
-    requireUser(userId);
+    const userId = await currentUserId();
     const parsed = notificationSettingsSchema.parse(input);
     const supabase = await createSupabaseServerClient();
     const payload = {
@@ -482,19 +471,15 @@ export const uptimeMonitorService = {
 
     const { data, error } = await supabase
       .from("uptime_notification_settings")
-      .insert([{ user_id: userId, ...payload }])
+      .insert([{ ...payload }])
       .select(SETTINGS_COLUMNS)
       .single();
     if (error) throw failure(error, "Failed to save notification settings.");
     return toSettings(data);
   },
 
-  async getLatencyBuckets(
-    monitorId: string,
-    range: LatencyRange,
-    userId?: string,
-  ): Promise<LatencyBucket[]> {
-    requireUser(userId);
+  async getLatencyBuckets(monitorId: string, range: LatencyRange): Promise<LatencyBucket[]> {
+    await currentUserId();
     const parsedRange = latencyRangeSchema.parse(range);
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase.rpc("uptime_latency_buckets", {
@@ -508,8 +493,8 @@ export const uptimeMonitorService = {
       .map(toLatencyBucket);
   },
 
-  async getDailyUptime(monitorId: string, userId?: string): Promise<DailyUptime[]> {
-    requireUser(userId);
+  async getDailyUptime(monitorId: string): Promise<DailyUptime[]> {
+    await currentUserId();
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase.rpc("uptime_daily_uptime", {
       p_monitor_id: monitorId,
@@ -521,8 +506,8 @@ export const uptimeMonitorService = {
       .map(toDailyUptime);
   },
 
-  async getSparklines(monitorIds: string[], userId?: string): Promise<MonitorSparkline[]> {
-    requireUser(userId);
+  async getSparklines(monitorIds: string[]): Promise<MonitorSparkline[]> {
+    await currentUserId();
     if (monitorIds.length === 0) return [];
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase.rpc("uptime_sparklines", {
@@ -532,12 +517,12 @@ export const uptimeMonitorService = {
     return groupSparklineRows(monitorIds, data ?? []);
   },
 
-  async getUptimeStats(monitorId: string, userId?: string): Promise<UptimeStatsSummary> {
-    requireUser(userId);
+  async getUptimeStats(monitorId: string): Promise<UptimeStatsSummary> {
+    await currentUserId();
     const [buckets24h, buckets7d, buckets30d] = await Promise.all([
-      uptimeMonitorService.getLatencyBuckets(monitorId, "24h", userId),
-      uptimeMonitorService.getLatencyBuckets(monitorId, "7d", userId),
-      uptimeMonitorService.getLatencyBuckets(monitorId, "30d", userId),
+      uptimeMonitorService.getLatencyBuckets(monitorId, "24h"),
+      uptimeMonitorService.getLatencyBuckets(monitorId, "7d"),
+      uptimeMonitorService.getLatencyBuckets(monitorId, "30d"),
     ]);
     return {
       monitorId,
@@ -547,20 +532,16 @@ export const uptimeMonitorService = {
     };
   },
 
-  async getMonitorDetail(
-    monitorId: string,
-    range: LatencyRange,
-    userId?: string,
-  ): Promise<MonitorDetailData> {
-    requireUser(userId);
+  async getMonitorDetail(monitorId: string, range: LatencyRange): Promise<MonitorDetailData> {
+    await currentUserId();
     const [checks, incidents, stats, latencyBuckets, dailyUptime] = await Promise.all([
-      uptimeMonitorService.listChecks(monitorId, userId, {
+      uptimeMonitorService.listChecks(monitorId, {
         limit: UPTIME_CHECK_HISTORY_LIMIT,
       }),
-      uptimeMonitorService.listIncidents(monitorId, userId),
-      uptimeMonitorService.getUptimeStats(monitorId, userId),
-      uptimeMonitorService.getLatencyBuckets(monitorId, range, userId),
-      uptimeMonitorService.getDailyUptime(monitorId, userId),
+      uptimeMonitorService.listIncidents(monitorId),
+      uptimeMonitorService.getUptimeStats(monitorId),
+      uptimeMonitorService.getLatencyBuckets(monitorId, range),
+      uptimeMonitorService.getDailyUptime(monitorId),
     ]);
     return { checks, incidents, stats, latencyBuckets, dailyUptime };
   },

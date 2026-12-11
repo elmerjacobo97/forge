@@ -69,7 +69,11 @@ export function EntryFormFields({
             <FieldLabel htmlFor={field.name}>Kind</FieldLabel>
             <Select
               value={field.state.value}
-              onValueChange={field.handleChange}
+              items={JOURNAL_KIND_OPTIONS.map((kind) => ({
+                value: kind,
+                label: JOURNAL_KIND_LABELS[kind],
+              }))}
+              onValueChange={(value) => field.handleChange(value ?? "")}
             >
               <SelectTrigger id={field.name}>
                 <SelectValue placeholder="Kind" />
@@ -95,7 +99,11 @@ export function EntryFormFields({
             <FieldLabel htmlFor={field.name}>Project</FieldLabel>
             <Select
               value={field.state.value}
-              onValueChange={field.handleChange}
+              items={[
+                { value: NO_PROJECT, label: "No project (global)" },
+                ...projects.map((project) => ({ value: project.id, label: project.name })),
+              ]}
+              onValueChange={(value) => field.handleChange(value ?? NO_PROJECT)}
             >
               <SelectTrigger id={field.name}>
                 <SelectValue placeholder="No project" />

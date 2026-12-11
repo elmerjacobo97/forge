@@ -89,7 +89,11 @@ export function NotesToolbar({
       <div className="flex w-full flex-wrap items-center gap-2 sm:order-2 sm:w-auto">
         <Select
           value={filters.project}
-          onValueChange={(value) => applyFilters({ project: value })}
+          items={[
+            { value: "all", label: "All projects" },
+            ...projects.map((project) => ({ value: project.id, label: project.name })),
+          ]}
+          onValueChange={(value) => applyFilters({ project: value ?? undefined })}
         >
           <SelectTrigger
             className="min-w-32"
@@ -112,7 +116,11 @@ export function NotesToolbar({
 
         <Select
           value={filters.tag}
-          onValueChange={(value) => applyFilters({ tag: value })}
+          items={[
+            { value: "all", label: "All tags" },
+            ...tags.map((tag) => ({ value: tag, label: `#${tag}` })),
+          ]}
+          onValueChange={(value) => applyFilters({ tag: value ?? undefined })}
         >
           <SelectTrigger
             className="min-w-32"

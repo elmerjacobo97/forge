@@ -28,14 +28,14 @@ export function TicketLogRow({ activity }: { activity: ActivityTicket }) {
       </span>
       <Badge
         variant="secondary"
-        className="text-xs"
+        className="text-xs rounded-md"
       >
         {COLUMN_LABELS[ticket.column]}
       </Badge>
       {project ? (
         <Badge
           variant="outline"
-          className="max-w-40 truncate text-xs"
+          className="max-w-40 truncate text-xs rounded-md"
         >
           {project.name}
         </Badge>

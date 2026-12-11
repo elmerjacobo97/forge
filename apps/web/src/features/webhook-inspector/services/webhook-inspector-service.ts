@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getCurrentUser } from "@/features/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { WEBHOOK_MAX_ENDPOINTS_PER_USER } from "../constants";
 import {
@@ -16,8 +17,10 @@ const ENDPOINT_COLUMNS = "id,user_id,token,name,expires_at,created_at" as const;
 const EVENT_COLUMNS =
   "id,endpoint_id,method,path,headers,body,body_truncated,source_ip,user_agent,received_at" as const;
 
-function requireUser(userId?: string): asserts userId is string {
-  if (!userId) throw new Error("Sign in to use Webhook Inspector.");
+async function currentUserId(): Promise<string> {
+  const user = await getCurrentUser();
+  if (!user) throw new Error("Sign in to use Webhook Inspector.");
+  return user.id;
 }
 
 function failure(error: { message?: string } | null, fallback: string): Error {
@@ -65,8 +68,8 @@ async function countActiveEndpoints(
 }
 
 export const webhookInspectorService = {
-  async listEndpoints(userId?: string): Promise<WebhookEndpoint[]> {
-    requireUser(userId);
+  async listEndpoints(): Promise<WebhookEndpoint[]> {
+    await currentUserId();
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase
       .from("webhook_endpoints")
@@ -76,11 +79,8 @@ export const webhookInspectorService = {
     return webhookEndpointRowSchema.array().parse(data).map(toEndpoint);
   },
 
-  async createEndpoint(
-    input: CreateWebhookEndpointInput | unknown,
-    userId?: string,
-  ): Promise<WebhookEndpoint> {
-    requireUser(userId);
+  async createEndpoint(input: CreateWebhookEndpointInput | unknown): Promise<WebhookEndpoint> {
+    await currentUserId();
     const { name } = createWebhookEndpointSchema.parse(input ?? { name: "" });
     const supabase = await createSupabaseServerClient();
     const now = new Date();
@@ -94,7 +94,6 @@ export const webhookInspectorService = {
       .from("webhook_endpoints")
       .insert([
         {
-          user_id: userId,
           token,
           name,
           expires_at: expiresAt,
@@ -114,15 +113,15 @@ export const webhookInspectorService = {
     return toEndpoint(data);
   },
 
-  async deleteEndpoint(endpointId: string, userId?: string): Promise<void> {
-    requireUser(userId);
+  async deleteEndpoint(endpointId: string): Promise<void> {
+    await currentUserId();
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.from("webhook_endpoints").delete().eq("id", endpointId);
     if (error) throw failure(error, "Failed to delete webhook endpoint.");
   },
 
-  async listEvents(endpointId: string, userId?: string): Promise<WebhookEvent[]> {
-    requireUser(userId);
+  async listEvents(endpointId: string): Promise<WebhookEvent[]> {
+    await currentUserId();
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase
       .from("webhook_events")

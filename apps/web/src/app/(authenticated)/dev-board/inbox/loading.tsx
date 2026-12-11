@@ -12,7 +12,7 @@ export default function ReviewInboxLoading() {
           <Skeleton className="h-6 w-20" />
           <Skeleton className="h-3 w-72 max-w-full" />
         </div>
-        <div className="min-h-0 flex-1 overflow-hidden border border-input/60">
+        <div className="min-h-0 flex-1 overflow-hidden rounded-xl border border-input/60">
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_7rem_4rem_minmax(0,2fr)] gap-3 border-b p-3">
             <Skeleton className="h-3 w-16" />
             <Skeleton className="h-3 w-12" />

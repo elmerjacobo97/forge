@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/link-button";
 import {
   Select,
   SelectContent,
@@ -44,52 +43,48 @@ export function JournalToolbar({
   return (
     <div className="flex flex-wrap items-center gap-3">
       <div className="flex items-center gap-1">
-        <Button
-          asChild
+        <LinkButton
+          href={weekHref(previousWeek, projectId)}
+          aria-label="Previous week"
           size="icon-sm"
           variant="outline"
         >
-          <Link
-            href={weekHref(previousWeek, projectId)}
-            aria-label="Previous week"
-          >
-            <HugeiconsIcon
-              icon={ArrowLeft01Icon}
-              strokeWidth={2}
-              className="size-3.5"
-            />
-          </Link>
-        </Button>
-        <Button
-          asChild
+          <HugeiconsIcon
+            icon={ArrowLeft01Icon}
+            strokeWidth={2}
+            className="size-3.5"
+          />
+        </LinkButton>
+        <LinkButton
+          href={weekHref(nextWeek, projectId)}
+          aria-label="Next week"
           size="icon-sm"
           variant="outline"
         >
-          <Link
-            href={weekHref(nextWeek, projectId)}
-            aria-label="Next week"
-          >
-            <HugeiconsIcon
-              icon={ArrowRight01Icon}
-              strokeWidth={2}
-              className="size-3.5"
-            />
-          </Link>
-        </Button>
-        <Button
-          asChild
+          <HugeiconsIcon
+            icon={ArrowRight01Icon}
+            strokeWidth={2}
+            className="size-3.5"
+          />
+        </LinkButton>
+        <LinkButton
+          href={weekHref(currentWeek, projectId)}
           size="sm"
           variant="outline"
         >
-          <Link href={weekHref(currentWeek, projectId)}>Today</Link>
-        </Button>
+          Today
+        </LinkButton>
       </div>
 
       <p className="text-sm font-medium tabular-nums">{label}</p>
 
       <Select
         value={projectId ?? "all"}
-        onValueChange={changeProject}
+        items={[
+          { value: "all", label: "All projects" },
+          ...projects.map((project) => ({ value: project.id, label: project.name })),
+        ]}
+        onValueChange={(value) => changeProject(value ?? "all")}
       >
         <SelectTrigger
           className="ml-auto min-w-32"

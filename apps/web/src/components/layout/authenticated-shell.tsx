@@ -48,7 +48,7 @@ export function AuthenticatedShell({
 
   return (
     <AuthUserProvider user={user}>
-      <TooltipProvider delayDuration={300}>
+      <TooltipProvider delay={300}>
         <SidebarProvider>
           <AppSidebar
             activePath={pathname}
