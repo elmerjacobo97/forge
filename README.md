@@ -1,84 +1,84 @@
 # Forge
 
-Forge es un workspace personal de desarrollo: Dev Board, Meetings, Ideas, Resources para enlaces de programación, Uptime Monitor y Webhook Inspector. Web, CLI y MCP comparten datos de InsForge; Meetings vive solo en la web.
+Forge is a personal developer workspace: Dev Board, Meetings, Ideas, Notes, Resources for programming links, Uptime Monitor and Webhook Inspector. Web, CLI and MCP share the same InsForge data; Meetings is web only.
 
 ## Stack
 
-- **Web:** Next.js 16 (App Router, Server Components, Server Actions) + React 19 + TypeScript estricto + Tailwind CSS 4 + shadcn/ui.
-- **Backend:** InsForge (Postgres con RLS, auth, storage, realtime).
-- **CLI:** `@codigoconelmer/forge-cli` (binario `forge-cli`) sobre el mismo proyecto InsForge.
-- **Pensamiento:** browser-first, sin Tauri/Rust/native IPC.
+- **Web:** Next.js 16 (App Router, Server Components, Server Actions) + React 19 + strict TypeScript + Tailwind CSS 4 + shadcn/ui.
+- **Backend:** InsForge (Postgres with RLS, auth, storage, realtime).
+- **CLI:** `@codigoconelmer/forge-cli` (`forge-cli` binary) on the same InsForge project.
+- **Approach:** browser-first, no Tauri, Rust or native IPC.
 
-## Estructura
+## Structure
 
 ```
-apps/web        Next.js 16 — rutas en src/app, features en src/features
-apps/cli        forge-cli — recursos, ideas, proyectos y tickets
-apps/mcp        MCP remoto — herramientas de Dev Board
-migrations      Esquema InsForge (tablas, RLS, RPCs)
-docs            Producto, roadmap e ideas
-specs           Especificaciones por feature
+apps/web        Next.js 16: routes in src/app, features in src/features
+apps/cli        forge-cli: resources, ideas, projects and tickets
+apps/mcp        Remote MCP: Dev Board tools
+migrations      InsForge schema (tables, RLS, RPCs)
+docs            Product, roadmap and ideas
+specs           Feature specifications
 ```
 
-Cada feature de `apps/web/src/features/<feature>` es dueña de sus `components/`, `hooks/`, `schemas/`, `services/`, `types/`, `utils/` y `actions.ts` (Server Actions). Meetings es una herramienta web privada para notas y decisiones; los tickets de Dev Board pueden llevar un responsable de texto libre. Las rutas en `src/app` son delgadas y solo componen features. Los tests web viven junto al módulo que cubren; los del CLI se agrupan en `apps/cli/tests/` por tipo (`schemas`, `services`, `lib`, `commands`).
+Each feature in `apps/web/src/features/<feature>` owns its `components/`, `hooks/`, `schemas/`, `services/`, `types/`, `utils/` and `actions.ts` (Server Actions). Meetings is a private web tool for notes and decisions; Dev Board tickets can have a free-text assignee. Routes in `src/app` are thin and only compose features. Web tests live next to the module they cover; CLI tests are grouped by type in `apps/cli/tests/` (`schemas`, `services`, `lib`, `commands`).
 
-## Comandos
+## Commands
 
 ```bash
-pnpm install      # Instalar dependencias
-pnpm dev          # Web en desarrollo
-pnpm build        # Build core, web y CLI (incluye typecheck)
-pnpm test         # Tests core, web, CLI y MCP (Vitest)
-pnpm test:watch   # Tests core, web y CLI en modo watch
-pnpm test:coverage # Tests core, web y CLI con cobertura V8
-pnpm lint         # ESLint
-pnpm format       # Prettier
-pnpm doctor       # React Doctor (web)
+pnpm install       # Install dependencies
+pnpm dev           # Web in development
+pnpm build         # Build core, web and CLI (includes typecheck)
+pnpm test          # Core, web, CLI and MCP tests (Vitest)
+pnpm test:watch    # Core, web and CLI tests in watch mode
+pnpm test:coverage # Core, web and CLI tests with V8 coverage
+pnpm lint          # ESLint
+pnpm format        # Prettier
+pnpm doctor        # React Doctor (web)
 ```
 
-Para un solo test web: `pnpm --filter @forge/web exec vitest run --config tests.config.ts <ruta>`. Para el CLI: `pnpm --filter ./apps/cli exec vitest run tests/<grupo>/<archivo>.test.ts`. Los reportes de cobertura quedan en `apps/web/coverage/` y `apps/cli/coverage/`.
+To run a single web test: `pnpm --filter @forge/web exec vitest run --config tests.config.ts <path>`. For the CLI: `pnpm --filter ./apps/cli exec vitest run tests/<group>/<file>.test.ts`. Coverage reports are written to `apps/web/coverage/` and `apps/cli/coverage/`.
 
-## Herramientas web
+## Web tools
 
-Dev Board, Meetings, Ideas, Notes, Resources, Webhook Inspector y Uptime Monitor.
+Dev Board, Meetings, Ideas, Notes, Resources, Webhook Inspector and Uptime Monitor.
 
 ## CLI
 
 ```bash
-forge-cli init --from-web-env   # Configurar contra el proyecto InsForge
+forge-cli init --from-web-env   # Configure against the InsForge project
 forge-cli login --email "<email>"
 forge-cli resource list --json
-forge-cli bookmark list --json  # alias compatible de resource
+forge-cli bookmark list --json  # compatible alias for resource
 forge-cli project list
 forge-cli ticket list --project <id>
 forge-cli idea list
 forge-cli note list --q router
 ```
 
-La sesión y configuración viven en `~/.forge/` con permisos `0600`.
+Session and configuration are stored in `~/.forge/` with `0600` permissions.
 
-## Skills para agentes
+## Agent skills
 
-Los skills de Forge viven en `skills/forge/` y se instalan en Claude Code, Cursor, Codex, OpenCode y Antigravity.
+Forge skills live in `skills/forge/` and can be installed in Claude Code, Cursor, Codex, OpenCode and Antigravity.
 
 ```bash
 npx skills@latest add elmerjacobo97/forge
 ```
 
-Para instalarlos dentro de un proyecto concreto:
+To install them inside a specific project:
 
 ```bash
 git clone https://github.com/elmerjacobo97/forge.git ~/.forge
-cd ~/proyecto
+cd ~/my-project
 ~/.forge/scripts/install-to-agent.sh cursor
 ```
 
-El argumento es `claude`, `cursor`, `codex`, `antigravity` u `opencode`. Hay que correrlo desde el proyecto destino, no desde Forge. Con `claude` crea symlinks en `.claude/skills/` del proyecto; con `codex` y `antigravity` copia los skills y reemplaza la copia anterior.
+The argument is `claude`, `cursor`, `codex`, `antigravity` or `opencode`. Run it from the target project, not from Forge. With `claude` it creates symlinks in the project's `.claude/skills/`; with `codex` and `antigravity` it copies the skills and replaces the previous copy.
 
-## Documentación
+## Documentation
 
-- `docs/product.md` — alcance y principios.
-- `docs/ROADMAP.md` — estado actual y siguientes pasos.
-- `docs/IDEAS.md` — ideas sin priorizar.
-- [`docs/github-oauth-setup.md`](docs/github-oauth-setup.md) — configurar GitHub OAuth para Forge Web en local y producción.
-- `AGENTS.md` — guías para agentes y convenciones del repo.
+- `docs/product.md`: scope and principles.
+- `docs/ROADMAP.md`: current status and next steps.
+- `docs/IDEAS.md`: unprioritized ideas.
+- [`docs/github-oauth-setup.md`](docs/github-oauth-setup.md): set up GitHub OAuth for Forge Web locally and in production.
+- `AGENTS.md`: agent guidelines and repository conventions.
