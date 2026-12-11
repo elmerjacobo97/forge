@@ -19,7 +19,7 @@ export default function ProjectsLoading() {
           <Skeleton className="h-10 w-full sm:w-36" />
           <Skeleton className="h-10 w-full sm:w-32" />
         </div>
-        <div className="min-h-0 flex-1 overflow-hidden border border-input/60">
+        <div className="min-h-0 flex-1 overflow-hidden rounded-xl border border-input/60">
           <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,1fr)_auto] gap-3 border-b p-3">
             <Skeleton className="h-3 w-16" />
             <Skeleton className="h-3 w-20" />

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Analytics01Icon,
@@ -14,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PROJECT_STATUS_LABELS } from "../types/project";
 import type { Project, ProjectStatus } from "../types/project";
+import { LinkButton } from "@/components/link-button";
 
 const PROJECT_STATUS_BADGE_STYLES: Record<ProjectStatus, string> = {
   planned: "border-border bg-muted/60 text-muted-foreground",
@@ -41,21 +41,19 @@ export function ProjectBoardHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
-        <Button
-          asChild
+        <LinkButton
+          href="/dev-board"
           size="sm"
-          variant="ghost"
-          className="-ml-2 mb-1 h-7 gap-1.5 px-2 leading-none"
+          variant="outline"
+          className="mb-3"
         >
-          <Link href="/dev-board">
-            <HugeiconsIcon
-              icon={ArrowLeft01Icon}
-              strokeWidth={2}
-              className="size-3.5"
-            />
-            Projects
-          </Link>
-        </Button>
+          <HugeiconsIcon
+            icon={ArrowLeft01Icon}
+            strokeWidth={2}
+            className="size-3.5"
+          />
+          Projects
+        </LinkButton>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <h1 className="min-w-0 truncate font-heading text-lg font-medium tracking-tight">
             {project.name}
@@ -64,7 +62,7 @@ export function ProjectBoardHeader({
             variant="outline"
             role="status"
             aria-label={`Project status: ${PROJECT_STATUS_LABELS[project.status]}`}
-            className={PROJECT_STATUS_BADGE_STYLES[project.status]}
+            className={cn(PROJECT_STATUS_BADGE_STYLES[project.status], "rounded-md")}
           >
             {PROJECT_STATUS_LABELS[project.status]}
           </Badge>
@@ -90,60 +88,48 @@ export function ProjectBoardHeader({
             className={cn("size-3.5", isRefreshing && "animate-spin")}
           />
         </Button>
-        <Button
-          asChild
+        <LinkButton
+          href={`/dev-board/${project.id}/analytics`}
+          aria-label="Analytics"
           size="sm"
           variant="outline"
           className="px-2 md:px-3"
         >
-          <Link
-            href={`/dev-board/${project.id}/analytics`}
-            aria-label="Analytics"
-          >
-            <HugeiconsIcon
-              icon={Analytics01Icon}
-              strokeWidth={2}
-              className="size-3.5"
-            />
-            <span className="hidden md:inline">Analytics</span>
-          </Link>
-        </Button>
-        <Button
-          asChild
+          <HugeiconsIcon
+            icon={Analytics01Icon}
+            strokeWidth={2}
+            className="size-3.5"
+          />
+          <span className="hidden md:inline">Analytics</span>
+        </LinkButton>
+        <LinkButton
+          href={`/dev-board/${project.id}/flows`}
+          aria-label="Flows"
           size="sm"
           variant="outline"
           className="px-2 md:px-3"
         >
-          <Link
-            href={`/dev-board/${project.id}/flows`}
-            aria-label="Flows"
-          >
-            <HugeiconsIcon
-              icon={WorkflowSquare01Icon}
-              strokeWidth={2}
-              className="size-3.5"
-            />
-            <span className="hidden md:inline">Flows</span>
-          </Link>
-        </Button>
-        <Button
-          asChild
+          <HugeiconsIcon
+            icon={WorkflowSquare01Icon}
+            strokeWidth={2}
+            className="size-3.5"
+          />
+          <span className="hidden md:inline">Flows</span>
+        </LinkButton>
+        <LinkButton
+          href={`/meetings/new?projectId=${project.id}&returnTo=project`}
+          aria-label="New meeting"
           size="sm"
           variant="outline"
           className="px-2 md:px-3"
         >
-          <Link
-            href={`/meetings/new?projectId=${project.id}&returnTo=project`}
-            aria-label="New meeting"
-          >
-            <HugeiconsIcon
-              icon={Calendar03Icon}
-              strokeWidth={2}
-              className="size-3.5"
-            />
-            <span className="hidden md:inline">New meeting</span>
-          </Link>
-        </Button>
+          <HugeiconsIcon
+            icon={Calendar03Icon}
+            strokeWidth={2}
+            className="size-3.5"
+          />
+          <span className="hidden md:inline">New meeting</span>
+        </LinkButton>
         <Button
           size="sm"
           onClick={onNewTicket}

@@ -18,7 +18,7 @@ export default function MeetingsLoading() {
           <Skeleton className="h-10 w-full sm:max-w-sm" />
           <Skeleton className="h-10 w-full sm:ml-auto sm:w-56" />
         </div>
-        <div className="min-h-0 flex-1 overflow-hidden border border-border bg-card">
+        <div className="min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-card">
           <div className="divide-y divide-border">
             {meetingRows.map((row) => (
               <div

@@ -1,13 +1,11 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
-
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/features/auth/server";
 import { MonitorDetail } from "@/features/uptime-monitor/components/monitor-detail";
 import { uptimeMonitorService } from "@/features/uptime-monitor/services/uptime-monitor-service";
+import { LinkButton } from "@/components/link-button";
 
 export default async function UptimeMonitorDetailPage({
   params,
@@ -24,21 +22,19 @@ export default async function UptimeMonitorDetailPage({
   if (!monitor) {
     return (
       <div className="flex h-full flex-col gap-4">
-        <Button
-          asChild
+        <LinkButton
+          href="/uptime-monitor"
           size="sm"
-          variant="ghost"
-          className="w-fit"
+          variant="outline"
+          className="mb-3"
         >
-          <Link href="/uptime-monitor">
-            <HugeiconsIcon
-              icon={ArrowLeft01Icon}
-              strokeWidth={2}
-              data-icon="inline-start"
-            />
-            Back to monitors
-          </Link>
-        </Button>
+          <HugeiconsIcon
+            icon={ArrowLeft01Icon}
+            strokeWidth={2}
+            className="size-3.5"
+          />
+          Back to monitors
+        </LinkButton>
         <Alert variant="destructive">
           <AlertTitle>Monitor not found</AlertTitle>
           <AlertDescription>

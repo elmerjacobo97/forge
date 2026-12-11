@@ -83,6 +83,10 @@ export function IdeasToolbar({ filters, tags }: { filters: IdeaFilters; tags: st
       <div className="flex w-full flex-wrap items-center gap-2 sm:order-2 sm:w-auto">
         <Select
           value={filters.status}
+          items={STATUSES.map((status) => ({
+            value: status.value,
+            label: status.value === "all" ? "All statuses" : status.label,
+          }))}
           onValueChange={(value) => applyFilters({ status: value as IdeaStatus | "all" })}
         >
           <SelectTrigger
@@ -105,6 +109,10 @@ export function IdeasToolbar({ filters, tags }: { filters: IdeaFilters; tags: st
 
         <Select
           value={filters.category}
+          items={CATEGORIES.map((category) => ({
+            value: category.value,
+            label: category.value === "all" ? "All categories" : category.label,
+          }))}
           onValueChange={(value) => applyFilters({ category: value as IdeaCategory | "all" })}
         >
           <SelectTrigger
@@ -127,7 +135,11 @@ export function IdeasToolbar({ filters, tags }: { filters: IdeaFilters; tags: st
 
         <Select
           value={filters.tag}
-          onValueChange={(value) => applyFilters({ tag: value })}
+          items={[
+            { value: "all", label: "All tags" },
+            ...tags.map((tag) => ({ value: tag, label: `#${tag}` })),
+          ]}
+          onValueChange={(value) => applyFilters({ tag: value ?? undefined })}
         >
           <SelectTrigger
             className="min-w-32"

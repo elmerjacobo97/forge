@@ -10,7 +10,7 @@ export function DependencyChips({ dependsOn, known }: { dependsOn: string[]; kno
       {visible.map((slug) => (
         <li
           key={slug}
-          className="border border-border px-1.5 py-0.5 font-mono text-[0.625rem] text-muted-foreground"
+          className="rounded-md border border-border px-1.5 py-0.5 font-mono text-[0.625rem] text-muted-foreground"
         >
           → {slug}
         </li>

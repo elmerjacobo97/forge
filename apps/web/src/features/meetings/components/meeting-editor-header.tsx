@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon, Delete02Icon, SaveIcon } from "@hugeicons/core-free-icons";
 
 import { Button } from "@/components/ui/button";
 import type { MeetingFormApi } from "../hooks/use-meeting-form";
+import { LinkButton } from "@/components/link-button";
 
 export function MeetingEditorHeader({
   form,
@@ -21,21 +21,19 @@ export function MeetingEditorHeader({
   return (
     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
       <div className="min-w-0">
-        <Button
-          asChild
-          variant="ghost"
+        <LinkButton
+          href="/meetings"
           size="sm"
-          className="-ml-2 mb-2 h-8 gap-1.5 px-2 text-muted-foreground"
+          variant="outline"
+          className="mb-3"
         >
-          <Link href="/meetings">
-            <HugeiconsIcon
-              icon={ArrowLeft01Icon}
-              strokeWidth={2}
-              className="size-3.5"
-            />
-            All meetings
-          </Link>
-        </Button>
+          <HugeiconsIcon
+            icon={ArrowLeft01Icon}
+            strokeWidth={2}
+            className="size-3.5"
+          />
+          All meetings
+        </LinkButton>
         <p className="text-xs text-muted-foreground">
           {isEditing ? "Meeting record" : "New record"}
         </p>

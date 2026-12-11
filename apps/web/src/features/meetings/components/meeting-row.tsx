@@ -55,7 +55,7 @@ export function MeetingRow({ meeting, projectName }: { meeting: Meeting; project
           {projectName ? (
             <Badge
               variant="outline"
-              className="max-w-40 truncate text-xs"
+              className="max-w-40 truncate text-xs rounded-md"
             >
               {projectName}
             </Badge>
@@ -74,30 +74,30 @@ export function MeetingRow({ meeting, projectName }: { meeting: Meeting; project
       </Link>
 
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="text-muted-foreground"
-            aria-label={`Actions for ${meeting.title}`}
-          >
+        <DropdownMenuTrigger
+          render={
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              className="text-muted-foreground"
+              aria-label={`Actions for ${meeting.title}`}
+            />
+          }
+        >
+          <HugeiconsIcon
+            icon={MoreHorizontalIcon}
+            strokeWidth={2}
+            className="size-3.5"
+          />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem render={<Link href={`/meetings/${meeting.id}/edit`} />}>
             <HugeiconsIcon
-              icon={MoreHorizontalIcon}
+              icon={PencilEdit01Icon}
               strokeWidth={2}
               className="size-3.5"
             />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem asChild>
-            <Link href={`/meetings/${meeting.id}/edit`}>
-              <HugeiconsIcon
-                icon={PencilEdit01Icon}
-                strokeWidth={2}
-                className="size-3.5"
-              />
-              Edit
-            </Link>
+            Edit
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"

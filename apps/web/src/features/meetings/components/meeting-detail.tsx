@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -16,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Meeting } from "../types";
 import { DeleteMeetingDialog } from "./delete-meeting-dialog";
+import { LinkButton } from "@/components/link-button";
 
 function formatMeetingDate(value: string): string {
   return format(new Date(value), "EEEE, MMM d, yyyy · h:mm a");
@@ -34,21 +34,19 @@ export function MeetingDetail({
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 pb-8">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border/70 pb-4">
         <div className="min-w-0">
-          <Button
-            asChild
-            variant="ghost"
+          <LinkButton
+            href="/meetings"
             size="sm"
-            className="-ml-2 mb-2 h-8 gap-1.5 px-2 text-muted-foreground"
+            variant="outline"
+            className="mb-3"
           >
-            <Link href="/meetings">
-              <HugeiconsIcon
-                icon={ArrowLeft01Icon}
-                strokeWidth={2}
-                className="size-3.5"
-              />
-              All meetings
-            </Link>
-          </Button>
+            <HugeiconsIcon
+              icon={ArrowLeft01Icon}
+              strokeWidth={2}
+              className="size-3.5"
+            />
+            All meetings
+          </LinkButton>
           <p className="text-xs text-muted-foreground">Meeting record</p>
           <h1 className="mt-1 font-heading text-2xl font-semibold tracking-tight">
             {meeting.title}
@@ -67,24 +65,29 @@ export function MeetingDetail({
                 {formatMeetingDate(meeting.meetingAt)}
               </time>
             </span>
-            {projectName ? <Badge variant="outline">{projectName}</Badge> : null}
+            {projectName ? (
+              <Badge
+                className="rounded-md"
+                variant="outline"
+              >
+                {projectName}
+              </Badge>
+            ) : null}
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            asChild
+          <LinkButton
+            href={`/meetings/${meeting.id}/edit`}
             variant="outline"
             size="sm"
           >
-            <Link href={`/meetings/${meeting.id}/edit`}>
-              <HugeiconsIcon
-                icon={PencilEdit01Icon}
-                strokeWidth={2}
-                className="size-3.5"
-              />
-              Edit
-            </Link>
-          </Button>
+            <HugeiconsIcon
+              icon={PencilEdit01Icon}
+              strokeWidth={2}
+              className="size-3.5"
+            />
+            Edit
+          </LinkButton>
           <Button
             type="button"
             variant="ghost"
@@ -160,6 +163,7 @@ export function MeetingDetail({
           <div className="flex flex-wrap gap-2">
             {meeting.attendees.map((attendee) => (
               <Badge
+                className="rounded-md"
                 key={attendee}
                 variant="outline"
               >

@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
 import type { Project } from "@/features/dev-board/types/project";
 import { mapHref, type MapParams } from "../schemas/map-params";
 import type { ProjectFlow, ProjectMap } from "../types";
@@ -8,6 +7,9 @@ import { DeleteMapItemDialog } from "./delete-map-item-dialog";
 import { DependencyChips } from "./dependency-chips";
 import { FlowSteps } from "./flow-steps";
 import { ModuleMap } from "./module-map";
+import { LinkButton } from "@/components/link-button";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 
 interface ProjectMapViewProps {
   project: Project;
@@ -18,15 +20,20 @@ interface ProjectMapViewProps {
 
 function Notice({ children, backHref }: { children: string; backHref: string }) {
   return (
-    <div className="flex flex-col items-start gap-2 border border-border p-4 text-sm">
+    <div className="flex flex-col items-start gap-2 rounded-lg border border-border p-4 text-sm">
       <p>{children}</p>
-      <Button
-        asChild
+      <LinkButton
+        href={backHref}
         size="sm"
         variant="outline"
       >
-        <Link href={backHref}>Back</Link>
-      </Button>
+        <HugeiconsIcon
+          icon={ArrowLeft01Icon}
+          strokeWidth={2}
+          className="size-3.5"
+        />
+        Back
+      </LinkButton>
     </div>
   );
 }
@@ -42,14 +49,19 @@ export function ProjectMapView({ project, map, params, flow }: ProjectMapViewPro
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <Button
-            asChild
+          <LinkButton
+            href={`/dev-board/${project.id}`}
             size="sm"
-            variant="ghost"
-            className="-ml-2 mb-1 h-7 px-2 leading-none"
+            variant="outline"
+            className="mb-3"
           >
-            <Link href={`/dev-board/${project.id}`}>← {project.name}</Link>
-          </Button>
+            <HugeiconsIcon
+              icon={ArrowLeft01Icon}
+              strokeWidth={2}
+              className="size-3.5"
+            />
+            {project.name}
+          </LinkButton>
           <h1 className="font-heading text-lg font-medium tracking-tight">Flows</h1>
           <p className="text-xs text-muted-foreground">
             {currentModule ? (
@@ -132,7 +144,7 @@ export function ProjectMapView({ project, map, params, flow }: ProjectMapViewPro
                       moduleSlug: currentModule.slug,
                       flowSlug: item.slug,
                     })}
-                    className="flex flex-col gap-0.5 border border-border p-3 transition-colors hover:bg-muted/40"
+                    className="flex flex-col gap-0.5 rounded-lg border border-border p-3 transition-colors hover:bg-muted/40"
                   >
                     <span className="text-sm font-medium">{item.title}</span>
                     <span className="text-xs text-muted-foreground">

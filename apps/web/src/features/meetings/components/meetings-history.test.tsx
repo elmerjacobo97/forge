@@ -17,6 +17,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("../actions", () => ({ deleteMeetingAction: mocks.deleteMeeting }));
 
+import { clickOption } from "@/test/select-option";
 import { MeetingsHistory } from "./meetings-history";
 
 const projectId = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d";
@@ -85,14 +86,14 @@ describe("MeetingsHistory", () => {
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/meetings?q=release"));
 
     fireEvent.click(screen.getByRole("combobox", { name: "Filter meetings by project" }));
-    fireEvent.click(screen.getByRole("option", { name: "Forge" }));
+    clickOption(screen.getByRole("option", { name: "Forge" }));
     expect(mocks.replace).toHaveBeenLastCalledWith(`/meetings?projectId=${projectId}`);
   });
 
   it("links each row menu to the editor", async () => {
     renderHistory();
 
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Actions for Release planning" }));
+    fireEvent.mouseDown(screen.getByRole("button", { name: "Actions for Release planning" }));
 
     const editItem = await screen.findByRole("menuitem", { name: "Edit" });
     expect(editItem.getAttribute("href")).toBe(`/meetings/${meeting.id}/edit`);
@@ -102,7 +103,7 @@ describe("MeetingsHistory", () => {
     mocks.deleteMeeting.mockResolvedValue({ ok: true, data: undefined });
     renderHistory();
 
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Actions for Release planning" }));
+    fireEvent.mouseDown(screen.getByRole("button", { name: "Actions for Release planning" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
 
     expect(screen.getByText("Delete this meeting?")).toBeTruthy();
@@ -116,7 +117,7 @@ describe("MeetingsHistory", () => {
     mocks.deleteMeeting.mockResolvedValue({ ok: false, message: "delete denied" });
     renderHistory();
 
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Actions for Release planning" }));
+    fireEvent.mouseDown(screen.getByRole("button", { name: "Actions for Release planning" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
     fireEvent.click(screen.getByRole("button", { name: "Delete meeting" }));
 

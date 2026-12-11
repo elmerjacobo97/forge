@@ -3,6 +3,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { clickOption } from "@/test/select-option";
+
 import type { Project } from "../types/project";
 import { ProjectForm } from "./project-form";
 
@@ -78,7 +80,7 @@ describe("ProjectForm status", () => {
       />,
     );
     fireEvent.click(screen.getByRole("combobox", { name: "Status" }));
-    fireEvent.click(await screen.findByRole("option", { name: "Paused" }));
+    clickOption(await screen.findByRole("option", { name: "Paused" }));
     submitForm();
 
     await waitFor(() => {

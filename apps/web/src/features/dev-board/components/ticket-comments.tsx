@@ -37,7 +37,7 @@ function CommentsSkeleton() {
       role="status"
       aria-label="Loading comments"
     >
-      <div className="flex flex-col gap-2 border border-input/50 bg-muted/30 p-2">
+      <div className="flex flex-col gap-2 rounded-lg border border-input/50 bg-muted/30 p-2">
         <div className="flex items-center justify-between gap-2">
           <Skeleton className="h-4 w-10" />
           <Skeleton className="h-3 w-28" />
@@ -80,7 +80,7 @@ export function TicketComments({ ticketId, onCommentCreated }: TicketCommentsPro
       {!isLoading && error && <p className="text-[11px] text-destructive">{error}</p>}
 
       {!isLoading && !error && comments.length === 0 && (
-        <p className="border border-dashed border-input/50 p-3 text-center text-xs text-muted-foreground">
+        <p className="rounded-lg border border-dashed border-input/50 p-3 text-center text-xs text-muted-foreground">
           No comments yet.
         </p>
       )}
@@ -90,7 +90,7 @@ export function TicketComments({ ticketId, onCommentCreated }: TicketCommentsPro
           {comments.map((comment) => (
             <li
               key={comment.id}
-              className=" border border-input/50 bg-muted/30 p-2"
+              className="rounded-lg border border-input/50 bg-muted/30 p-2"
             >
               <div className="flex items-center justify-between gap-2">
                 <span

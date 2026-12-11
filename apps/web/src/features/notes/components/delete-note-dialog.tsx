@@ -39,13 +39,11 @@ export function DeleteNoteDialog({ note, isOpen, onOpenChange }: DeleteNoteDialo
 
   return (
     <Dialog
+      disablePointerDismissal
       open={isOpen}
       onOpenChange={onOpenChange}
     >
-      <DialogContent
-        onInteractOutside={(event) => event.preventDefault()}
-        className="max-w-md"
-      >
+      <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Delete note?</DialogTitle>
           <DialogDescription>{`"${note.title}" will be permanently removed.`}</DialogDescription>

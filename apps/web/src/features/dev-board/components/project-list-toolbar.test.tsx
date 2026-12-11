@@ -10,6 +10,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import type { ProjectFilters } from "../schemas/project-filters";
+import { clickOption } from "@/test/select-option";
 import { ProjectListToolbar } from "./project-list-toolbar";
 
 function makeFilters(overrides: Partial<ProjectFilters> = {}): ProjectFilters {
@@ -54,12 +55,12 @@ describe("ProjectListToolbar", () => {
     const { rerender } = render(<ProjectListToolbar filters={makeFilters({ q: "forge" })} />);
 
     fireEvent.click(screen.getByRole("combobox", { name: "Filter by project status" }));
-    fireEvent.click(screen.getByRole("option", { name: "Archived" }));
+    clickOption(screen.getByRole("option", { name: "Archived" }));
     expect(navigation.push).toHaveBeenCalledWith("/dev-board?q=forge&status=archived");
 
     rerender(<ProjectListToolbar filters={makeFilters({ q: "forge", status: "archived" })} />);
     fireEvent.click(screen.getByRole("combobox", { name: "Sort projects" }));
-    fireEvent.click(screen.getByRole("option", { name: "Name (A–Z)" }));
+    clickOption(screen.getByRole("option", { name: "Name (A–Z)" }));
     expect(navigation.push).toHaveBeenLastCalledWith(
       "/dev-board?q=forge&status=archived&sort=name",
     );
@@ -77,11 +78,10 @@ describe("ProjectListToolbar", () => {
     expect((screen.getByPlaceholderText("Search projects…") as HTMLInputElement).value).toBe(
       "board",
     );
-    expect(
-      screen.getByRole("combobox", { name: "Filter by project status" }).textContent?.trim(),
-    ).toBe("Paused");
-    expect(screen.getByRole("combobox", { name: "Sort projects" }).textContent?.trim()).toBe(
-      "Newest first",
-    );
+    // Base UI's SelectIcon injects an aria-hidden "▼" into the trigger's text; ignore it.
+    const triggerValueText = (name: string) =>
+      screen.getByRole("combobox", { name }).textContent?.replace("▼", "").trim();
+    expect(triggerValueText("Filter by project status")).toBe("Paused");
+    expect(triggerValueText("Sort projects")).toBe("Newest first");
   });
 });

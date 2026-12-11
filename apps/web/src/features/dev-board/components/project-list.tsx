@@ -57,6 +57,7 @@ import type { Project, ProjectStatus } from "../types/project";
 import { DeleteProjectDialog } from "./delete-project-dialog";
 import { ProjectForm } from "./project-form";
 import { ProjectListToolbar } from "./project-list-toolbar";
+import { LinkButton } from "@/components/link-button";
 
 const STATUS_TRIGGER_STYLES: Record<ProjectStatus, string> = {
   planned: "border-border bg-muted/60 text-muted-foreground",
@@ -79,30 +80,30 @@ function ProjectRowMenu({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          className="text-muted-foreground"
-          aria-label={`Actions for ${project.name}`}
-        >
+      <DropdownMenuTrigger
+        render={
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            className="text-muted-foreground"
+            aria-label={`Actions for ${project.name}`}
+          />
+        }
+      >
+        <HugeiconsIcon
+          icon={MoreHorizontalIcon}
+          strokeWidth={2}
+          className="size-3.5"
+        />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem render={<Link href={`/dev-board/${project.id}/flows`} />}>
           <HugeiconsIcon
-            icon={MoreHorizontalIcon}
+            icon={WorkflowSquare01Icon}
             strokeWidth={2}
             className="size-3.5"
           />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem asChild>
-          <Link href={`/dev-board/${project.id}/flows`}>
-            <HugeiconsIcon
-              icon={WorkflowSquare01Icon}
-              strokeWidth={2}
-              className="size-3.5"
-            />
-            Flows
-          </Link>
+          Flows
         </DropdownMenuItem>
         <DropdownMenuItem onClick={onEdit}>
           <HugeiconsIcon
@@ -212,21 +213,19 @@ export function ProjectList({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button
+          <LinkButton
+            href="/dev-board/inbox"
             variant="outline"
             size="sm"
-            asChild
             className="gap-1.5"
           >
-            <Link href="/dev-board/inbox">
-              <HugeiconsIcon
-                icon={InboxIcon}
-                strokeWidth={2}
-                className="size-3.5"
-              />
-              Inbox
-            </Link>
-          </Button>
+            <HugeiconsIcon
+              icon={InboxIcon}
+              strokeWidth={2}
+              className="size-3.5"
+            />
+            Inbox
+          </LinkButton>
           {hasAnyProjects ? (
             <Button
               size="sm"
@@ -318,6 +317,10 @@ export function ProjectList({
                 <TableCell className="whitespace-normal px-1.5 sm:px-2">
                   <Select
                     value={project.status}
+                    items={PROJECT_STATUSES.map((status) => ({
+                      value: status,
+                      label: PROJECT_STATUS_LABELS[status],
+                    }))}
                     onValueChange={(value) => handleStatusChange(project, value as ProjectStatus)}
                   >
                     <SelectTrigger

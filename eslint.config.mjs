@@ -15,6 +15,7 @@ export default defineConfig([
     "**/build/**",
     "**/.pnpm-store/**",
     "**/.tanstack/**",
+    "**/.agents/**",
     "**/coverage/**",
     "apps/web/next-env.d.ts",
     "pnpm-lock.yaml",
@@ -73,6 +74,9 @@ export default defineConfig([
   // Underscore-prefixed args/vars are intentional (API parity, reserved params)
   {
     files: ["**/*.{ts,tsx}"],
+    plugins: {
+      "@typescript-eslint": tseslint.plugin,
+    },
     rules: {
       "@typescript-eslint/no-unused-vars": [
         "warn",

@@ -40,11 +40,11 @@ export function JournalDay({
       </div>
 
       {isEmpty ? (
-        <p className="border border-dashed border-border px-3 py-2.5 text-xs text-muted-foreground">
+        <p className="rounded-lg border border-dashed border-border px-3 py-2.5 text-xs text-muted-foreground">
           Nothing logged.
         </p>
       ) : (
-        <div className="divide-y divide-border border border-border bg-card">
+        <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {day.meetings.map((meeting) => (
             <MeetingLogRow
               key={meeting.id}

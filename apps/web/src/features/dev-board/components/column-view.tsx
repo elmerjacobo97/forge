@@ -78,7 +78,7 @@ export function ColumnView({
   return (
     <div
       className={cn(
-        "flex h-full w-72 shrink-0 flex-col border border-t-2 border-input/40 bg-muted/20 transition-colors",
+        "flex h-full w-72 shrink-0 flex-col rounded-xl border border-t-2 border-input/40 bg-muted/20 transition-colors",
         COLUMN_ACCENT[columnId],
         isHighlighted && "border-primary/40 bg-primary/5 ring-1 ring-primary/30",
       )}
@@ -90,7 +90,7 @@ export function ColumnView({
           </span>
           <Badge
             variant="secondary"
-            className="h-4 px-1.5 text-[10px]"
+            className="h-4 px-1.5 text-[10px] rounded-md"
           >
             {totalTickets}
           </Badge>
@@ -126,7 +126,7 @@ export function ColumnView({
           {colTickets.length === 0 && (
             <div
               className={cn(
-                "flex h-24 items-center justify-center border border-dashed text-[11px] transition-colors",
+                "flex h-24 items-center justify-center rounded-lg border border-dashed text-[11px] transition-colors",
                 isHighlighted
                   ? "border-primary/50 bg-primary/5 text-primary"
                   : "border-input/30 text-muted-foreground",

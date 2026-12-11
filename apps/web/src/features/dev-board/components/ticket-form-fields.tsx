@@ -142,6 +142,7 @@ export function TicketBasicFields({ form }: { form: TicketFormApi }) {
               <FieldLabel htmlFor={field.name}>Priority</FieldLabel>
               <Select
                 value={field.state.value}
+                items={PRIORITIES.map((p) => ({ value: p, label: PRIORITY_LABELS[p] }))}
                 onValueChange={(val) => field.handleChange(val as Priority)}
               >
                 <SelectTrigger
@@ -214,6 +215,13 @@ export function TicketPlanningFields({
               <FieldLabel htmlFor={field.name}>Complexity</FieldLabel>
               <Select
                 value={field.state.value ?? "none"}
+                items={[
+                  { value: "none", label: "Not set" },
+                  ...COMPLEXITY_LEVELS.map((complexity) => ({
+                    value: complexity,
+                    label: COMPLEXITY_LABELS[complexity],
+                  })),
+                ]}
                 onValueChange={(value) =>
                   field.handleChange(value === "none" ? null : (value as TicketComplexity))
                 }

@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Ticket } from "../types/board";
+import { clickOption } from "@/test/select-option";
 import { TicketForm } from "./ticket-form";
 
 const onSubmit = vi.fn();
@@ -61,7 +62,7 @@ describe("TicketForm planning fields", () => {
       target: { value: "2026-09-29T21:29" },
     });
     fireEvent.click(screen.getByRole("combobox", { name: "Complexity" }));
-    fireEvent.click(await screen.findByRole("option", { name: "High" }));
+    clickOption(await screen.findByRole("option", { name: "High" }));
     submitForm();
 
     await waitFor(() => {
@@ -107,7 +108,7 @@ describe("TicketForm planning fields", () => {
     fireEvent.change(screen.getByLabelText("Start Date"), { target: { value: "" } });
     fireEvent.change(screen.getByLabelText("Due Date"), { target: { value: "" } });
     fireEvent.click(screen.getByRole("combobox", { name: "Complexity" }));
-    fireEvent.click(await screen.findByRole("option", { name: "Not set" }));
+    clickOption(await screen.findByRole("option", { name: "Not set" }));
     submitForm();
 
     await waitFor(() => {

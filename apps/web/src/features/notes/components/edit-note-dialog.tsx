@@ -62,13 +62,13 @@ export function EditNoteDialog({ note, projects, isOpen, onOpenChange }: EditNot
 
   return (
     <Dialog
+      disablePointerDismissal
       open={isOpen}
       onOpenChange={onOpenChange}
     >
       <DialogContent
         className="max-h-[90vh] max-w-lg grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden"
         style={{ pointerEvents: "auto" }}
-        onInteractOutside={(event) => event.preventDefault()}
       >
         <DialogHeader>
           <DialogTitle>Edit Note</DialogTitle>

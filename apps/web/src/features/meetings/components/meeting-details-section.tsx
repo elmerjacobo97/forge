@@ -89,6 +89,10 @@ export function MeetingDetailsSection({
                 </FieldLabel>
                 <Select
                   value={field.state.value}
+                  items={[
+                    { value: "none", label: "No project" },
+                    ...projects.map((project) => ({ value: project.id, label: project.name })),
+                  ]}
                   onValueChange={(value) => field.handleChange(value as typeof field.state.value)}
                 >
                   <SelectTrigger

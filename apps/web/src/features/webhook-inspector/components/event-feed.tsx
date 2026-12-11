@@ -80,32 +80,32 @@ export function EventFeed({ events, selectedId, onSelect, isLoading = false }: E
           return (
             <Fragment key={event.id}>
               <Item
-                asChild
                 variant={selected ? "muted" : "default"}
                 size="sm"
                 className="cursor-pointer hover:bg-accent/40"
+                render={
+                  <button
+                    type="button"
+                    onClick={() => onSelect(event)}
+                  />
+                }
               >
-                <button
-                  type="button"
-                  onClick={() => onSelect(event)}
-                >
-                  <ItemContent>
-                    <ItemTitle className="w-full max-w-full">
-                      <Badge
-                        variant="outline"
-                        className="font-mono text-[10px]"
-                      >
-                        {event.method}
-                      </Badge>
-                      <span className="truncate font-mono text-xs font-normal text-muted-foreground">
-                        {event.path}
-                      </span>
-                    </ItemTitle>
-                    <ItemDescription className="text-[11px]">
-                      {format(new Date(event.receivedAt), "MMM d, HH:mm:ss")}
-                    </ItemDescription>
-                  </ItemContent>
-                </button>
+                <ItemContent>
+                  <ItemTitle className="w-full max-w-full">
+                    <Badge
+                      variant="outline"
+                      className="font-mono text-[10px] rounded-md"
+                    >
+                      {event.method}
+                    </Badge>
+                    <span className="truncate font-mono text-xs font-normal text-muted-foreground">
+                      {event.path}
+                    </span>
+                  </ItemTitle>
+                  <ItemDescription className="text-[11px]">
+                    {format(new Date(event.receivedAt), "MMM d, HH:mm:ss")}
+                  </ItemDescription>
+                </ItemContent>
               </Item>
               {index < events.length - 1 ? <ItemSeparator className="my-1" /> : null}
             </Fragment>

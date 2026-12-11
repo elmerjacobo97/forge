@@ -24,15 +24,13 @@ export function DeleteEndpointDialog({
 }) {
   return (
     <Dialog
+      disablePointerDismissal
       open={target !== null}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
     >
-      <DialogContent
-        onInteractOutside={(event) => event.preventDefault()}
-        className="max-w-md"
-      >
+      <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Delete webhook endpoint?</DialogTitle>
           <DialogDescription>

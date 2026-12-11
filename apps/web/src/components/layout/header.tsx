@@ -45,19 +45,21 @@ export function Header({ tool, onOpenPalette }: HeaderProps) {
       </div>
       <div className="flex shrink-0 items-center gap-1 pr-4">
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              onClick={onOpenPalette}
-              className="text-muted-foreground"
-              aria-label="Open command palette"
-            >
-              <HugeiconsIcon
-                icon={Search01Icon}
-                strokeWidth={2}
+          <TooltipTrigger
+            render={
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                onClick={onOpenPalette}
+                className="text-muted-foreground"
+                aria-label="Open command palette"
               />
-            </Button>
+            }
+          >
+            <HugeiconsIcon
+              icon={Search01Icon}
+              strokeWidth={2}
+            />
           </TooltipTrigger>
           <TooltipContent>Command palette</TooltipContent>
         </Tooltip>

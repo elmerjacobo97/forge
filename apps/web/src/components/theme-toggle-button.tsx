@@ -25,34 +25,36 @@ export function ThemeToggleButton() {
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          onClick={() => setTheme(isDark ? "light" : "dark")}
-          className="text-muted-foreground"
-          aria-label="Toggle theme"
-          disabled={!isClient}
-        >
-          {!isClient ? (
-            <span
-              className="size-4"
-              aria-hidden
-            />
-          ) : isDark ? (
-            <HugeiconsIcon
-              icon={Sun01Icon}
-              strokeWidth={2}
-              className="size-4"
-            />
-          ) : (
-            <HugeiconsIcon
-              icon={Moon01Icon}
-              strokeWidth={2}
-              className="size-4"
-            />
-          )}
-        </Button>
+      <TooltipTrigger
+        render={
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            onClick={() => setTheme(isDark ? "light" : "dark")}
+            className="text-muted-foreground"
+            aria-label="Toggle theme"
+            disabled={!isClient}
+          />
+        }
+      >
+        {!isClient ? (
+          <span
+            className="size-4"
+            aria-hidden
+          />
+        ) : isDark ? (
+          <HugeiconsIcon
+            icon={Sun01Icon}
+            strokeWidth={2}
+            className="size-4"
+          />
+        ) : (
+          <HugeiconsIcon
+            icon={Moon01Icon}
+            strokeWidth={2}
+            className="size-4"
+          />
+        )}
       </TooltipTrigger>
       <TooltipContent>
         {!isClient ? "Toggle theme" : isDark ? "Light mode" : "Dark mode"}

@@ -43,13 +43,11 @@ export function DeleteResourceDialog({
 
   return (
     <Dialog
+      disablePointerDismissal
       open={isOpen}
       onOpenChange={onOpenChange}
     >
-      <DialogContent
-        onInteractOutside={(event) => event.preventDefault()}
-        className="max-w-md"
-      >
+      <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Delete resource?</DialogTitle>
           <DialogDescription>

@@ -44,31 +44,33 @@ export function NavUser({ user, pending = false, onSignOut }: NavUserProps) {
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <SidebarMenuButton
-              size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-            >
-              <Avatar className="size-8 rounded-none after:rounded-none">
-                {user.avatarUrl ? (
-                  <AvatarImage
-                    src={user.avatarUrl}
-                    alt=""
-                    className="rounded-none"
-                  />
-                ) : null}
-                <AvatarFallback className="rounded-none">{label}</AvatarFallback>
-              </Avatar>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{user.name}</span>
-                <span className="truncate text-xs">{user.email}</span>
-              </div>
-              <HugeiconsIcon
-                icon={UnfoldMoreIcon}
-                strokeWidth={2}
-                className="ml-auto group-data-[collapsible=icon]:hidden"
+          <DropdownMenuTrigger
+            render={
+              <SidebarMenuButton
+                size="lg"
+                className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
               />
-            </SidebarMenuButton>
+            }
+          >
+            <Avatar className="size-8 rounded-lg after:rounded-lg">
+              {user.avatarUrl ? (
+                <AvatarImage
+                  src={user.avatarUrl}
+                  alt=""
+                  className="rounded-lg"
+                />
+              ) : null}
+              <AvatarFallback className="rounded-lg">{label}</AvatarFallback>
+            </Avatar>
+            <div className="grid flex-1 text-left text-sm leading-tight">
+              <span className="truncate font-medium">{user.name}</span>
+              <span className="truncate text-xs">{user.email}</span>
+            </div>
+            <HugeiconsIcon
+              icon={UnfoldMoreIcon}
+              strokeWidth={2}
+              className="ml-auto group-data-[collapsible=icon]:hidden"
+            />
           </DropdownMenuTrigger>
           <DropdownMenuContent
             className="w-fit"

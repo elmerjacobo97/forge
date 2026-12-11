@@ -80,13 +80,11 @@ export function ProjectForm({
 
   return (
     <Dialog
+      disablePointerDismissal
       open={open}
       onOpenChange={onOpenChange}
     >
-      <DialogContent
-        onInteractOutside={(event) => event.preventDefault()}
-        className="max-h-[90vh] max-w-md grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden sm:max-w-md"
-      >
+      <DialogContent className="max-h-[90vh] max-w-md grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{isEdit ? "Edit project" : "New project"}</DialogTitle>
           <DialogDescription>
@@ -134,6 +132,10 @@ export function ProjectForm({
                   <FieldLabel htmlFor={field.name}>Status</FieldLabel>
                   <Select
                     value={field.state.value}
+                    items={PROJECT_STATUSES.map((status) => ({
+                      value: status,
+                      label: PROJECT_STATUS_LABELS[status],
+                    }))}
                     onValueChange={(value) => field.handleChange(value as ProjectStatus)}
                   >
                     <SelectTrigger

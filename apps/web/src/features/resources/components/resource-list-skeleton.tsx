@@ -1,3 +1,4 @@
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const cards = ["first", "second", "third", "fourth", "fifth", "sixth"];
@@ -18,14 +19,17 @@ export function ResourceListSkeleton() {
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map((card) => (
-          <div
+          <Card
             key={card}
-            className="flex min-h-28 flex-col gap-3 border border-input/60 bg-card p-4"
+            size="sm"
+            className="min-h-28"
           >
-            <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-4/5" />
-          </div>
+            <CardContent className="flex flex-col gap-3">
+              <Skeleton className="h-4 w-2/3" />
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-4/5" />
+            </CardContent>
+          </Card>
         ))}
       </div>
       <div className="flex justify-between">

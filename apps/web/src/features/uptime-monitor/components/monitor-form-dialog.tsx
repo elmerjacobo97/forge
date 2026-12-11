@@ -110,13 +110,11 @@ export function MonitorFormDialog({
 
   return (
     <Dialog
+      disablePointerDismissal
       open={isOpen}
       onOpenChange={onOpenChange}
     >
-      <DialogContent
-        onInteractOutside={(event) => event.preventDefault()}
-        className="max-h-[90vh] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden sm:max-w-2xl"
-      >
+      <DialogContent className="max-h-[90vh] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{isEditing ? "Edit monitor" : "Create monitor"}</DialogTitle>
           <DialogDescription>
@@ -186,6 +184,10 @@ export function MonitorFormDialog({
                       <FieldLabel htmlFor={field.name}>Method</FieldLabel>
                       <Select
                         value={field.state.value}
+                        items={[
+                          { value: "GET", label: "GET" },
+                          { value: "HEAD", label: "HEAD" },
+                        ]}
                         onValueChange={(value) => field.handleChange(value as "GET" | "HEAD")}
                       >
                         <SelectTrigger
@@ -238,6 +240,10 @@ export function MonitorFormDialog({
                       <FieldLabel htmlFor={field.name}>Check interval</FieldLabel>
                       <Select
                         value={String(field.state.value)}
+                        items={UPTIME_INTERVALS_MINUTES.map((minutes) => ({
+                          value: String(minutes),
+                          label: `Every ${minutes} min`,
+                        }))}
                         onValueChange={(value) =>
                           field.handleChange(
                             Number(value) as (typeof UPTIME_INTERVALS_MINUTES)[number],

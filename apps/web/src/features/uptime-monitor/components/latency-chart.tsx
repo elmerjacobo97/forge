@@ -66,9 +66,9 @@ export function LatencyChart({ buckets, range, onRangeChange, loading }: Latency
         <CardDescription>Average response time by range (ms)</CardDescription>
         <CardAction>
           <ToggleGroup
-            type="single"
-            value={range}
-            onValueChange={(value) => {
+            value={[range]}
+            onValueChange={(groupValue) => {
+              const value = groupValue[0];
               if (value === "24h" || value === "7d" || value === "30d") {
                 onRangeChange(value);
               }

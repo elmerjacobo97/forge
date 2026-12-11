@@ -58,19 +58,21 @@ function TicketPullRequestItem({ prUrl }: { prUrl: string | null }) {
     <Item
       variant="outline"
       size="sm"
-      asChild={Boolean(prUrl)}
+      render={
+        prUrl ? (
+          <a
+            href={prUrl}
+            target="_blank"
+            rel="noreferrer"
+          />
+        ) : undefined
+      }
     >
       {prUrl ? (
-        <a
-          href={prUrl}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <ItemContent>
-            <ItemTitle>Pull request</ItemTitle>
-            <ItemDescription className="line-clamp-none break-all text-xs">{prUrl}</ItemDescription>
-          </ItemContent>
-        </a>
+        <ItemContent>
+          <ItemTitle>Pull request</ItemTitle>
+          <ItemDescription className="line-clamp-none break-all text-xs">{prUrl}</ItemDescription>
+        </ItemContent>
       ) : (
         <ItemContent>
           <ItemTitle>Pull request</ItemTitle>

@@ -45,14 +45,14 @@ export function EntryRow({ entry, projects }: { entry: JournalEntry; projects: J
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Badge
             variant="secondary"
-            className="text-xs"
+            className="text-xs rounded-md"
           >
             {JOURNAL_KIND_LABELS[entry.kind]}
           </Badge>
           {projectName ? (
             <Badge
               variant="outline"
-              className="max-w-40 truncate text-xs"
+              className="max-w-40 truncate text-xs rounded-md"
             >
               {projectName}
             </Badge>
@@ -61,19 +61,21 @@ export function EntryRow({ entry, projects }: { entry: JournalEntry; projects: J
       </div>
 
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="text-muted-foreground"
-            aria-label="Entry actions"
-          >
-            <HugeiconsIcon
-              icon={MoreHorizontalIcon}
-              strokeWidth={2}
-              className="size-3.5"
+        <DropdownMenuTrigger
+          render={
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              className="text-muted-foreground"
+              aria-label="Entry actions"
             />
-          </Button>
+          }
+        >
+          <HugeiconsIcon
+            icon={MoreHorizontalIcon}
+            strokeWidth={2}
+            className="size-3.5"
+          />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {menuActions.map((action) => (

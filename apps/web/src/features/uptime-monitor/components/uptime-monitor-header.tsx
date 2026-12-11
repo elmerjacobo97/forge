@@ -52,17 +52,19 @@ export function UptimeMonitorHeader({
       </div>
       <div className="ml-auto flex items-center gap-2">
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              size="icon-sm"
-              variant="outline"
-              aria-label="Notification settings"
-            >
-              <HugeiconsIcon
-                icon={Notification01Icon}
-                strokeWidth={2}
+          <DropdownMenuTrigger
+            render={
+              <Button
+                size="icon-sm"
+                variant="outline"
+                aria-label="Notification settings"
               />
-            </Button>
+            }
+          >
+            <HugeiconsIcon
+              icon={Notification01Icon}
+              strokeWidth={2}
+            />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Notifications</DropdownMenuLabel>

@@ -23,7 +23,7 @@ export default function ProjectBoardLoading() {
             {columns.map((column) => (
               <section
                 key={column}
-                className="flex min-h-0 w-64 flex-col gap-3 border border-input/60 bg-muted/20 p-3"
+                className="flex min-h-0 w-64 flex-col gap-3 rounded-xl border border-input/60 bg-muted/20 p-3"
               >
                 <div className="flex items-center justify-between">
                   <Skeleton className="h-4 w-24" />
@@ -32,7 +32,7 @@ export default function ProjectBoardLoading() {
                 {cards.map((card) => (
                   <div
                     key={`${column}-${card}`}
-                    className="flex flex-col gap-3 border border-input/60 bg-card p-3"
+                    className="flex flex-col gap-3 rounded-lg border border-input/60 bg-card p-3"
                   >
                     <Skeleton className="h-4 w-full" />
                     <Skeleton className="h-3 w-4/5" />

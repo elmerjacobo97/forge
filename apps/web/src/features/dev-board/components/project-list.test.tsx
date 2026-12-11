@@ -27,6 +27,7 @@ vi.mock("./project-form", () => ({ ProjectForm: () => null }));
 
 import type { ProjectFilters } from "../schemas/project-filters";
 import type { Project } from "../types/project";
+import { clickOption } from "@/test/select-option";
 import { ProjectList } from "./project-list";
 
 const filters: ProjectFilters = { q: "", status: "all", sort: "status" };
@@ -96,7 +97,7 @@ describe("ProjectList", () => {
     );
 
     fireEvent.click(screen.getByRole("combobox", { name: "Change status for Forge" }));
-    fireEvent.click(screen.getByRole("option", { name: "Paused" }));
+    clickOption(screen.getByRole("option", { name: "Paused" }));
 
     await waitFor(() =>
       expect(mocks.updateProjectAction).toHaveBeenCalledWith("project-1", {
@@ -117,7 +118,7 @@ describe("ProjectList", () => {
       />,
     );
 
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Actions for Forge" }), {
+    fireEvent.mouseDown(screen.getByRole("button", { name: "Actions for Forge" }), {
       button: 0,
       ctrlKey: false,
     });

@@ -30,13 +30,11 @@ export function StaleMovePrompt({
 }: StaleMovePromptProps) {
   return (
     <Dialog
+      disablePointerDismissal
       open={open}
       onOpenChange={onOpenChange}
     >
-      <DialogContent
-        onInteractOutside={(event) => event.preventDefault()}
-        className="max-w-md sm:max-w-md"
-      >
+      <DialogContent className="max-w-md sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Long session logged</DialogTitle>
           <DialogDescription>

@@ -38,20 +38,20 @@ export function NavMain({ activePath }: { activePath: string }) {
           {items.map((tool) => (
             <SidebarMenuItem key={tool.id}>
               <SidebarMenuButton
-                asChild
                 isActive={isToolActive(tool.path, activePath)}
                 tooltip={tool.name}
-              >
-                <Link
-                  href={tool.path}
-                  onClick={() => setOpenMobile(false)}
-                >
-                  <HugeiconsIcon
-                    icon={tool.icon}
-                    strokeWidth={2}
+                render={
+                  <Link
+                    href={tool.path}
+                    onClick={() => setOpenMobile(false)}
                   />
-                  <span>{tool.name}</span>
-                </Link>
+                }
+              >
+                <HugeiconsIcon
+                  icon={tool.icon}
+                  strokeWidth={2}
+                />
+                <span>{tool.name}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}

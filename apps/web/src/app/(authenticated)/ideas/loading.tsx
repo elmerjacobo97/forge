@@ -16,7 +16,7 @@ export default function IdeasLoading() {
           <Skeleton className="h-10 w-36" />
           <Skeleton className="h-10 w-28" />
         </div>
-        <div className="min-h-0 flex-1 divide-y divide-border overflow-hidden border border-border">
+        <div className="min-h-0 flex-1 divide-y divide-border overflow-hidden rounded-xl border border-border">
           {ideas.map((idea) => (
             <div
               key={idea}

@@ -7,7 +7,6 @@ import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import {
   Table,
@@ -23,6 +22,8 @@ import { COLUMN_LABELS, type Ticket } from "../types/board";
 import type { ReviewInboxColumn, ReviewInboxItem } from "../types/review-inbox";
 import { TicketDetailDialog } from "./ticket-detail-dialog";
 import { TicketForm } from "./ticket-form";
+import { LinkButton } from "@/components/link-button";
+import { cn } from "@/lib/utils";
 
 const COLUMN_BADGE: Record<ReviewInboxColumn, string> = {
   validation:
@@ -80,21 +81,19 @@ export function ReviewInbox({ items }: { items: ReviewInboxItem[] }) {
   return (
     <div className="flex h-full flex-col gap-4">
       <div>
-        <Button
-          asChild
+        <LinkButton
+          href="/dev-board"
           size="sm"
-          variant="ghost"
-          className="-ml-2 mb-1 h-7 gap-1.5 px-2 leading-none"
+          variant="outline"
+          className="mb-3"
         >
-          <Link href="/dev-board">
-            <HugeiconsIcon
-              icon={ArrowLeft01Icon}
-              strokeWidth={2}
-              className="size-3.5"
-            />
-            Projects
-          </Link>
-        </Button>
+          <HugeiconsIcon
+            icon={ArrowLeft01Icon}
+            strokeWidth={2}
+            className="size-3.5"
+          />
+          Projects
+        </LinkButton>
         <h1 className="font-heading text-lg font-medium tracking-tight">Inbox</h1>
         <p className="text-xs text-muted-foreground">Tickets waiting in validation or review.</p>
       </div>
@@ -137,22 +136,24 @@ export function ReviewInbox({ items }: { items: ReviewInboxItem[] }) {
                   </button>
                 </TableCell>
                 <TableCell className="align-top">
-                  <Badge className={COLUMN_BADGE[item.column]}>{COLUMN_LABELS[item.column]}</Badge>
+                  <Badge className={cn(COLUMN_BADGE[item.column], "rounded-md")}>
+                    {COLUMN_LABELS[item.column]}
+                  </Badge>
                 </TableCell>
                 <TableCell className="hidden align-top sm:table-cell">
                   {item.prUrl ? (
                     <Badge
                       variant="outline"
-                      asChild
-                      className="border px-1.5"
+                      className="border px-1.5 rounded-md"
+                      render={
+                        <a
+                          href={item.prUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                        />
+                      }
                     >
-                      <a
-                        href={item.prUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        PR
-                      </a>
+                      PR
                     </Badge>
                   ) : null}
                 </TableCell>
@@ -161,7 +162,7 @@ export function ReviewInbox({ items }: { items: ReviewInboxItem[] }) {
                     <div className="flex min-w-0 flex-col gap-1">
                       <Badge
                         variant={item.comment.author === "agent" ? "secondary" : "outline"}
-                        className="h-4 w-fit border px-1.5 normal-case tracking-normal"
+                        className="h-4 w-fit border px-1.5 normal-case tracking-normal rounded-md"
                       >
                         {item.comment.author === "agent" ? "agent" : "you"}
                       </Badge>

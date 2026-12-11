@@ -43,7 +43,7 @@ export function EventDetail({ event }: EventDetailProps) {
         <div className="flex flex-wrap items-center gap-2">
           <Badge
             variant="outline"
-            className="font-mono"
+            className="font-mono rounded-md"
           >
             {event.method}
           </Badge>
@@ -63,33 +63,42 @@ export function EventDetail({ event }: EventDetailProps) {
               UA {event.userAgent}
             </span>
           ) : null}
-          {event.bodyTruncated ? <Badge variant="secondary">Body truncated</Badge> : null}
+          {event.bodyTruncated ? (
+            <Badge
+              className="rounded-md"
+              variant="secondary"
+            >
+              Body truncated
+            </Badge>
+          ) : null}
         </div>
 
         <div className="flex items-center gap-2">
           <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => curlCopy.copy(eventToCurl(event, appOrigin()))}
-              >
-                {curlCopy.copied ? (
-                  <HugeiconsIcon
-                    icon={Tick02Icon}
-                    strokeWidth={2}
-                    data-icon="inline-start"
-                  />
-                ) : (
-                  <HugeiconsIcon
-                    icon={TerminalIcon}
-                    strokeWidth={2}
-                    data-icon="inline-start"
-                  />
-                )}
-                {curlCopy.copied ? "Copied" : "Copy as cURL"}
-              </Button>
+            <TooltipTrigger
+              render={
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => curlCopy.copy(eventToCurl(event, appOrigin()))}
+                />
+              }
+            >
+              {curlCopy.copied ? (
+                <HugeiconsIcon
+                  icon={Tick02Icon}
+                  strokeWidth={2}
+                  data-icon="inline-start"
+                />
+              ) : (
+                <HugeiconsIcon
+                  icon={TerminalIcon}
+                  strokeWidth={2}
+                  data-icon="inline-start"
+                />
+              )}
+              {curlCopy.copied ? "Copied" : "Copy as cURL"}
             </TooltipTrigger>
             <TooltipContent>Copy a curl command for this request</TooltipContent>
           </Tooltip>
@@ -122,7 +131,7 @@ export function EventDetail({ event }: EventDetailProps) {
               Copy
             </Button>
           </div>
-          <div className=" border border-input/60 bg-background/60 p-2 font-mono text-[11px]">
+          <div className=" rounded-md border border-input/60 bg-background/60 p-2 font-mono text-[11px]">
             {headerEntries.length === 0 ? (
               <p className="text-muted-foreground">No headers</p>
             ) : (
@@ -161,7 +170,7 @@ export function EventDetail({ event }: EventDetailProps) {
               Copy
             </Button>
           </div>
-          <pre className="min-h-32 whitespace-pre-wrap break-all border border-input/60 bg-background/60 p-3 font-mono text-[11px]">
+          <pre className="min-h-32 whitespace-pre-wrap break-all rounded-md border border-input/60 bg-background/60 p-3 font-mono text-[11px]">
             {event.body || <span className="text-muted-foreground">(empty)</span>}
           </pre>
         </section>

@@ -2,14 +2,12 @@
 
 import { useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { format } from "date-fns";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon, HistoryIcon, ShieldAlertIcon } from "@hugeicons/core-free-icons";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Empty,
   EmptyDescription,
@@ -31,6 +29,7 @@ import type { LatencyRange, MonitorDetailData, UptimeMonitor } from "../types";
 import { formatIncidentDuration, formatLatency, formatUptimePercentage } from "../utils/stats";
 import { MonitorStatusBadge } from "./monitor-status-badge";
 import { UptimeBarStrip } from "./uptime-bar-strip";
+import { LinkButton } from "@/components/link-button";
 
 const LatencyChart = dynamic(() => import("./latency-chart").then((mod) => mod.LatencyChart), {
   ssr: false,
@@ -44,21 +43,19 @@ type MonitorDetailProps = {
 
 function BackToMonitorsButton() {
   return (
-    <Button
-      asChild
+    <LinkButton
+      href="/uptime-monitor"
       size="sm"
-      variant="ghost"
-      className="w-fit"
+      variant="outline"
+      className="mb-3"
     >
-      <Link href="/uptime-monitor">
-        <HugeiconsIcon
-          icon={ArrowLeft01Icon}
-          strokeWidth={2}
-          data-icon="inline-start"
-        />
-        Back to monitors
-      </Link>
-    </Button>
+      <HugeiconsIcon
+        icon={ArrowLeft01Icon}
+        strokeWidth={2}
+        className="size-3.5"
+      />
+      Back to monitors
+    </LinkButton>
   );
 }
 
@@ -92,7 +89,14 @@ export function MonitorDetail({ monitor, initialDetail }: MonitorDetailProps) {
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           <h2 className="text-sm font-medium">{monitor.name}</h2>
           <MonitorStatusBadge status={monitor.status} />
-          {!monitor.enabled ? <Badge variant="secondary">Paused</Badge> : null}
+          {!monitor.enabled ? (
+            <Badge
+              className="rounded-md"
+              variant="secondary"
+            >
+              Paused
+            </Badge>
+          ) : null}
           <a
             href={monitor.url}
             target="_blank"
@@ -138,7 +142,7 @@ export function MonitorDetail({ monitor, initialDetail }: MonitorDetailProps) {
       <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="flex min-h-0 flex-col gap-1.5">
           <span className="text-xs font-medium text-muted-foreground">Check history</span>
-          <div className="min-h-0 flex-1 overflow-y-auto border border-input/60">
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-input/60">
             {isLoading ? (
               <SkeletonRows count={3} />
             ) : checks.length === 0 ? (
@@ -190,7 +194,7 @@ export function MonitorDetail({ monitor, initialDetail }: MonitorDetailProps) {
 
         <div className="flex min-h-0 flex-col gap-1.5">
           <span className="text-xs font-medium text-muted-foreground">Recent incidents</span>
-          <div className="min-h-0 flex-1 overflow-y-auto border border-input/60">
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-input/60">
             {isLoading ? (
               <SkeletonRows count={2} />
             ) : incidents.length === 0 ? (
@@ -217,7 +221,12 @@ export function MonitorDetail({ monitor, initialDetail }: MonitorDetailProps) {
                         {incident.endedAt ? (
                           formatIncidentDuration(incident.startedAt, incident.endedAt)
                         ) : (
-                          <Badge variant="destructive">Ongoing</Badge>
+                          <Badge
+                            className="rounded-md"
+                            variant="destructive"
+                          >
+                            Ongoing
+                          </Badge>
                         )}
                       </TableCell>
                     </TableRow>
@@ -242,7 +251,7 @@ function StatChip({
   loading: boolean;
 }) {
   return (
-    <div className="flex items-baseline gap-1.5 border border-input/60 px-2.5 py-1.5">
+    <div className="flex items-baseline gap-1.5 rounded-md border border-input/60 px-2.5 py-1.5">
       <span className="text-muted-foreground">{label}</span>
       {loading ? (
         <Skeleton className="h-4 w-10" />

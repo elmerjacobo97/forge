@@ -40,13 +40,11 @@ type SlackSettingsDialogProps = {
 export function SlackSettingsDialog({ settings, isOpen, onOpenChange }: SlackSettingsDialogProps) {
   return (
     <Dialog
+      disablePointerDismissal
       open={isOpen}
       onOpenChange={onOpenChange}
     >
-      <DialogContent
-        onInteractOutside={(event) => event.preventDefault()}
-        className="max-w-md"
-      >
+      <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Slack notifications</DialogTitle>
           <DialogDescription>
@@ -146,7 +144,10 @@ function SlackSettingsForm({ slackConfigured, slackEnabled, onSaved }: SlackSett
     >
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">Webhook status</p>
-        <Badge variant={slackConfigured ? "secondary" : "outline"}>
+        <Badge
+          className="rounded-md"
+          variant={slackConfigured ? "secondary" : "outline"}
+        >
           {slackConfigured ? "Configured" : "Not configured"}
         </Badge>
       </div>

@@ -59,13 +59,11 @@ export function DeleteMapItemDialog({
         Delete {kind}
       </Button>
       <Dialog
+        disablePointerDismissal
         open={isOpen}
         onOpenChange={setIsOpen}
       >
-        <DialogContent
-          onInteractOutside={(event) => event.preventDefault()}
-          className="max-w-md sm:max-w-md"
-        >
+        <DialogContent className="max-w-md sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Delete {kind}?</DialogTitle>
             <DialogDescription>
