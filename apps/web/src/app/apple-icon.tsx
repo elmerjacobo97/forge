@@ -12,7 +12,7 @@ export default function AppleIcon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#c8f24a",
+        background: "#1d1d16",
       }}
     >
       <div
@@ -31,7 +31,7 @@ export default function AppleIcon() {
             top: 8,
             width: 16,
             height: 62,
-            background: "#24380f",
+            background: "#fbfbf9",
           }}
         />
         <div
@@ -41,7 +41,7 @@ export default function AppleIcon() {
             top: 8,
             width: 64,
             height: 18,
-            background: "#24380f",
+            background: "#fbfbf9",
           }}
         />
       </div>

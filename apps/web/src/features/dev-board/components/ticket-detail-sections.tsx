@@ -54,19 +54,10 @@ function TicketPlanningItem({ ticket }: { ticket: Ticket }) {
 }
 
 function TicketPullRequestItem({ prUrl }: { prUrl: string | null }) {
-  return (
+  const item = (
     <Item
       variant="outline"
       size="sm"
-      render={
-        prUrl ? (
-          <a
-            href={prUrl}
-            target="_blank"
-            rel="noreferrer"
-          />
-        ) : undefined
-      }
     >
       {prUrl ? (
         <ItemContent>
@@ -80,6 +71,18 @@ function TicketPullRequestItem({ prUrl }: { prUrl: string | null }) {
         </ItemContent>
       )}
     </Item>
+  );
+
+  if (!prUrl) return item;
+  return (
+    <a
+      href={prUrl}
+      target="_blank"
+      rel="noreferrer"
+      className="block"
+    >
+      {item}
+    </a>
   );
 }
 

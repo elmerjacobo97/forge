@@ -44,7 +44,7 @@ export async function createWebhookEndpointAction(
   }
 
   try {
-    const endpoint = await webhookInspectorService.createEndpoint(parsed.data, user.id);
+    const endpoint = await webhookInspectorService.createEndpoint(parsed.data);
     revalidatePath("/webhook-inspector");
     return { ok: true, data: endpoint };
   } catch (error) {
@@ -65,7 +65,7 @@ export async function deleteWebhookEndpointAction(
   }
 
   try {
-    await webhookInspectorService.deleteEndpoint(endpointId, user.id);
+    await webhookInspectorService.deleteEndpoint(endpointId);
     revalidatePath("/webhook-inspector");
     return { ok: true, data: undefined };
   } catch (error) {

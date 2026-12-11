@@ -31,7 +31,6 @@ export async function GET(
     const detail = await uptimeMonitorService.getMonitorDetail(
       parsedParams.data.monitorId,
       parsedRange.data,
-      user.id,
     );
     return NextResponse.json({ detail });
   } catch {

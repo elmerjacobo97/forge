@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const events = await webhookInspectorService.listEvents(parsed.data.endpointId, user.id);
+    const events = await webhookInspectorService.listEvents(parsed.data.endpointId);
     return NextResponse.json({ events });
   } catch {
     return NextResponse.json({ error: "Failed to load webhook events." }, { status: 500 });

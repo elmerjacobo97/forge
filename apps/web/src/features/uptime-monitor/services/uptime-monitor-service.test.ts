@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const database = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn() }));
+const database = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn(), auth: { getUser: vi.fn() } }));
 const createSupabaseServerClient = vi.hoisted(() => vi.fn(async () => database));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -43,21 +43,26 @@ const createInput = {
 describe("uptimeMonitorService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    database.auth.getUser.mockResolvedValue({
+      data: { user: { id: userId, user_metadata: {} } },
+      error: null,
+    });
   });
 
   it("requires an authenticated user", async () => {
+    database.auth.getUser.mockResolvedValueOnce({ data: { user: null }, error: null });
     await expect(uptimeMonitorService.listMonitors()).rejects.toThrow("Sign in");
   });
 
   it("rejects a non http(s) URL", async () => {
     await expect(
-      uptimeMonitorService.createMonitor({ ...createInput, url: "ftp://example.com" }, userId),
+      uptimeMonitorService.createMonitor({ ...createInput, url: "ftp://example.com" }),
     ).rejects.toThrow();
   });
 
   it("rejects a URL pointing at a private host (SSRF guard)", async () => {
     await expect(
-      uptimeMonitorService.createMonitor({ ...createInput, url: "http://127.0.0.1:8080" }, userId),
+      uptimeMonitorService.createMonitor({ ...createInput, url: "http://127.0.0.1:8080" }),
     ).rejects.toThrow();
   });
 
@@ -67,7 +72,7 @@ describe("uptimeMonitorService", () => {
       select: vi.fn(() => ({ order })),
     });
 
-    const result = await uptimeMonitorService.listMonitors(userId);
+    const result = await uptimeMonitorService.listMonitors();
 
     expect(result).toEqual([
       {
@@ -100,7 +105,7 @@ describe("uptimeMonitorService", () => {
       select: vi.fn().mockResolvedValue({ count: 10, error: null }),
     });
 
-    await expect(uptimeMonitorService.createMonitor(createInput, userId)).rejects.toThrow(
+    await expect(uptimeMonitorService.createMonitor(createInput)).rejects.toThrow(
       /at most 10 monitors/i,
     );
   });
@@ -116,7 +121,7 @@ describe("uptimeMonitorService", () => {
       })
       .mockReturnValueOnce({ insert });
 
-    const result = await uptimeMonitorService.createMonitor(createInput, userId);
+    const result = await uptimeMonitorService.createMonitor(createInput);
 
     expect(result).toMatchObject({
       id: monitorId,
@@ -126,7 +131,6 @@ describe("uptimeMonitorService", () => {
 
     expect(insert).toHaveBeenCalledWith([
       expect.objectContaining({
-        user_id: userId,
         name: "My API",
         request_headers: [{ name: "Authorization", value: "Bearer persisted-secret" }],
       }),
@@ -135,10 +139,10 @@ describe("uptimeMonitorService", () => {
 
   it("rejects null header values when creating a monitor", async () => {
     await expect(
-      uptimeMonitorService.createMonitor(
-        { ...createInput, requestHeaders: [{ name: "Authorization", value: null }] },
-        userId,
-      ),
+      uptimeMonitorService.createMonitor({
+        ...createInput,
+        requestHeaders: [{ name: "Authorization", value: null }],
+      }),
     ).rejects.toThrow("require a value");
     expect(database.from).not.toHaveBeenCalled();
   });
@@ -170,18 +174,14 @@ describe("uptimeMonitorService", () => {
       .mockReturnValueOnce({ select: vi.fn(() => ({ eq: existingEq })) })
       .mockReturnValueOnce({ update });
 
-    const result = await uptimeMonitorService.updateMonitor(
-      monitorId,
-      {
-        ...createInput,
-        requestHeaders: [
-          { name: "authorization", value: null },
-          { name: "X-Replace", value: "new-secret" },
-          { name: "X-New", value: "added-secret" },
-        ],
-      },
-      userId,
-    );
+    const result = await uptimeMonitorService.updateMonitor(monitorId, {
+      ...createInput,
+      requestHeaders: [
+        { name: "authorization", value: null },
+        { name: "X-Replace", value: "new-secret" },
+        { name: "X-New", value: "added-secret" },
+      ],
+    });
 
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({ request_headers: resolvedHeaders }),
@@ -203,11 +203,10 @@ describe("uptimeMonitorService", () => {
     database.from.mockReturnValueOnce({ select: vi.fn(() => ({ eq: existingEq })) });
 
     await expect(
-      uptimeMonitorService.updateMonitor(
-        monitorId,
-        { ...createInput, requestHeaders: [{ name: "X-Unknown", value: null }] },
-        userId,
-      ),
+      uptimeMonitorService.updateMonitor(monitorId, {
+        ...createInput,
+        requestHeaders: [{ name: "X-Unknown", value: null }],
+      }),
     ).rejects.toThrow('Cannot preserve unconfigured header "X-Unknown"');
     expect(database.from).toHaveBeenCalledTimes(1);
   });
@@ -218,7 +217,7 @@ describe("uptimeMonitorService", () => {
       delete: vi.fn(() => ({ eq })),
     });
 
-    await expect(uptimeMonitorService.deleteMonitor(monitorId, userId)).resolves.toBeUndefined();
+    await expect(uptimeMonitorService.deleteMonitor(monitorId)).resolves.toBeUndefined();
     expect(eq).toHaveBeenCalledWith("id", monitorId);
   });
 
@@ -238,7 +237,7 @@ describe("uptimeMonitorService", () => {
       select: vi.fn(() => ({ eq })),
     });
 
-    await expect(uptimeMonitorService.listChecks(monitorId, userId)).resolves.toEqual([
+    await expect(uptimeMonitorService.listChecks(monitorId)).resolves.toEqual([
       {
         id: checkRow.id,
         monitorId,
@@ -258,7 +257,7 @@ describe("uptimeMonitorService", () => {
     }));
     database.from.mockReturnValue({ select: vi.fn(() => ({ eq })) });
 
-    await expect(uptimeMonitorService.getNotificationSettings(userId)).resolves.toBeNull();
+    await expect(uptimeMonitorService.getNotificationSettings()).resolves.toBeNull();
   });
 
   it("inserts notification settings when none exist yet", async () => {
@@ -282,10 +281,10 @@ describe("uptimeMonitorService", () => {
     database.from.mockReturnValueOnce(selectExisting).mockReturnValueOnce(insertQuery);
 
     await expect(
-      uptimeMonitorService.saveNotificationSettings(
-        { telegramBotToken: "bot-token", telegramChatId: "chat-1" },
-        userId,
-      ),
+      uptimeMonitorService.saveNotificationSettings({
+        telegramBotToken: "bot-token",
+        telegramChatId: "chat-1",
+      }),
     ).resolves.toEqual({
       userId,
       telegramBotToken: "bot-token",
@@ -307,16 +306,14 @@ describe("uptimeMonitorService", () => {
       error: null,
     });
 
-    await expect(uptimeMonitorService.getLatencyBuckets(monitorId, "24h", userId)).resolves.toEqual(
-      [
-        {
-          bucketStart: "2026-07-22T10:00:00.000Z",
-          avgLatencyMs: 142.5,
-          okCount: 9,
-          totalCount: 10,
-        },
-      ],
-    );
+    await expect(uptimeMonitorService.getLatencyBuckets(monitorId, "24h")).resolves.toEqual([
+      {
+        bucketStart: "2026-07-22T10:00:00.000Z",
+        avgLatencyMs: 142.5,
+        okCount: 9,
+        totalCount: 10,
+      },
+    ]);
     expect(database.rpc).toHaveBeenCalledWith("uptime_latency_buckets", {
       p_monitor_id: monitorId,
       p_range: "24h",
@@ -325,7 +322,7 @@ describe("uptimeMonitorService", () => {
 
   it("rejects an invalid latency range", async () => {
     await expect(
-      uptimeMonitorService.getLatencyBuckets(monitorId, "1h" as "24h", userId),
+      uptimeMonitorService.getLatencyBuckets(monitorId, "1h" as "24h"),
     ).rejects.toThrow();
     expect(database.rpc).not.toHaveBeenCalled();
   });
@@ -339,7 +336,7 @@ describe("uptimeMonitorService", () => {
       error: null,
     });
 
-    await expect(uptimeMonitorService.getDailyUptime(monitorId, userId)).resolves.toEqual([
+    await expect(uptimeMonitorService.getDailyUptime(monitorId)).resolves.toEqual([
       {
         date: "2026-07-21",
         uptimePercentage: 95,
@@ -372,9 +369,7 @@ describe("uptimeMonitorService", () => {
       error: null,
     });
 
-    await expect(
-      uptimeMonitorService.getSparklines([monitorId, monitorIdB], userId),
-    ).resolves.toEqual([
+    await expect(uptimeMonitorService.getSparklines([monitorId, monitorIdB])).resolves.toEqual([
       {
         monitorId,
         buckets: [
@@ -394,7 +389,7 @@ describe("uptimeMonitorService", () => {
   });
 
   it("returns empty sparklines without calling RPC when no monitor ids", async () => {
-    await expect(uptimeMonitorService.getSparklines([], userId)).resolves.toEqual([]);
+    await expect(uptimeMonitorService.getSparklines([])).resolves.toEqual([]);
     expect(database.rpc).not.toHaveBeenCalled();
   });
 
@@ -427,7 +422,7 @@ describe("uptimeMonitorService", () => {
         error: null,
       });
 
-    await expect(uptimeMonitorService.getUptimeStats(monitorId, userId)).resolves.toEqual({
+    await expect(uptimeMonitorService.getUptimeStats(monitorId)).resolves.toEqual({
       monitorId,
       uptime24h: 90,
       uptime7d: 96,

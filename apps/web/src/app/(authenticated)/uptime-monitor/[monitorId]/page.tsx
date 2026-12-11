@@ -14,8 +14,8 @@ export default async function UptimeMonitorDetailPage({
   if (!user) redirect("/login");
 
   const [monitors, initialDetail] = await Promise.all([
-    uptimeMonitorService.listMonitors(user.id),
-    uptimeMonitorService.getMonitorDetail(monitorId, "24h", user.id),
+    uptimeMonitorService.listMonitors(),
+    uptimeMonitorService.getMonitorDetail(monitorId, "24h"),
   ]);
   const monitor = monitors.find((item) => item.id === monitorId) ?? null;
 

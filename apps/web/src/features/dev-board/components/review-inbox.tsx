@@ -142,19 +142,18 @@ export function ReviewInbox({ items }: { items: ReviewInboxItem[] }) {
                 </TableCell>
                 <TableCell className="hidden align-top sm:table-cell">
                   {item.prUrl ? (
-                    <Badge
-                      variant="outline"
-                      className="border px-1.5 rounded-md"
-                      render={
-                        <a
-                          href={item.prUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                        />
-                      }
+                    <a
+                      href={item.prUrl}
+                      target="_blank"
+                      rel="noreferrer"
                     >
-                      PR
-                    </Badge>
+                      <Badge
+                        variant="outline"
+                        className="border px-1.5 rounded-md"
+                      >
+                        PR
+                      </Badge>
+                    </a>
                   ) : null}
                 </TableCell>
                 <TableCell className="max-w-0 align-top whitespace-normal">
