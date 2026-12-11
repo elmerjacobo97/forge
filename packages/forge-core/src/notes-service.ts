@@ -1,4 +1,4 @@
-import type { InsForgeClient } from "@insforge/sdk";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { asRecord, asRows, stringField, throwIfError } from "./insforge-data.js";
 import type { Note, NoteCreateInput, NoteListOptions, NoteUpdateInput } from "./types.js";
 
@@ -47,11 +47,11 @@ function buildSearchFilter(q: string): string {
   ].join(",");
 }
 
-export type NotesServiceDeps = { client: InsForgeClient };
+export type NotesServiceDeps = { client: SupabaseClient };
 
 export function createNotesService({ client }: NotesServiceDeps) {
   async function get(id: string): Promise<Note> {
-    const response = await client.database.from(TABLE).select(COLUMNS).eq("id", id).maybeSingle();
+    const response = await client.from(TABLE).select(COLUMNS).eq("id", id).maybeSingle();
     throwIfError(response.error, "Failed to get note.");
     const data: unknown = response.data;
     if (data === null) throw new Error("Note not found.");
@@ -60,7 +60,7 @@ export function createNotesService({ client }: NotesServiceDeps) {
 
   return {
     async list(options: NoteListOptions = {}): Promise<Note[]> {
-      let query = client.database.from(TABLE).select(COLUMNS);
+      let query = client.from(TABLE).select(COLUMNS);
       if (options.projectId !== undefined) query = query.eq("project_id", options.projectId);
       if (options.tag !== undefined) query = query.contains("tags", [options.tag.toLowerCase()]);
       if (options.q !== undefined && options.q.length > 0) {
@@ -80,7 +80,7 @@ export function createNotesService({ client }: NotesServiceDeps) {
     get,
 
     async create(input: NoteCreateInput): Promise<Note> {
-      const response = await client.database
+      const response = await client
         .from(TABLE)
         .insert([
           {
@@ -108,7 +108,7 @@ export function createNotesService({ client }: NotesServiceDeps) {
       }
 
       await get(id);
-      const response = await client.database
+      const response = await client
         .from(TABLE)
         .update(changes)
         .eq("id", id)
@@ -121,7 +121,7 @@ export function createNotesService({ client }: NotesServiceDeps) {
 
     async delete(id: string): Promise<void> {
       await get(id);
-      const response = await client.database.from(TABLE).delete().eq("id", id);
+      const response = await client.from(TABLE).delete().eq("id", id);
       throwIfError(response.error, "Failed to delete note.");
     },
   };

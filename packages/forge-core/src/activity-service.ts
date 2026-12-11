@@ -1,4 +1,4 @@
-import type { InsForgeClient } from "@insforge/sdk";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { mapRowToTicketComment } from "./dev-board-service.js";
 import { asRecord, asRows, stringField, throwIfError } from "./insforge-data.js";
 import { COLUMNS, EVENT_TYPES } from "./types.js";
@@ -35,13 +35,13 @@ export function mapRowToTicketEvent(value: unknown): TicketEvent {
   };
 }
 
-export type ActivityServiceDeps = { client: InsForgeClient };
+export type ActivityServiceDeps = { client: SupabaseClient };
 
 export function createActivityService({ client }: ActivityServiceDeps) {
   async function listEvents(from: string, to: string): Promise<TicketEvent[]> {
     const events: TicketEvent[] = [];
     for (let offset = 0; ; offset += PAGE_SIZE) {
-      const response = await client.database
+      const response = await client
         .from("dev_board_events")
         .select(EVENT_FIELDS)
         .gte("occurred_at", from)
@@ -58,7 +58,7 @@ export function createActivityService({ client }: ActivityServiceDeps) {
   async function listCommentsInRange(from: string, to: string): Promise<TicketComment[]> {
     const comments: TicketComment[] = [];
     for (let offset = 0; ; offset += PAGE_SIZE) {
-      const response = await client.database
+      const response = await client
         .from("dev_board_ticket_comments")
         .select(COMMENT_FIELDS)
         .gte("created_at", from)

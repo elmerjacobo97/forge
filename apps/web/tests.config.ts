@@ -12,8 +12,8 @@ export default defineConfig({
     environment: "node",
     setupFiles: ["./src/test/setup.ts"],
     env: {
-      NEXT_PUBLIC_INSFORGE_URL: "http://localhost:7130",
-      NEXT_PUBLIC_INSFORGE_ANON_KEY: "test-anon-key",
+      NEXT_PUBLIC_SUPABASE_URL: "http://localhost:54321",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
     },
     coverage: {
       provider: "v8",

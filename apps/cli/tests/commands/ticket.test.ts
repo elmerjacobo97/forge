@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
   getProject: vi.fn(),
 }));
 
-vi.mock("../../src/insforge.js", () => ({
+vi.mock("../../src/supabase.js", () => ({
   createAuthedClient: mocks.createAuthedClient,
   createAuthedDevBoardService: mocks.createAuthedDevBoardService,
 }));

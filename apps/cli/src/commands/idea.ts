@@ -17,7 +17,7 @@ import {
   writeIdeaListOutput,
   writeIdeaOutput,
 } from "../format.js";
-import { createAuthedIdeasService } from "../insforge.js";
+import { createAuthedIdeasService } from "../supabase.js";
 
 const IDEA_HELP = `Usage:
   forge-cli idea <command> [options]

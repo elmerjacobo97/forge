@@ -50,7 +50,9 @@ export function MonitorTableRow({ row }: { row: MonitorRowData }) {
         >
           {monitor.name}
         </Link>
-        <div className="max-w-28 truncate text-xs text-muted-foreground md:max-w-64">{monitor.url}</div>
+        <div className="max-w-28 truncate text-xs text-muted-foreground md:max-w-64">
+          {monitor.url}
+        </div>
       </TableCell>
       <TableCell>
         <MonitorStatusBadge status={monitor.status} />

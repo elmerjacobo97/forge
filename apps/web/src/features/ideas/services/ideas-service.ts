@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { createInsForgeServerClient } from "@/lib/insforge/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { IdeaFilters } from "../schemas/idea-filters";
 import type { Idea } from "../types";
 import { buildIdeaSearchFilter } from "../utils/query-filters";
@@ -63,8 +63,8 @@ const ideaTagsRowSchema = z.object({
 
 export const ideasService = {
   async fetchIdeasPage(filters: IdeaFilters, visible: number): Promise<IdeasPage> {
-    const insforge = await createInsForgeServerClient();
-    let query = insforge.database.from("ideas").select(ideaSelect, { count: "exact" });
+    const supabase = await createSupabaseServerClient();
+    let query = supabase.from("ideas").select(ideaSelect, { count: "exact" });
 
     if (filters.status !== "all") {
       query = query.eq("status", filters.status);
@@ -88,7 +88,7 @@ export const ideasService = {
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
         .range(0, visible - 1),
-      insforge.database.from("ideas").select("tags"),
+      supabase.from("ideas").select("tags"),
     ]);
     if (pageResult.error) throw failure(pageResult.error, "Failed to load ideas.");
     if (tagsResult.error) throw failure(tagsResult.error, "Failed to load idea tags.");
@@ -111,8 +111,8 @@ export const ideasService = {
   },
 
   async createIdea(idea: IdeaInput): Promise<Idea> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("ideas")
       .insert([toIdeaPayload(idea)])
       .select(ideaSelect)
@@ -122,8 +122,8 @@ export const ideasService = {
   },
 
   async updateIdea(ideaId: string, idea: IdeaInput): Promise<Idea> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("ideas")
       .update(toIdeaPayload(idea))
       .eq("id", ideaId)
@@ -134,8 +134,8 @@ export const ideasService = {
   },
 
   async deleteIdea(ideaId: string): Promise<void> {
-    const insforge = await createInsForgeServerClient();
-    const { error } = await insforge.database.from("ideas").delete().eq("id", ideaId);
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.from("ideas").delete().eq("id", ideaId);
     if (error) throw failure(error, "Failed to delete idea.");
   },
 };

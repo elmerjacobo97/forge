@@ -5,9 +5,7 @@ import { useEffect, useState } from "react";
 /** True when the document is visible (for pause-friendly polling). */
 export function usePageVisible(): boolean {
   const [visible, setVisible] = useState(() =>
-    typeof document === "undefined"
-      ? true
-      : document.visibilityState === "visible",
+    typeof document === "undefined" ? true : document.visibilityState === "visible",
   );
 
   useEffect(() => {

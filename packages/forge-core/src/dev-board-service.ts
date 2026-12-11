@@ -1,4 +1,4 @@
-import type { InsForgeClient } from "@insforge/sdk";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { asRecord, asRows, asSingleRow, stringField, throwIfError } from "./insforge-data.js";
 import { COLUMNS, COMPLEXITY_LEVELS, PRIORITIES } from "./types.js";
 import type {
@@ -140,11 +140,11 @@ function compareCandidates(a: Ticket, b: Ticket): number {
   return b.createdAt.localeCompare(a.createdAt);
 }
 
-export type DevBoardServiceDeps = { client: InsForgeClient };
+export type DevBoardServiceDeps = { client: SupabaseClient };
 
 export function createDevBoardService({ client }: DevBoardServiceDeps) {
   async function get(id: string): Promise<Ticket> {
-    const response = await client.database
+    const response = await client
       .from("dev_board_tickets")
       .select(
         "id,project_id,title,description,column_id,position,priority,created_at,timer_started_at,total_elapsed_ms,is_paused,last_moved_at,branch,pr_url,responsible_name,start_date,due_date,complexity",
@@ -162,7 +162,7 @@ export function createDevBoardService({ client }: DevBoardServiceDeps) {
     params: Record<string, unknown>,
     fallback: string,
   ): Promise<Ticket> {
-    const response = await client.database.rpc(name, params);
+    const response = await client.rpc(name, params);
     throwIfError(response.error, fallback);
     const data: unknown = response.data;
     return mapRowToTicket(asSingleRow(data, `${name} response`));
@@ -171,7 +171,7 @@ export function createDevBoardService({ client }: DevBoardServiceDeps) {
   async function listByColumn(column: ColumnId, projectId?: string): Promise<Ticket[]> {
     const tickets: Ticket[] = [];
     for (let from = 0; ; from += 100) {
-      let query = client.database
+      let query = client
         .from("dev_board_tickets")
         .select(
           "id,project_id,title,description,column_id,position,priority,created_at,timer_started_at,total_elapsed_ms,is_paused,last_moved_at,branch,pr_url,responsible_name,start_date,due_date,complexity",
@@ -193,7 +193,7 @@ export function createDevBoardService({ client }: DevBoardServiceDeps) {
   async function projectRefs(
     projectId?: string,
   ): Promise<Map<string, { id: string; name: string }>> {
-    let query = client.database.from("dev_board_projects").select("id,name");
+    let query = client.from("dev_board_projects").select("id,name");
     if (projectId) query = query.eq("id", projectId);
 
     const response = await query;
@@ -209,7 +209,7 @@ export function createDevBoardService({ client }: DevBoardServiceDeps) {
   }
 
   async function listComments(ticketId: string): Promise<TicketComment[]> {
-    const response = await client.database
+    const response = await client
       .from("dev_board_ticket_comments")
       .select("id,ticket_id,body,author,created_at")
       .eq("ticket_id", ticketId)
@@ -247,7 +247,7 @@ export function createDevBoardService({ client }: DevBoardServiceDeps) {
     async list(projectId: string, column?: ColumnId): Promise<Ticket[]> {
       const tickets: Ticket[] = [];
       for (let from = 0; ; from += 100) {
-        let query = client.database
+        let query = client
           .from("dev_board_tickets")
           .select(
             "id,project_id,title,description,column_id,position,priority,created_at,timer_started_at,total_elapsed_ms,is_paused,last_moved_at,branch,pr_url,responsible_name,start_date,due_date,complexity",
@@ -298,7 +298,7 @@ export function createDevBoardService({ client }: DevBoardServiceDeps) {
       author: CommentAuthor,
     ): Promise<TicketComment> {
       await get(ticketId);
-      const response = await client.database
+      const response = await client
         .from("dev_board_ticket_comments")
         .insert([{ ticket_id: ticketId, body, author }])
         .select("id,ticket_id,body,author,created_at")
@@ -402,7 +402,7 @@ export function createDevBoardService({ client }: DevBoardServiceDeps) {
     },
 
     async delete(id: string): Promise<void> {
-      const response = await client.database.rpc("delete_dev_board_ticket", {
+      const response = await client.rpc("delete_dev_board_ticket", {
         p_ticket_id: id,
       });
       throwIfError(response.error, "Failed to delete ticket.");

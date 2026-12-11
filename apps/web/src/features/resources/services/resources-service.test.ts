@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const database = vi.hoisted(() => ({ from: vi.fn() }));
-const createInsForgeServerClient = vi.hoisted(() => vi.fn(async () => ({ database })));
+const createSupabaseServerClient = vi.hoisted(() => vi.fn(async () => database));
 
-vi.mock("@/lib/insforge/server", () => ({ createInsForgeServerClient }));
+vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient }));
 
 import { buildResourceSearchFilter } from "../utils/query-filters";
 import { resourcesService } from "./resources-service";
@@ -13,7 +13,7 @@ const COLUMNS = "id,title,url,category,description,tags,created_at";
 const row = {
   id: "resource-1",
   title: "InsForge",
-  url: "https://insforge.dev",
+  url: "https://supabase.dev",
   category: "docs",
   description: "Backend documentation",
   tags: ["backend"],
@@ -42,7 +42,7 @@ function createQueryMock(result: { data: unknown; error: unknown; count?: number
 describe("resourcesService", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("maps InsForge rows with the exact count and stable order", async () => {
+  it("maps PostgREST rows with the exact count and stable order", async () => {
     const query = createQueryMock({ data: [row], error: null, count: 1 });
 
     await expect(resourcesService.fetchResources(filters, 10)).resolves.toEqual({
@@ -102,7 +102,7 @@ describe("resourcesService", () => {
     expect(query.eq).not.toHaveBeenCalled();
   });
 
-  it("throws when InsForge returns an error", async () => {
+  it("throws when PostgREST returns an error", async () => {
     createQueryMock({ data: null, error: { message: "boom" }, count: null });
 
     await expect(resourcesService.fetchResources(filters, 10)).rejects.toThrow("boom");

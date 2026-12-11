@@ -4,12 +4,7 @@ function shellSingleQuote(value: string): string {
   return `'${value.replace(/'/g, `'\\''`)}'`;
 }
 
-const SKIP_HEADERS = new Set([
-  "host",
-  "connection",
-  "content-length",
-  "transfer-encoding",
-]);
+const SKIP_HEADERS = new Set(["host", "connection", "content-length", "transfer-encoding"]);
 
 /** Build a pasteable cURL command from a captured webhook event. */
 export function eventToCurl(event: WebhookEvent, origin: string): string {

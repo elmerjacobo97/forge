@@ -30,16 +30,21 @@ function parseRefreshedSession(value: unknown): RefreshedSession {
   }
 
   const record = value as Record<string, unknown>;
-  const accessToken = record.accessToken;
+  if (typeof record.session !== "object" || record.session === null) {
+    throw new Error("Session refresh response is missing session.");
+  }
+
+  const session = record.session as Record<string, unknown>;
+  const accessToken = session.access_token;
   if (typeof accessToken !== "string" || accessToken.length === 0) {
-    throw new Error("Session refresh response is missing accessToken.");
+    throw new Error("Session refresh response is missing access_token.");
   }
 
   return {
     accessToken,
     refreshToken:
-      typeof record.refreshToken === "string" && record.refreshToken.length > 0
-        ? record.refreshToken
+      typeof session.refresh_token === "string" && session.refresh_token.length > 0
+        ? session.refresh_token
         : undefined,
   };
 }
@@ -49,7 +54,7 @@ async function refreshWithSdk(
   refreshToken: string,
 ): Promise<RefreshedSession> {
   const client = createForgeClient(config);
-  const { data, error } = await client.auth.refreshSession({ refreshToken });
+  const { data, error } = await client.auth.refreshSession({ refresh_token: refreshToken });
   if (error) throw new Error(error.message);
   return parseRefreshedSession(data);
 }

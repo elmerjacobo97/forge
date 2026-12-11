@@ -1,4 +1,4 @@
-import type { InsForgeClient } from "@insforge/sdk";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { vi } from "vitest";
 
 export function createListClient(data: unknown) {
@@ -9,7 +9,7 @@ export function createListClient(data: unknown) {
   const eq = vi.fn(() => ({ order }));
   const select = vi.fn(() => ({ eq, order }));
   const from = vi.fn(() => ({ select }));
-  return { client: { database: { from } } as unknown as InsForgeClient, from, range, eq };
+  return { client: { from } as unknown as SupabaseClient, from, range, eq };
 }
 
 type Row = Record<string, unknown>;
@@ -114,15 +114,13 @@ export function createDevBoardMockClient(options: DevBoardMockOptions = {}) {
   }
 
   const client = {
-    database: {
-      from: (table: string) => builder(table),
-      rpc: (name: string, params: Record<string, unknown>) => {
-        rpcCalls.push({ name, params });
-        if (options.rpc) return Promise.resolve(options.rpc(name, params));
-        return Promise.resolve({ data: null, error: null });
-      },
+    from: (table: string) => builder(table),
+    rpc: (name: string, params: Record<string, unknown>) => {
+      rpcCalls.push({ name, params });
+      if (options.rpc) return Promise.resolve(options.rpc(name, params));
+      return Promise.resolve({ data: null, error: null });
     },
-  } as unknown as InsForgeClient;
+  } as unknown as SupabaseClient;
 
   return { client, calls, rpcCalls };
 }

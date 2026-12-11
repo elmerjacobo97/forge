@@ -1,12 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const database = vi.hoisted(() => ({ from: vi.fn() }));
-const createInsForgeServerClient = vi.hoisted(() =>
-  vi.fn(async () => ({ database })),
-);
+const createSupabaseServerClient = vi.hoisted(() => vi.fn(async () => database));
 
-vi.mock("@/lib/insforge/server", () => ({
-  createInsForgeServerClient,
+vi.mock("@/lib/supabase/server", () => ({
+  createSupabaseServerClient,
 }));
 
 vi.mock("../utils/token", () => ({
@@ -46,20 +44,16 @@ describe("webhookInspectorService", () => {
   });
 
   it("requires an authenticated user", async () => {
-    await expect(webhookInspectorService.listEndpoints()).rejects.toThrow(
-      "Sign in",
-    );
+    await expect(webhookInspectorService.listEndpoints()).rejects.toThrow("Sign in");
   });
 
-  it("maps endpoint rows from InsForge", async () => {
+  it("maps endpoint rows from PostgREST", async () => {
     const order = vi.fn().mockResolvedValue({ data: [endpointRow], error: null });
     database.from.mockReturnValue({
       select: vi.fn(() => ({ order })),
     });
 
-    await expect(
-      webhookInspectorService.listEndpoints(userId),
-    ).resolves.toEqual([
+    await expect(webhookInspectorService.listEndpoints(userId)).resolves.toEqual([
       {
         id: endpointId,
         userId,
@@ -79,15 +73,13 @@ describe("webhookInspectorService", () => {
     };
     database.from.mockReturnValue(countQuery);
 
-    await expect(
-      webhookInspectorService.createEndpoint({ name: "Extra" }, userId),
-    ).rejects.toThrow(/at most 5 active webhook endpoints/i);
+    await expect(webhookInspectorService.createEndpoint({ name: "Extra" }, userId)).rejects.toThrow(
+      /at most 5 active webhook endpoints/i,
+    );
   });
 
   it("creates an endpoint when under the active cap", async () => {
-    const insertSingle = vi
-      .fn()
-      .mockResolvedValue({ data: endpointRow, error: null });
+    const insertSingle = vi.fn().mockResolvedValue({ data: endpointRow, error: null });
     const insertSelect = vi.fn(() => ({ single: insertSingle }));
     const insert = vi.fn(() => ({ select: insertSelect }));
 
@@ -135,9 +127,7 @@ describe("webhookInspectorService", () => {
       select: vi.fn(() => ({ eq })),
     });
 
-    await expect(
-      webhookInspectorService.listEvents(endpointId, userId),
-    ).resolves.toEqual([
+    await expect(webhookInspectorService.listEvents(endpointId, userId)).resolves.toEqual([
       {
         id: eventRow.id,
         endpointId,

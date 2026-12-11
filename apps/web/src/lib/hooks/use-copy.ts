@@ -1,16 +1,16 @@
-import { useCallback, useState } from "react"
+import { useCallback, useState } from "react";
 
 export function useCopy(timeout = 1500) {
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState(false);
 
   const copy = useCallback(
     (text: string) => {
-      navigator.clipboard.writeText(text)
-      setCopied(true)
-      setTimeout(() => setCopied(false), timeout)
+      navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), timeout);
     },
-    [timeout]
-  )
+    [timeout],
+  );
 
-  return { copied, copy }
+  return { copied, copy };
 }

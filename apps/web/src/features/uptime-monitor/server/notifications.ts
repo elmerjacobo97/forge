@@ -1,10 +1,6 @@
 import "server-only";
 
-import {
-  formatSlackAlertPayload,
-  sendSlackWebhook,
-  type UptimeAlertEvent,
-} from "./slack";
+import { formatSlackAlertPayload, sendSlackWebhook, type UptimeAlertEvent } from "./slack";
 import { sendTelegramMessage } from "./telegram";
 
 export type { UptimeAlertEvent };

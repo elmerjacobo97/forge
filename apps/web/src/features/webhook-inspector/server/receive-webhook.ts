@@ -1,12 +1,9 @@
 import "server-only";
 
-import type { InsForgeClient } from "@insforge/sdk";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { createInsForgeAdminClient } from "@/lib/insforge/admin";
-import {
-  WEBHOOK_MAX_EVENTS_PER_ENDPOINT,
-  WEBHOOK_RATE_LIMIT_PER_MINUTE,
-} from "../constants";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { WEBHOOK_MAX_EVENTS_PER_ENDPOINT, WEBHOOK_RATE_LIMIT_PER_MINUTE } from "../constants";
 import { isEndpointExpired } from "../utils/limits";
 import {
   headersToRecord,
@@ -16,10 +13,10 @@ import {
   truncateWebhookBody,
 } from "../utils/receive";
 
-type AdminDatabase = InsForgeClient["database"];
+type AdminDatabase = SupabaseClient;
 
 export type ReceiveWebhookDeps = {
-  createAdminClient?: typeof createInsForgeAdminClient;
+  createAdminClient?: typeof createSupabaseAdminClient;
   now?: () => Date;
   readBody?: (request: Request) => Promise<string>;
 };
@@ -59,9 +56,9 @@ async function enforceRateLimit(
   }
 
   if (!existing) {
-    const { error: insertError } = await database.from("webhook_rate_limits").insert([
-      { token, window_start: windowStart, request_count: 1 },
-    ]);
+    const { error: insertError } = await database
+      .from("webhook_rate_limits")
+      .insert([{ token, window_start: windowStart, request_count: 1 }]);
     if (insertError) {
       // Concurrent first insert: treat as busy and re-check via update path next request.
       return Response.json(
@@ -108,11 +105,11 @@ export async function receiveWebhookRequest(
     );
   }
 
-  const createAdmin = deps.createAdminClient ?? createInsForgeAdminClient;
+  const createAdmin = deps.createAdminClient ?? createSupabaseAdminClient;
   const now = (deps.now ?? (() => new Date()))();
   const readBody = deps.readBody ?? defaultReadBody;
 
-  let admin: ReturnType<typeof createInsForgeAdminClient>;
+  let admin: ReturnType<typeof createSupabaseAdminClient>;
   try {
     admin = createAdmin();
   } catch {
@@ -122,7 +119,7 @@ export async function receiveWebhookRequest(
     );
   }
 
-  const database = admin.database;
+  const database = admin;
   const windowStart = rateLimitWindowStart(now);
 
   const rateLimited = await enforceRateLimit(database, token, windowStart);

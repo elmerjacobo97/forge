@@ -54,7 +54,7 @@ describe("handleUptimeRunRequest", () => {
   it("runs the checks and returns the summary with a valid token", async () => {
     runUptimeChecks.mockResolvedValue({ checked: 3 });
     const database = { from: vi.fn() };
-    const createAdminClient = vi.fn(() => ({ database })) as unknown as NonNullable<
+    const createAdminClient = vi.fn(() => database) as unknown as NonNullable<
       RunChecksHandlerDeps["createAdminClient"]
     >;
     const request = new Request("http://localhost/api/uptime/run", {
@@ -71,7 +71,7 @@ describe("handleUptimeRunRequest", () => {
 
   it("returns 503 when the admin client is misconfigured", async () => {
     const createAdminClient = vi.fn(() => {
-      throw new Error("INSFORGE_API_KEY is not configured");
+      throw new Error("SUPABASE_SECRET_KEY is not configured");
     });
     const request = new Request("http://localhost/api/uptime/run", {
       method: "POST",

@@ -3,10 +3,7 @@ import { z } from "zod";
 import { WEBHOOK_BODY_MAX_CHARS } from "../constants";
 
 export const createWebhookEndpointSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .max(80, "Name must be at most 80 characters."),
+  name: z.string().trim().max(80, "Name must be at most 80 characters."),
 });
 
 export type CreateWebhookEndpointInput = z.infer<typeof createWebhookEndpointSchema>;

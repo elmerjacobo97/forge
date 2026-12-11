@@ -1,4 +1,4 @@
-import { createAuthedProjectsService } from "../insforge.js";
+import { createAuthedProjectsService } from "../supabase.js";
 import { parseProjectCreateInput, parseProjectUpdateInput } from "@forge/core";
 import { runProjectMap } from "./project-map.js";
 import { getFlagValue, getPositionals, hasFlag } from "../flags.js";

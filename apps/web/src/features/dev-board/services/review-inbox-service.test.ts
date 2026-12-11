@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const database = vi.hoisted(() => ({ from: vi.fn() }));
-const createInsForgeServerClient = vi.hoisted(() => vi.fn(async () => ({ database })));
+const createSupabaseServerClient = vi.hoisted(() => vi.fn(async () => database));
 
-vi.mock("@/lib/insforge/server", () => ({ createInsForgeServerClient }));
+vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient }));
 
 import { listReviewInbox } from "./review-inbox-service";
 

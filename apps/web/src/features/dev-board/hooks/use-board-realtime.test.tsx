@@ -3,15 +3,22 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const realtimeMock = vi.hoisted(() => ({
-  subscribe: vi.fn(),
-  unsubscribe: vi.fn(),
+const channelMock = vi.hoisted(() => ({
   on: vi.fn(),
-  off: vi.fn(),
+  subscribe: vi.fn(),
 }));
+const getSession = vi.hoisted(() => vi.fn());
+const setAuth = vi.hoisted(() => vi.fn());
+const channel = vi.hoisted(() => vi.fn());
+const removeChannel = vi.hoisted(() => vi.fn());
 
-vi.mock("@/lib/insforge/browser", () => ({
-  insforge: { realtime: realtimeMock },
+vi.mock("@/lib/supabase/browser", () => ({
+  supabase: {
+    auth: { getSession },
+    realtime: { setAuth },
+    channel,
+    removeChannel,
+  },
 }));
 
 import { useBoardRealtime } from "./use-board-realtime";
@@ -38,21 +45,23 @@ const row = {
 };
 
 function handlerFor(event: string) {
-  const call = realtimeMock.on.mock.calls.find(([name]) => name === event);
-  return call?.[1] as (payload: unknown) => void;
+  const call = channelMock.on.mock.calls.find(
+    ([type, filter]) => type === "broadcast" && filter?.event === event,
+  );
+  return call?.[2] as (message: { payload: unknown }) => void;
 }
 
 describe("useBoardRealtime", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    realtimeMock.subscribe.mockResolvedValue({
-      ok: true,
-      channel: "dev-board:user-1",
-      presence: { members: [] },
-    });
+    channelMock.on.mockReturnValue(channelMock);
+    channelMock.subscribe.mockReturnValue(channelMock);
+    channel.mockReturnValue(channelMock);
+    getSession.mockResolvedValue({ data: { session: { access_token: "access-token" } } });
+    setAuth.mockResolvedValue(undefined);
   });
 
-  it("subscribes to the user channel and dispatches board events", async () => {
+  it("subscribes to the user's private channel and dispatches board events", async () => {
     const onTicketChange = vi.fn();
     const onCommentChange = vi.fn();
 
@@ -60,11 +69,16 @@ describe("useBoardRealtime", () => {
       useBoardRealtime("user-1", { onTicketChange, onCommentChange }),
     );
 
-    await vi.waitFor(() => expect(realtimeMock.subscribe).toHaveBeenCalledWith("dev-board:user-1"));
+    await vi.waitFor(() => expect(channelMock.subscribe).toHaveBeenCalled());
+
+    expect(setAuth).toHaveBeenCalledWith("access-token");
+    expect(channel).toHaveBeenCalledWith("dev-board:user-1", { config: { private: true } });
 
     act(() => {
-      handlerFor("dev-board:ticket")({ action: "insert", ticket: row });
-      handlerFor("dev-board:comment")({ action: "insert", comment: { ticket_id: "t1" } });
+      handlerFor("dev-board:ticket")({ payload: { action: "insert", ticket: row } });
+      handlerFor("dev-board:comment")({
+        payload: { action: "insert", comment: { ticket_id: "t1" } },
+      });
     });
 
     expect(onTicketChange).toHaveBeenCalledWith(
@@ -74,9 +88,7 @@ describe("useBoardRealtime", () => {
 
     unmount();
 
-    expect(realtimeMock.off).toHaveBeenCalledWith("dev-board:ticket", expect.any(Function));
-    expect(realtimeMock.off).toHaveBeenCalledWith("dev-board:comment", expect.any(Function));
-    expect(realtimeMock.unsubscribe).toHaveBeenCalledWith("dev-board:user-1");
+    expect(removeChannel).toHaveBeenCalledWith(channelMock);
   });
 
   it("ignores malformed payloads", async () => {
@@ -84,20 +96,19 @@ describe("useBoardRealtime", () => {
 
     renderHook(() => useBoardRealtime("user-1", { onTicketChange, onCommentChange: vi.fn() }));
 
-    await vi.waitFor(() => expect(realtimeMock.on).toHaveBeenCalled());
+    await vi.waitFor(() => expect(channelMock.on).toHaveBeenCalled());
 
     act(() => {
-      handlerFor("dev-board:ticket")({ action: "moved" });
+      handlerFor("dev-board:ticket")({ payload: { action: "moved" } });
     });
 
     expect(onTicketChange).not.toHaveBeenCalled();
   });
 
   it("warns without throwing when the subscription is rejected", async () => {
-    realtimeMock.subscribe.mockResolvedValue({
-      ok: false,
-      channel: "dev-board:user-1",
-      error: { code: "UNAUTHORIZED", message: "nope" },
+    channelMock.subscribe.mockImplementation((callback: (status: string, error: Error) => void) => {
+      callback("CHANNEL_ERROR", new Error("nope"));
+      return channelMock;
     });
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 

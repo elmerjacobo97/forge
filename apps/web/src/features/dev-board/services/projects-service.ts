@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { createInsForgeServerClient } from "@/lib/insforge/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { PROJECT_STATUSES } from "../types/project";
 import type { Project, ProjectCreateInput, ProjectUpdateInput } from "../types/project";
 
@@ -31,8 +31,8 @@ function failure(error: { message?: string } | null, fallback: string): Error {
 
 export const projectsService = {
   async listProjects(): Promise<Project[]> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("dev_board_projects")
       .select("id,name,description,status,created_at")
       .order("created_at", { ascending: false });
@@ -41,8 +41,8 @@ export const projectsService = {
   },
 
   async getProject(projectId: string): Promise<Project | null> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("dev_board_projects")
       .select("id,name,description,status,created_at")
       .eq("id", projectId)
@@ -52,8 +52,8 @@ export const projectsService = {
   },
 
   async createProject(input: ProjectCreateInput): Promise<Project> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("dev_board_projects")
       .insert([input])
       .select("id,name,description,status,created_at")
@@ -63,8 +63,8 @@ export const projectsService = {
   },
 
   async updateProject(projectId: string, input: ProjectUpdateInput): Promise<Project> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("dev_board_projects")
       .update(input)
       .eq("id", projectId)
@@ -75,8 +75,8 @@ export const projectsService = {
   },
 
   async deleteProject(projectId: string): Promise<void> {
-    const insforge = await createInsForgeServerClient();
-    const { error } = await insforge.database.rpc("delete_empty_dev_board_project", {
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.rpc("delete_empty_dev_board_project", {
       p_project_id: projectId,
     });
     if (error) throw failure(error, "Failed to delete project.");

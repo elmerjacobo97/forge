@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { createInsForgeServerClient } from "@/lib/insforge/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { TicketInput, TicketTimeAdjustInput } from "../schemas/ticket";
 import type { TimeEntry } from "../types/analytics";
 import {
@@ -91,10 +91,10 @@ function failure(error: { message?: string } | null, fallback: string): Error {
   return new Error(error?.message || fallback);
 }
 
-type InsForgeClient = Awaited<ReturnType<typeof createInsForgeServerClient>>;
+type SupabaseClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
-async function readTicket(insforge: InsForgeClient, ticketId: string): Promise<Ticket | null> {
-  const { data, error } = await insforge.database
+async function readTicket(supabase: SupabaseClient, ticketId: string): Promise<Ticket | null> {
+  const { data, error } = await supabase
     .from("dev_board_tickets")
     .select(TICKET_COLUMNS)
     .eq("id", ticketId)
@@ -104,20 +104,20 @@ async function readTicket(insforge: InsForgeClient, ticketId: string): Promise<T
   return toTicket(data);
 }
 
-async function getTicket(insforge: InsForgeClient, ticketId: string): Promise<Ticket> {
-  const ticket = await readTicket(insforge, ticketId);
+async function getTicket(supabase: SupabaseClient, ticketId: string): Promise<Ticket> {
+  const ticket = await readTicket(supabase, ticketId);
   if (!ticket) throw new Error("Ticket not found.");
   return ticket;
 }
 
 async function commentCounts(
-  insforge: InsForgeClient,
+  supabase: SupabaseClient,
   ticketIds: string[],
 ): Promise<Map<string, number>> {
   const counts = new Map<string, number>();
   if (ticketIds.length === 0) return counts;
 
-  const { data, error } = await insforge.database
+  const { data, error } = await supabase
     .from("dev_board_ticket_comments")
     .select("ticket_id")
     .in("ticket_id", ticketIds);
@@ -162,8 +162,8 @@ function planningUpdateParams(ticket: TicketInput, previous: Ticket): TicketPlan
 
 export const devBoardService = {
   async getTicket(ticketId: string): Promise<Ticket | null> {
-    const insforge = await createInsForgeServerClient();
-    return readTicket(insforge, ticketId);
+    const supabase = await createSupabaseServerClient();
+    return readTicket(supabase, ticketId);
   },
 
   async fetchTicketPage(
@@ -171,9 +171,9 @@ export const devBoardService = {
     column: ColumnId,
     cursor: string | null,
   ): Promise<TicketPage> {
-    const insforge = await createInsForgeServerClient();
+    const supabase = await createSupabaseServerClient();
     const offset = cursor ? Number(cursor) : 0;
-    const { data, error, count } = await insforge.database
+    const { data, error, count } = await supabase
       .from("dev_board_tickets")
       .select(TICKET_COLUMNS, { count: "exact" })
       .eq("project_id", projectId)
@@ -183,7 +183,7 @@ export const devBoardService = {
     if (error) throw failure(error, "Failed to load tickets.");
     const tickets = ticketRowSchema.array().parse(data).map(toTicket);
     const counts = await commentCounts(
-      insforge,
+      supabase,
       tickets.map((ticket) => ticket.id),
     );
     const nextOffset = offset + tickets.length;
@@ -217,7 +217,7 @@ export const devBoardService = {
     complexity?: TicketComplexity | null;
   }): Promise<Ticket> {
     assertPlanningDateOrder(input.startDate ?? null, input.dueDate ?? null);
-    const insforge = await createInsForgeServerClient();
+    const supabase = await createSupabaseServerClient();
     const params: CreateTicketRpcParams = {
       p_project_id: input.projectId,
       p_title: input.title,
@@ -230,20 +230,20 @@ export const devBoardService = {
     if (input.dueDate) params.p_due_date = input.dueDate;
     if (input.complexity) params.p_complexity = input.complexity;
 
-    const { data, error } = await insforge.database.rpc("create_dev_board_ticket", params);
+    const { data, error } = await supabase.rpc("create_dev_board_ticket", params);
     if (error) throw failure(error, "Failed to create ticket.");
     return rpcTicket(data);
   },
 
   async updateTicket(ticket: TicketInput): Promise<Ticket> {
-    const insforge = await createInsForgeServerClient();
-    const previous = await getTicket(insforge, ticket.id);
+    const supabase = await createSupabaseServerClient();
+    const previous = await getTicket(supabase, ticket.id);
     assertPlanningDateOrder(
       ticket.startDate === undefined ? previous.startDate : ticket.startDate,
       ticket.dueDate === undefined ? previous.dueDate : ticket.dueDate,
     );
     if (previous.column !== ticket.column) {
-      const { data, error } = await insforge.database.rpc("move_dev_board_ticket", {
+      const { data, error } = await supabase.rpc("move_dev_board_ticket", {
         p_ticket_id: ticket.id,
         p_column_id: ticket.column,
         ...handoff(ticket),
@@ -255,14 +255,14 @@ export const devBoardService = {
       previous.timerStartedAt !== ticket.timerStartedAt ||
       previous.isPaused !== ticket.isPaused
     ) {
-      const { data, error } = await insforge.database.rpc("set_dev_board_ticket_timer", {
+      const { data, error } = await supabase.rpc("set_dev_board_ticket_timer", {
         p_ticket_id: ticket.id,
         p_action: ticket.isPaused ? "pause" : "resume",
       });
       if (error) throw failure(error, "Failed to update timer.");
       return rpcTicket(data);
     }
-    const { data, error } = await insforge.database.rpc("update_dev_board_ticket", {
+    const { data, error } = await supabase.rpc("update_dev_board_ticket", {
       p_ticket_id: ticket.id,
       p_title: ticket.title,
       p_description: ticket.description,
@@ -276,8 +276,8 @@ export const devBoardService = {
   },
 
   async adjustTicketTime(input: TicketTimeAdjustInput): Promise<Ticket> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database.rpc("adjust_dev_board_ticket_time", {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.rpc("adjust_dev_board_ticket_time", {
       p_ticket_id: input.ticketId,
       p_action: input.action,
       p_ended_at: input.action === "stop_at" ? input.endedAt : null,
@@ -293,8 +293,8 @@ export const devBoardService = {
   },
 
   async lastTimeEntry(ticketId: string): Promise<TimeEntry | null> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("dev_board_time_entries")
       .select(TIME_ENTRY_COLUMNS)
       .eq("ticket_id", ticketId)
@@ -306,9 +306,9 @@ export const devBoardService = {
   },
 
   async listComments(ticketId: string): Promise<TicketComment[]> {
-    const insforge = await createInsForgeServerClient();
-    await getTicket(insforge, ticketId);
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    await getTicket(supabase, ticketId);
+    const { data, error } = await supabase
       .from("dev_board_ticket_comments")
       .select(COMMENT_COLUMNS)
       .eq("ticket_id", ticketId)
@@ -318,8 +318,8 @@ export const devBoardService = {
   },
 
   async createComment(ticketId: string, body: string): Promise<TicketComment> {
-    const insforge = await createInsForgeServerClient();
-    const { data, error } = await insforge.database
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
       .from("dev_board_ticket_comments")
       .insert([{ ticket_id: ticketId, body, author: "user" }])
       .select(COMMENT_COLUMNS)
@@ -329,8 +329,8 @@ export const devBoardService = {
   },
 
   async deleteTicket(ticketId: string): Promise<void> {
-    const insforge = await createInsForgeServerClient();
-    const { error } = await insforge.database.rpc("delete_dev_board_ticket", {
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.rpc("delete_dev_board_ticket", {
       p_ticket_id: ticketId,
     });
     if (error) throw failure(error, "Failed to delete ticket.");

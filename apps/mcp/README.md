@@ -1,6 +1,6 @@
 # `@forge/mcp` — Forge remote MCP server
 
-Cloudflare Worker that exposes the Forge Dev Board to MCP clients (Claude web/mobile, Claude Code, opencode, Cursor, MCP Inspector) over a remote Model Context Protocol endpoint. Read tools query InsForge with the owner's session. Write tools create and move tickets, update handoff and responsible-name fields, comment, pause, and resume. They do not delete. Meetings notes and action items remain a private web-only feature.
+Cloudflare Worker that exposes the Forge Dev Board to MCP clients (Claude web/mobile, Claude Code, opencode, Cursor, MCP Inspector) over a remote Model Context Protocol endpoint. Read tools query Supabase with the owner's session. Write tools create and move tickets, update handoff and responsible-name fields, comment, pause, and resume. They do not delete. Meetings notes and action items remain a private web-only feature.
 
 - Production endpoint: `https://forge-mcp.ejacobotiniano.workers.dev/mcp`
 - Auth: OAuth 2.1 via GitHub (`@cloudflare/workers-oauth-provider`) with a single allowed login (`ALLOWED_GITHUB_LOGIN`)
@@ -58,15 +58,15 @@ Business errors come back as `isError: true` with the exact core message (for ex
 Two independent layers:
 
 1. **MCP client → Worker.** The Worker is wrapped in `OAuthProvider`, so `/mcp` requires a bearer token. `GET /authorize` redirects to GitHub; `/callback` validates a random state stored in KV bound to a `__Host-CONSENTED_STATE` cookie, checks the login allowlist, and calls `completeAuthorization`. Dynamic client registration (`/register`), PKCE, and the discovery documents are provided by `@cloudflare/workers-oauth-provider`.
-2. **Worker → InsForge.** Single-user session. `FORGE_REFRESH_TOKEN` (from `~/.forge/session.json`) seeds the Durable Object; every tool call refreshes the access token and persists the rotated refresh token in DO storage. The stored token wins; if it fails, the server falls back to the seed.
+2. **Worker → Supabase.** Single-user session. `FORGE_REFRESH_TOKEN` (from `~/.forge/session.json`) seeds the Durable Object; every tool call refreshes the access token and persists the rotated refresh token in DO storage. The stored token wins; if it fails, the server falls back to the seed.
 
 ## Local development
 
 Create `apps/mcp/.dev.vars` (ignored by git, see `.dev.vars.example`):
 
 ```bash
-INSFORGE_URL="https://<project>.insforge.app"
-INSFORGE_ANON_KEY="anon_..."
+SUPABASE_URL="https://<project>.supabase.co"
+SUPABASE_PUBLISHABLE_KEY="sb_publishable_..."
 FORGE_REFRESH_TOKEN="..."
 FORGE_TIME_ZONE="America/Lima"
 ```
@@ -86,7 +86,7 @@ pnpm test:mcp                             # vitest with mocked services
 pnpm --filter @forge/mcp typecheck
 ```
 
-Non-secret values (GitHub client id, allowed login, InsForge URL and anon key) live in `wrangler.jsonc` under `vars`. Testing the OAuth flow locally also needs `GITHUB_CLIENT_SECRET` in `.dev.vars`; Claude cannot reach localhost, so use the MCP Inspector against the deployed Worker for end-to-end checks.
+Non-secret values (GitHub client id, allowed login, Supabase URL and publishable key) live in `wrangler.jsonc` under `vars`. Testing the OAuth flow locally also needs `GITHUB_CLIENT_SECRET` in `.dev.vars`; Claude cannot reach localhost, so use the MCP Inspector against the deployed Worker for end-to-end checks.
 
 ## Deploy
 

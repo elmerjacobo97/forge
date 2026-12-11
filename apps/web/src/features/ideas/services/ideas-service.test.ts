@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const database = vi.hoisted(() => ({ from: vi.fn() }));
-const createInsForgeServerClient = vi.hoisted(() => vi.fn(async () => ({ database })));
+const createSupabaseServerClient = vi.hoisted(() => vi.fn(async () => database));
 
-vi.mock("@/lib/insforge/server", () => ({ createInsForgeServerClient }));
+vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient }));
 
 import { buildIdeaSearchFilter } from "../utils/query-filters";
 import { ideasService } from "./ideas-service";
@@ -134,7 +134,7 @@ describe("ideasService", () => {
     await expect(ideasService.fetchIdeasPage(filters, 10)).resolves.toMatchObject({ total: 0 });
   });
 
-  it("throws when InsForge returns an error", async () => {
+  it("throws when PostgREST returns an error", async () => {
     mockFetchQueries({ data: null, error: { message: "boom" }, count: null }, []);
 
     await expect(ideasService.fetchIdeasPage(filters, 10)).rejects.toThrow("boom");

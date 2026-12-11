@@ -169,9 +169,7 @@ describe("sendSlackWebhook", () => {
   });
 
   it("returns plain-text error bodies from Slack", async () => {
-    const fetchImpl = vi
-      .fn()
-      .mockResolvedValue(new Response("invalid_token", { status: 403 }));
+    const fetchImpl = vi.fn().mockResolvedValue(new Response("invalid_token", { status: 403 }));
 
     const result = await sendSlackWebhook(webhookUrl, payload, { fetchImpl });
 

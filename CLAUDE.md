@@ -22,7 +22,7 @@ Linting uses ESLint + Prettier (not Biome). Config lives at the workspace root f
 
 ## Architecture
 
-**Workspace**: pnpm workspace with `apps/web` (Next.js 16), `apps/cli` (`forge-cli`), and `apps/mcp` (remote Cloudflare Worker). They share InsForge backend data. `packages/forge-core` contains shared CLI/MCP services.
+**Workspace**: pnpm workspace with `apps/web` (Next.js 16), `apps/cli` (`forge-cli`), and `apps/mcp` (remote Cloudflare Worker). They share Supabase backend data. `packages/forge-core` contains shared CLI/MCP services.
 
 **Feature-first structure**: `apps/web/src/features/<feature>/` owns each feature's `components/`, `hooks/`, `services/`, `schemas/`, `types/`, `utils/`, and `actions.ts`. Active product features: `dev-board`, `ideas`, `journal`, `resources`, `uptime-monitor`, `webhook-inspector`, and `auth`. Keep feature logic inside its feature folder unless it is genuinely shared.
 
@@ -32,21 +32,22 @@ Linting uses ESLint + Prettier (not Biome). Config lives at the workspace root f
 
 **Tool registry**: `apps/web/src/lib/tools.ts` drives sidebar and command palette. It lists Dev Board, Ideas, Resources, Uptime Monitor, Webhook Inspector, and Journal.
 
-**Data**: InsForge Postgres schema is versioned in root `migrations/`. User-owned rows are protected with RLS. Dev Board transitions use RPC functions so tickets, events, and time entries update atomically.
+**Data**: Supabase schema is versioned in `supabase/migrations/`. User-owned rows are protected with RLS. Dev Board transitions use RPC functions so tickets, events, and time entries update atomically.
 
-**Auth**: `@insforge/sdk/ssr` owns cookies, Server Actions, browser refresh, server client, and `proxy.ts` session renewal. `/login` also starts GitHub OAuth with InsForge PKCE; `/api/auth/callback` exchanges the code. Setup is `docs/github-oauth-setup.md`; GitHub secrets stay in InsForge.
+**Auth**: `@supabase/ssr` owns cookies, Server Actions, browser client, server client, and `proxy.ts` session renewal. `/login` also starts GitHub OAuth; `/api/auth/callback` exchanges the code. Setup is `docs/github-oauth-setup.md`; GitHub secrets stay in the Supabase dashboard.
 
 **Aliasing**: `@/*` → `apps/web/src/*`.
 
 **Styling**: Tailwind v4, theme tokens in `apps/web/src/index.css` (no separate `tailwind.config`). shadcn components in `apps/web/src/components/ui`, config in `apps/web/components.json`. Brand marks live in `apps/web/src/components/brand-icons/`.
 
-**Env**: `NEXT_PUBLIC_INSFORGE_URL` and `NEXT_PUBLIC_INSFORGE_ANON_KEY` are public. `INSFORGE_API_KEY` and `CRON_TOKEN` stay server-only for Uptime Monitor and Webhook Inspector. `FORGE_TIME_ZONE` (server-only IANA zone) decides which day meetings and ticket events land on in `/journal`.
+**Env**: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are public. `SUPABASE_SECRET_KEY` and `CRON_TOKEN` stay server-only for Uptime Monitor and Webhook Inspector. `FORGE_TIME_ZONE` (server-only IANA zone) decides which day meetings and ticket events land on in `/journal`.
 
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
 
 Rules:
+
 - For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.

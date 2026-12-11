@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { parseConfig } from "../../src/config.js"
 import { parseSession } from "../../src/session.js"
 
-describe("InsForge config and session parsing", () => {
+describe("Supabase config and session parsing", () => {
   it("normalizes the backend URL", () => {
     expect(
       parseConfig({ url: " https://forge.insforge.app/ ", anonKey: " anon " }),

@@ -13,7 +13,7 @@ import {
   writeNoteListOutput,
   writeNoteOutput,
 } from "../format.js";
-import { createAuthedNotesService } from "../insforge.js";
+import { createAuthedNotesService } from "../supabase.js";
 
 const NOTE_HELP = `Usage:
   forge-cli note <command> [options]

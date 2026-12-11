@@ -1,4 +1,4 @@
-import type { InsForgeClient } from "@insforge/sdk";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   DEFAULT_TIME_ZONE,
   createDevBoardService,
@@ -36,13 +36,14 @@ function parseAuthSession(
 ): ForgeSession {
   const record = asRecord(value, context);
   const user = asRecord(record.user, context);
+  const session = asRecord(record.session, context);
   return {
     userId: requiredString(user, "id", context),
-    accessToken: requiredString(record, "accessToken", context),
+    accessToken: requiredString(session, "access_token", context),
     refreshToken:
-      typeof record.refreshToken === "string" && record.refreshToken.length > 0
-        ? record.refreshToken
-        : (fallbackRefreshToken ?? requiredString(record, "refreshToken", context)),
+      typeof session.refresh_token === "string" && session.refresh_token.length > 0
+        ? session.refresh_token
+        : (fallbackRefreshToken ?? requiredString(session, "refresh_token", context)),
   };
 }
 
@@ -60,20 +61,20 @@ export async function requireSession(): Promise<ForgeSession> {
   return session;
 }
 
-export function createClient(config: ForgeConfig, accessToken?: string): InsForgeClient {
+export function createClient(config: ForgeConfig, accessToken?: string): SupabaseClient {
   return createForgeClient(config, accessToken);
 }
 
 export async function createAuthedClient(): Promise<{
   config: ForgeConfig;
   session: ForgeSession;
-  client: InsForgeClient;
+  client: SupabaseClient;
 }> {
   const config = await requireConfig();
   const currentSession = await requireSession();
   const refreshClient = createClient(config);
   const { data, error } = await refreshClient.auth.refreshSession({
-    refreshToken: currentSession.refreshToken,
+    refresh_token: currentSession.refreshToken,
   });
   if (error) throw new Error(error.message);
 
