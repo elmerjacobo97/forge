@@ -6,6 +6,7 @@ import type {
   Resource,
   Ticket,
   TicketComment,
+  TicketTimeEntry,
 } from "@forge/core";
 
 function formatDuration(ms: number): string {
@@ -72,6 +73,39 @@ export function writeTicketOutput(ticket: Ticket, json: boolean): void {
 
 export function writeTicketListOutput(tickets: Ticket[], json: boolean): void {
   process.stdout.write(json ? formatTicketListJson(tickets) : `${formatTicketListText(tickets)}\n`);
+}
+
+export function formatTimeEntryListText(entries: TicketTimeEntry[]): string {
+  if (entries.length === 0) {
+    return "No time entries.";
+  }
+
+  const rows = entries.map((entry) => [
+    entry.id,
+    entry.startedAt,
+    entry.endedAt,
+    formatDuration(entry.durationMs),
+  ]);
+  const headers = ["Entry ID", "Started At", "Ended At", "Duration"];
+  const widths = headers.map((header, index) =>
+    Math.max(header.length, ...rows.map((row) => row[index].length)),
+  );
+  const line = (values: string[]) =>
+    values.map((value, index) => value.padEnd(widths[index])).join("  ");
+
+  return [line(headers), line(widths.map((width) => "-".repeat(width))), ...rows.map(line)].join(
+    "\n",
+  );
+}
+
+export function formatTimeEntryListJson(entries: TicketTimeEntry[]): string {
+  return `${JSON.stringify(entries, null, 2)}\n`;
+}
+
+export function writeTimeEntriesOutput(entries: TicketTimeEntry[], json: boolean): void {
+  process.stdout.write(
+    json ? formatTimeEntryListJson(entries) : `${formatTimeEntryListText(entries)}\n`,
+  );
 }
 
 export function formatCommentText(comment: TicketComment): string {

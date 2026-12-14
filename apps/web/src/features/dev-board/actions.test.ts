@@ -11,10 +11,18 @@ const createTicket = vi.hoisted(() => vi.fn());
 const updateTicket = vi.hoisted(() => vi.fn());
 const adjustTicketTime = vi.hoisted(() => vi.fn());
 const lastTimeEntry = vi.hoisted(() => vi.fn());
+const listTimeEntries = vi.hoisted(() => vi.fn());
 const createProject = vi.hoisted(() => vi.fn());
 const updateProject = vi.hoisted(() => vi.fn());
 vi.mock("./services/dev-board-service", () => ({
-  devBoardService: { createComment, createTicket, updateTicket, adjustTicketTime, lastTimeEntry },
+  devBoardService: {
+    createComment,
+    createTicket,
+    updateTicket,
+    adjustTicketTime,
+    lastTimeEntry,
+    listTimeEntries,
+  },
 }));
 vi.mock("./services/projects-service", () => ({
   projectsService: { createProject, updateProject },
@@ -26,6 +34,7 @@ import {
   createTicketAction,
   createTicketCommentAction,
   getLastTimeEntryAction,
+  getTimeEntriesAction,
   updateProjectAction,
   updateTicketAction,
 } from "./actions";
@@ -272,6 +281,115 @@ describe("adjustTicketTimeAction", () => {
     adjustTicketTime.mockRejectedValue(new Error("boom"));
 
     await expect(adjustTicketTimeAction({ ticketId, action: "delete_last" })).resolves.toEqual({
+      ok: false,
+      message: "boom",
+    });
+  });
+
+  it("validates and forwards add_entry, update_entry, and delete_entry", async () => {
+    getCurrentUser.mockResolvedValue({ id: "user-1" });
+    adjustTicketTime.mockResolvedValue(adjustedTicket);
+    const entryId = "11111111-2222-4333-8444-555555555555";
+
+    await expect(
+      adjustTicketTimeAction({ ticketId, action: "add_entry", durationMs: 0 }),
+    ).resolves.toMatchObject({ ok: false });
+    await expect(
+      adjustTicketTimeAction({
+        ticketId,
+        action: "add_entry",
+        durationMs: 60_000,
+        endedAt: "2099-12-31T23:59:59.000Z",
+      }),
+    ).resolves.toMatchObject({ ok: false });
+    await expect(
+      adjustTicketTimeAction({
+        ticketId,
+        action: "update_entry",
+        entryId: "not-a-uuid",
+        durationMs: 60_000,
+      }),
+    ).resolves.toMatchObject({ ok: false });
+    expect(adjustTicketTime).not.toHaveBeenCalled();
+
+    await expect(
+      adjustTicketTimeAction({
+        ticketId,
+        action: "add_entry",
+        durationMs: 2_700_000,
+        endedAt: "2026-12-13T23:59:59.000Z",
+      }),
+    ).resolves.toEqual({ ok: true, data: adjustedTicket });
+    await expect(
+      adjustTicketTimeAction({
+        ticketId,
+        action: "update_entry",
+        entryId,
+        durationMs: 5_400_000,
+      }),
+    ).resolves.toEqual({ ok: true, data: adjustedTicket });
+    await expect(
+      adjustTicketTimeAction({
+        ticketId,
+        action: "delete_entry",
+        entryId,
+      }),
+    ).resolves.toEqual({ ok: true, data: adjustedTicket });
+
+    expect(adjustTicketTime).toHaveBeenNthCalledWith(1, {
+      ticketId,
+      action: "add_entry",
+      durationMs: 2_700_000,
+      endedAt: "2026-12-13T23:59:59.000Z",
+    });
+    expect(adjustTicketTime).toHaveBeenNthCalledWith(2, {
+      ticketId,
+      action: "update_entry",
+      entryId,
+      durationMs: 5_400_000,
+    });
+    expect(adjustTicketTime).toHaveBeenNthCalledWith(3, {
+      ticketId,
+      action: "delete_entry",
+      entryId,
+    });
+  });
+});
+
+describe("getTimeEntriesAction", () => {
+  it("requires a session and valid ticket id", async () => {
+    getCurrentUser.mockResolvedValue(null);
+    await expect(getTimeEntriesAction(ticketId)).resolves.toEqual({
+      ok: false,
+      message: "You must be signed in to load ticket time.",
+    });
+
+    getCurrentUser.mockResolvedValue({ id: "user-1" });
+    await expect(getTimeEntriesAction("nope")).resolves.toEqual({
+      ok: false,
+      message: "Invalid ticket.",
+    });
+    expect(listTimeEntries).not.toHaveBeenCalled();
+  });
+
+  it("returns all entries and surfaces failures", async () => {
+    getCurrentUser.mockResolvedValue({ id: "user-1" });
+    const entries = [
+      {
+        id: "entry-2",
+        ticketId,
+        startedAt: "2026-12-14T10:00:00.000Z",
+        endedAt: "2026-12-14T10:45:00.000Z",
+        durationMs: 2_700_000,
+      },
+    ];
+    listTimeEntries.mockResolvedValueOnce(entries);
+
+    await expect(getTimeEntriesAction(ticketId)).resolves.toEqual({ ok: true, data: entries });
+    expect(listTimeEntries).toHaveBeenCalledWith(ticketId);
+
+    listTimeEntries.mockRejectedValueOnce(new Error("boom"));
+    await expect(getTimeEntriesAction(ticketId)).resolves.toEqual({
       ok: false,
       message: "boom",
     });

@@ -15,6 +15,7 @@ import {
   note,
   resource,
   ticket,
+  timeEntry,
 } from "./helpers/mock-services.js";
 
 describe("createToolHandlers", () => {
@@ -357,6 +358,67 @@ describe("createToolHandlers", () => {
     await expect(handlers.adjustTicketTime({ ticketId: "t1" })).rejects.toThrow(
       "Provide exactly one of",
     );
+  });
+
+  it("lists the ticket time entries through the board service", async () => {
+    const services = createMockServices();
+    services.board.listTimeEntries.mockResolvedValue([timeEntry("e1")]);
+    const handlers = createToolHandlers(asForgeServices(services));
+
+    await expect(handlers.listTicketTimeEntries({ ticketId: "t1" })).resolves.toEqual([
+      timeEntry("e1"),
+    ]);
+    expect(services.board.listTimeEntries).toHaveBeenCalledWith("t1");
+
+    services.board.listTimeEntries.mockRejectedValue(new Error("Ticket not found."));
+    await expect(handlers.listTicketTimeEntries({ ticketId: "missing" })).rejects.toThrow(
+      "Ticket not found.",
+    );
+  });
+
+  it("logs, edits, and deletes time entries through the shared parser", async () => {
+    const adjusted = ticket("t1", { totalElapsedMs: 2_700_000 });
+    const services = createMockServices();
+    services.board.adjustTime.mockResolvedValue(adjusted);
+    const handlers = createToolHandlers(asForgeServices(services));
+
+    await handlers.adjustTicketTime({ ticketId: "t1", add: "45m", date: "2020-01-15" });
+    expect(services.board.adjustTime).toHaveBeenCalledWith({
+      id: "t1",
+      add: 2_700_000,
+      endedAt: new Date(2020, 0, 15, 23, 59, 59).toISOString(),
+    });
+
+    await handlers.adjustTicketTime({ ticketId: "t1", add: "30m" });
+    expect(services.board.adjustTime).toHaveBeenLastCalledWith({ id: "t1", add: 1_800_000 });
+
+    await handlers.adjustTicketTime({
+      ticketId: "t1",
+      updateEntry: { entryId: "e1", duration: "0m" },
+    });
+    expect(services.board.adjustTime).toHaveBeenLastCalledWith({
+      id: "t1",
+      updateEntry: { entryId: "e1", durationMs: 0 },
+    });
+
+    await handlers.adjustTicketTime({ ticketId: "t1", deleteEntry: "e1" });
+    expect(services.board.adjustTime).toHaveBeenLastCalledWith({ id: "t1", deleteEntry: "e1" });
+  });
+
+  it("rejects invalid time adjustments before calling the service", async () => {
+    const services = createMockServices();
+    const handlers = createToolHandlers(asForgeServices(services));
+
+    await expect(handlers.adjustTicketTime({ ticketId: "t1", add: "0m" })).rejects.toThrow(
+      "greater than zero",
+    );
+    await expect(
+      handlers.adjustTicketTime({ ticketId: "t1", add: "45m", date: "2999-01-01" }),
+    ).rejects.toThrow("future");
+    await expect(
+      handlers.adjustTicketTime({ ticketId: "t1", add: "45m", deleteEntry: "e1" }),
+    ).rejects.toThrow("Provide exactly one of");
+    expect(services.board.adjustTime).not.toHaveBeenCalled();
   });
 });
 

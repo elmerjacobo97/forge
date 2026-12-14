@@ -1,11 +1,12 @@
 import { createAuthedClient, createAuthedDevBoardService } from "../supabase.js";
-import { getFlagValue, getFlagValues, getPositionals, hasFlag } from "../flags.js";
+import { getFlagPair, getFlagValue, getFlagValues, getPositionals, hasFlag } from "../flags.js";
 import {
   writeCommentListOutput,
   writeCommentOutput,
   writeDeletedOutput,
   writeErrorOutput,
   writeNextContextOutput,
+  writeTimeEntriesOutput,
   writeTicketListOutput,
   writeTicketOutput,
 } from "../format.js";
@@ -41,6 +42,7 @@ Commands:
   update    Update title/description/priority/handoff
   delete    Delete a ticket by id
   move      Move a ticket to another column
+  time-entries  List a ticket's time entries
   adjust-time  Adjust the logged time of a ticket
   next      Show the next pending ticket with context
   comment   Add a comment to a ticket
@@ -99,6 +101,9 @@ move options:
   --clear-branch               Clear the branch
   --clear-pr-url               Clear the PR URL
 
+time-entries options:
+  <id>                         Required ticket id
+
 adjust-time options (exactly one):
   --set <duration>             Rewrite the last closed session (30m | 1h30m | 90m)
   --set-total <duration>       Set the logged total; only when the ticket has no time entries
@@ -106,6 +111,11 @@ adjust-time options (exactly one):
   --stop-at <now|iso>          Stop the running session at that time (now = pause)
   --stop-with <duration>       Stop the running session now, logging that duration (may exceed
                                the elapsed time; the session start moves back)
+  --add <duration>             Log a manual session (duration must be greater than zero)
+  --date <YYYY-MM-DD>          Optional end date for --add (cannot be in the future)
+  --update-entry <entryId> <duration>
+                               Edit a session by id (0m removes that session)
+  --delete-entry <entryId>     Delete a session by id
 
 comment options:
   --body <text>                Required (1-5000)
@@ -129,6 +139,11 @@ Examples:
   forge-cli ticket adjust-time <id> --remove-last
   forge-cli ticket adjust-time <id> --stop-at now
   forge-cli ticket adjust-time <id> --stop-with 3h
+  forge-cli ticket time-entries <id>
+  forge-cli ticket time-entries <id> --json
+  forge-cli ticket adjust-time <id> --add 45m --date 2026-09-28
+  forge-cli ticket adjust-time <id> --update-entry <entry-id> 1h30m
+  forge-cli ticket adjust-time <id> --delete-entry <entry-id>
   forge-cli ticket next --json
   forge-cli ticket comment <id> --body "Moved to review" --author agent
   forge-cli ticket comments <id> --json
@@ -298,6 +313,18 @@ async function runMove(args: string[]): Promise<void> {
 async function runAdjustTime(args: string[]): Promise<void> {
   const json = hasFlag(args, "--json");
   const [id] = getPositionals(args);
+  for (const flag of ["--add", "--date", "--delete-entry"]) {
+    if (hasFlag(args, flag) && getFlagValue(args, flag) === undefined) {
+      fail(`${flag} requires a value.`, json);
+      return;
+    }
+  }
+  const updateEntry = getFlagPair(args, "--update-entry");
+  if (hasFlag(args, "--update-entry") && updateEntry === undefined) {
+    fail("--update-entry requires an entry id and duration.", json);
+    return;
+  }
+
   const input = parseTicketTimeAdjustInput({
     id: id ?? "",
     set: getFlagValue(args, "--set"),
@@ -305,6 +332,10 @@ async function runAdjustTime(args: string[]): Promise<void> {
     removeLast: hasFlag(args, "--remove-last") || undefined,
     stopAt: getFlagValue(args, "--stop-at"),
     stopWith: getFlagValue(args, "--stop-with"),
+    add: getFlagValue(args, "--add"),
+    date: getFlagValue(args, "--date"),
+    updateEntry: updateEntry ? { entryId: updateEntry[0], duration: updateEntry[1] } : undefined,
+    deleteEntry: getFlagValue(args, "--delete-entry"),
   });
   if ("error" in input) {
     fail(input.error, json);
@@ -314,6 +345,19 @@ async function runAdjustTime(args: string[]): Promise<void> {
   const service = await createAuthedDevBoardService();
   const ticket = await service.adjustTime(input);
   writeTicketOutput(ticket, json);
+}
+
+async function runTimeEntries(args: string[]): Promise<void> {
+  const json = hasFlag(args, "--json");
+  const [id] = getPositionals(args);
+  if (!id) {
+    fail("Missing ticket id.\n\nUsage: forge-cli ticket time-entries <id> [--json]", json);
+    return;
+  }
+
+  const service = await createAuthedDevBoardService();
+  const entries = await service.listTimeEntries(id);
+  writeTimeEntriesOutput(entries, json);
 }
 
 async function runNext(args: string[]): Promise<void> {
@@ -432,6 +476,9 @@ export async function runTicket(args: string[]): Promise<void> {
       return;
     case "move":
       await runMove(rest);
+      return;
+    case "time-entries":
+      await runTimeEntries(rest);
       return;
     case "adjust-time":
       await runAdjustTime(rest);

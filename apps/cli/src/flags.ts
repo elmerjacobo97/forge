@@ -20,6 +20,17 @@ export function getFlagValues(args: string[], name: string): string[] {
   return values;
 }
 
+export function getFlagPair(args: string[], name: string): [string, string] | undefined {
+  const index = args.indexOf(name);
+  if (index === -1) return undefined;
+  const first = args[index + 1];
+  const second = args[index + 2];
+  if (!first || first.startsWith("--") || !second || second.startsWith("--")) {
+    return undefined;
+  }
+  return [first, second];
+}
+
 export function hasFlag(args: string[], name: string): boolean {
   return args.includes(name);
 }
@@ -45,8 +56,12 @@ export function getPositionals(args: string[]): string[] {
     const arg = args[i];
     if (arg.startsWith("-")) {
       if (!BOOLEAN_FLAGS.has(arg)) {
-        const next = args[i + 1];
-        if (next && !next.startsWith("-")) i += 1;
+        const arity = arg === "--update-entry" ? 2 : 1;
+        for (let valueIndex = 0; valueIndex < arity; valueIndex += 1) {
+          const next = args[i + 1];
+          if (!next || next.startsWith("-")) break;
+          i += 1;
+        }
       }
       continue;
     }

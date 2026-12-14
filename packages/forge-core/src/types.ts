@@ -122,12 +122,23 @@ export type TicketMoveInput = {
   clearPrUrl?: boolean;
 };
 
+export interface TicketTimeEntry {
+  id: string;
+  ticketId: string;
+  startedAt: string;
+  endedAt: string;
+  durationMs: number;
+}
+
 export type TicketTimeAdjustInput =
   | { id: string; set: number }
   | { id: string; setTotal: number }
   | { id: string; removeLast: true }
   | { id: string; stopAt: string }
-  | { id: string; stopWith: number };
+  | { id: string; stopWith: number }
+  | { id: string; add: number; endedAt?: string }
+  | { id: string; updateEntry: { entryId: string; durationMs: number } }
+  | { id: string; deleteEntry: string };
 
 export const COMMENT_AUTHORS = ["user", "agent"] as const;
 

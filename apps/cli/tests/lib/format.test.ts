@@ -23,6 +23,8 @@ import {
   formatTicketListJson,
   formatTicketListText,
   formatTicketText,
+  formatTimeEntryListJson,
+  formatTimeEntryListText,
   writeDeletedOutput,
   writeErrorOutput,
 } from "../../src/format.js";
@@ -33,6 +35,7 @@ import type {
   Resource,
   Ticket,
   TicketComment,
+  TicketTimeEntry,
 } from "@forge/core";
 
 const sampleTicket: Ticket = {
@@ -63,6 +66,16 @@ const sampleComment: TicketComment = {
   body: "Implemented the loop and moved to review.",
   createdAt: "2026-07-20T10:00:00.000Z",
 };
+
+const sampleTimeEntries: TicketTimeEntry[] = [
+  {
+    id: "entry-1",
+    ticketId: "t1",
+    startedAt: "2026-09-28T21:00:00.000Z",
+    endedAt: "2026-09-28T22:30:00.000Z",
+    durationMs: 5_400_000,
+  },
+];
 
 const sampleNextContext: NextTicketContext = {
   ticket: sampleTicket,
@@ -163,6 +176,24 @@ describe("formatTicketText", () => {
     });
     expect(cleared).toContain("branch:      (none)");
     expect(cleared).toContain("prUrl:       (none)");
+  });
+});
+
+describe("time entry formatting", () => {
+  it("renders a table with entry ids, date/time range, and formatted duration", () => {
+    const text = formatTimeEntryListText(sampleTimeEntries);
+    expect(text).toContain("Entry ID");
+    expect(text).toContain("Started At");
+    expect(text).toContain("Ended At");
+    expect(text).toContain("entry-1");
+    expect(text).toContain("2026-09-28T21:00:00.000Z");
+    expect(text).toContain("2026-09-28T22:30:00.000Z");
+    expect(text).toContain("1:30:00");
+  });
+
+  it("returns a clear empty state and emits the raw entries as JSON", () => {
+    expect(formatTimeEntryListText([])).toBe("No time entries.");
+    expect(JSON.parse(formatTimeEntryListJson(sampleTimeEntries))).toEqual(sampleTimeEntries);
   });
 });
 

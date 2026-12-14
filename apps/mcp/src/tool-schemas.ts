@@ -186,7 +186,14 @@ export const ticketIdInput = {
 };
 
 const durationSchema = z.string().trim().min(1, "Duration must not be empty.");
+const localDateSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be a YYYY-MM-DD date.");
 
+export const listTicketTimeEntriesInput = ticketIdInput;
+
+// Cross-field rules (exactly one action, durations, dates) are enforced by parseTicketTimeAdjustInput.
 export const adjustTicketTimeInput = {
   ticketId: ticketIdSchema,
   set: durationSchema.optional(),
@@ -194,6 +201,32 @@ export const adjustTicketTimeInput = {
   removeLast: z.boolean().optional(),
   stopAt: z.string().trim().min(1).optional(),
   stopWith: durationSchema.optional(),
+  add: durationSchema
+    .optional()
+    .describe("Log a manual session of this duration (> 0), in any column and from 0m."),
+  date: localDateSchema
+    .optional()
+    .describe(
+      "Local day the manual session ended (YYYY-MM-DD, not in the future). Defaults to today. Only with add.",
+    ),
+  endedAt: isoDateTimeSchema
+    .optional()
+    .describe(
+      "ISO 8601 end time for the manual session, not in the future. Only with add; use either date or endedAt.",
+    ),
+  updateEntry: z
+    .object({
+      entryId: z.string().trim().min(1, "Time entry id is required."),
+      duration: durationSchema,
+    })
+    .optional()
+    .describe("Rewrite one session by id; duration 0m removes it."),
+  deleteEntry: z
+    .string()
+    .trim()
+    .min(1, "Time entry id is required.")
+    .optional()
+    .describe("Delete one session by id."),
 };
 
 const resourceShape = resourceCreateSchema.shape;

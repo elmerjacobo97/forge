@@ -545,7 +545,7 @@ describe("parseTicketTimeAdjustInput", () => {
       expect(result).toHaveProperty("error");
       if (!("error" in result)) throw new Error("expected validation error");
       expect(result.error).toContain(
-        "Provide exactly one of --set, --set-total, --remove-last, --stop-at or --stop-with.",
+        "Provide exactly one of --set, --set-total, --remove-last, --stop-at, --stop-with, --add, --update-entry or --delete-entry.",
       );
     }
   });
@@ -570,5 +570,118 @@ describe("parseTicketTimeAdjustInput", () => {
     expect(id).toHaveProperty("error");
     if (!("error" in id)) throw new Error("expected validation error");
     expect(id.error).toContain("Ticket id is required.");
+  });
+
+  it("accepts --add with duration, optional past date or ISO endedAt, and omits endedAt for today", () => {
+    expect(parseTicketTimeAdjustInput({ id: "ticket1", add: "45m" })).toEqual({
+      id: "ticket1",
+      add: 2_700_000,
+    });
+
+    const past = parseTicketTimeAdjustInput({ id: "ticket1", add: "1h", date: "2026-01-15" });
+    expect(past).toEqual({
+      id: "ticket1",
+      add: 3_600_000,
+      endedAt: new Date(2026, 0, 15, 23, 59, 59).toISOString(),
+    });
+
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    expect(parseTicketTimeAdjustInput({ id: "ticket1", add: "30m", date: today })).toEqual({
+      id: "ticket1",
+      add: 1_800_000,
+    });
+
+    expect(
+      parseTicketTimeAdjustInput({
+        id: "ticket1",
+        add: "2h",
+        endedAt: "2026-01-15T18:00:00.000Z",
+      }),
+    ).toEqual({
+      id: "ticket1",
+      add: 7_200_000,
+      endedAt: "2026-01-15T18:00:00.000Z",
+    });
+  });
+
+  it("rejects zero duration, future dates, malformed dates, and misplaced date/endedAt on --add", () => {
+    const zero = parseTicketTimeAdjustInput({ id: "ticket1", add: "0m" });
+    expect(zero).toHaveProperty("error");
+    if (!("error" in zero)) throw new Error("expected validation error");
+    expect(zero.error).toContain("Duration must be greater than zero.");
+
+    const futureDate = parseTicketTimeAdjustInput({
+      id: "ticket1",
+      add: "30m",
+      date: "2099-12-31",
+    });
+    expect(futureDate).toHaveProperty("error");
+    if (!("error" in futureDate)) throw new Error("expected validation error");
+    expect(futureDate.error).toContain("Date cannot be in the future.");
+
+    const futureIso = parseTicketTimeAdjustInput({
+      id: "ticket1",
+      add: "30m",
+      endedAt: "2099-12-31T23:59:59.000Z",
+    });
+    expect(futureIso).toHaveProperty("error");
+    if (!("error" in futureIso)) throw new Error("expected validation error");
+    expect(futureIso.error).toContain("End time cannot be in the future.");
+
+    expect(
+      parseTicketTimeAdjustInput({ id: "ticket1", add: "30m", date: "2026-02-30" }),
+    ).toHaveProperty("error");
+    expect(
+      parseTicketTimeAdjustInput({
+        id: "ticket1",
+        add: "30m",
+        date: "2026-01-15",
+        endedAt: "2026-01-15T18:00:00.000Z",
+      }),
+    ).toHaveProperty("error");
+    expect(
+      parseTicketTimeAdjustInput({ id: "ticket1", set: "30m", date: "2026-01-15" }),
+    ).toHaveProperty("error");
+  });
+
+  it("accepts updateEntry (including 0m) and deleteEntry, and rejects conflicts or empty ids", () => {
+    expect(
+      parseTicketTimeAdjustInput({
+        id: "ticket1",
+        updateEntry: { entryId: "entry-1", duration: "1h15m" },
+      }),
+    ).toEqual({
+      id: "ticket1",
+      updateEntry: { entryId: "entry-1", durationMs: 4_500_000 },
+    });
+
+    expect(
+      parseTicketTimeAdjustInput({
+        id: "ticket1",
+        updateEntry: { entryId: "entry-1", duration: "0m" },
+      }),
+    ).toEqual({
+      id: "ticket1",
+      updateEntry: { entryId: "entry-1", durationMs: 0 },
+    });
+
+    expect(parseTicketTimeAdjustInput({ id: "ticket1", deleteEntry: "  entry-2  " })).toEqual({
+      id: "ticket1",
+      deleteEntry: "entry-2",
+    });
+
+    expect(
+      parseTicketTimeAdjustInput({
+        id: "ticket1",
+        updateEntry: { entryId: "   ", duration: "30m" },
+      }),
+    ).toHaveProperty("error");
+    expect(parseTicketTimeAdjustInput({ id: "ticket1", deleteEntry: "   " })).toHaveProperty(
+      "error",
+    );
+    expect(
+      parseTicketTimeAdjustInput({ id: "ticket1", add: "30m", deleteEntry: "entry-1" }),
+    ).toHaveProperty("error");
   });
 });

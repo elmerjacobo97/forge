@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,23 +13,21 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { FieldDescription, FieldGroup } from "@/components/ui/field";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-import { useLastTimeEntry } from "../hooks/use-last-time-entry";
 import { useTicketTimeForm } from "../hooks/use-ticket-time-form";
-import type { TimeEntry } from "../types/analytics";
+import { useTimeEntries } from "../hooks/use-time-entries";
 import { isTimerColumn, type Ticket } from "../types/board";
-import { runningSegmentMs } from "../utils/timer";
+import { computeElapsed, formatDuration, runningSegmentMs } from "../utils/timer";
 import {
   timePreviewLabel,
   timePrimaryLabel,
   timeSessionLabel,
   type TicketTimeMode,
 } from "../utils/ticket-time-form";
-import {
-  RemoveLastSession,
-  TicketTimeDurationFields,
-  TicketTimePresets,
-} from "./ticket-time-fields";
+import { TicketTimeDurationFields, TicketTimePresets } from "./ticket-time-fields";
+import { TicketTimeHistory } from "./ticket-time-history";
+import { TicketTimeLogForm } from "./ticket-time-log-form";
 
 interface TicketTimeDialogProps {
   ticket: Ticket | null;
@@ -47,20 +48,21 @@ export function TicketTimeDialog({
       open={open}
       onOpenChange={onOpenChange}
     >
-      <DialogContent className="max-h-[90vh] max-w-md grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden sm:max-w-md">
-        <DialogHeader className="min-w-0">
-          <DialogTitle>Adjust time</DialogTitle>
-          <DialogDescription className="line-clamp-2">{ticket?.title ?? ""}</DialogDescription>
-        </DialogHeader>
-
+      <DialogContent className="max-h-[90vh] max-w-md grid-cols-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden sm:max-w-md">
         {ticket ? (
           <TicketTimeEditor
-            key={ticket.id}
+            key={`${ticket.id}-${open ? "open" : "closed"}`}
             ticket={ticket}
+            open={open}
             onAdjusted={onAdjusted}
             onClose={() => onOpenChange(false)}
           />
-        ) : null}
+        ) : (
+          <DialogHeader className="min-w-0">
+            <DialogTitle>Adjust time</DialogTitle>
+            <DialogDescription />
+          </DialogHeader>
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -68,77 +70,116 @@ export function TicketTimeDialog({
 
 interface TicketTimeEditorProps {
   ticket: Ticket;
+  open: boolean;
   onAdjusted: (ticket: Ticket) => void;
   onClose: () => void;
 }
 
-function TicketTimeEditor({ ticket, onAdjusted, onClose }: TicketTimeEditorProps) {
-  const startedAt = ticket.timerStartedAt;
-  const running = isTimerColumn(ticket.column) && startedAt !== null && !ticket.isPaused;
-  const { entry, isLoading, error } = useLastTimeEntry(ticket.id, !running);
+function TicketTimeEditor({ ticket, open, onAdjusted, onClose }: TicketTimeEditorProps) {
+  const [latestTicket, setLatestTicket] = useState<Ticket | null>(null);
+  const displayTicket = latestTicket?.id === ticket.id ? latestTicket : ticket;
 
-  if (running && startedAt) {
-    return (
-      <TicketTimeForm
-        key={`${ticket.id}-running`}
-        ticket={ticket}
-        mode="running"
-        startedAt={startedAt}
-        initialMs={runningSegmentMs(ticket) ?? 0}
-        onAdjusted={onAdjusted}
-        onClose={onClose}
-      />
-    );
+  const startedAt = displayTicket.timerStartedAt;
+  const running =
+    isTimerColumn(displayTicket.column) && startedAt !== null && !displayTicket.isPaused;
+  const [activeTab, setActiveTab] = useState<string>(running ? "active" : "log");
+
+  const { entries, isLoading, error, refresh } = useTimeEntries(displayTicket.id, open);
+
+  function handleAdjusted(updated: Ticket) {
+    setLatestTicket(updated);
+    onAdjusted(updated);
   }
 
-  if (isLoading) {
-    return <p className="py-2 text-sm text-muted-foreground">Loading last session...</p>;
-  }
-
-  if (error) {
-    return <p className="py-2 text-sm text-destructive">{error}</p>;
-  }
-
-  if (entry) {
-    return (
-      <TicketTimeForm
-        key={`${ticket.id}-${entry.id}`}
-        ticket={ticket}
-        mode="last"
-        entry={entry}
-        initialMs={entry.durationMs}
-        onAdjusted={onAdjusted}
-        onClose={onClose}
-      />
-    );
-  }
-
-  if (ticket.totalElapsedMs > 0) {
-    return (
-      <TicketTimeForm
-        key={`${ticket.id}-total`}
-        ticket={ticket}
-        mode="total"
-        initialMs={ticket.totalElapsedMs}
-        onAdjusted={onAdjusted}
-        onClose={onClose}
-      />
-    );
-  }
+  const totalLabel = formatDuration(computeElapsed(displayTicket));
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground">No time logged on this ticket yet.</p>
-      <DialogFooter className="sm:justify-end">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onClose}
+    <>
+      <DialogHeader className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2 pr-6">
+          <DialogTitle>Adjust time</DialogTitle>
+          <Badge
+            variant="secondary"
+            className="font-mono"
+          >
+            {totalLabel}
+          </Badge>
+          {running ? <Badge>Running</Badge> : null}
+        </div>
+        <DialogDescription className="line-clamp-2">{displayTicket.title}</DialogDescription>
+      </DialogHeader>
+
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => setActiveTab(String(value))}
+        className="min-h-0"
+      >
+        <TabsList className="w-full">
+          {running ? <TabsTrigger value="active">Active timer</TabsTrigger> : null}
+          <TabsTrigger value="log">Log time</TabsTrigger>
+          <TabsTrigger value="history">History ({entries.length})</TabsTrigger>
+        </TabsList>
+
+        {running && startedAt ? (
+          <TabsContent
+            value="active"
+            className="mt-2 min-h-0"
+          >
+            <TicketTimeForm
+              key={`${displayTicket.id}-running`}
+              ticket={displayTicket}
+              mode="running"
+              startedAt={startedAt}
+              initialMs={runningSegmentMs(displayTicket) ?? 0}
+              onAdjusted={handleAdjusted}
+              onClose={onClose}
+            />
+          </TabsContent>
+        ) : null}
+
+        <TabsContent
+          value="log"
+          className="mt-2 min-h-0"
         >
-          Close
-        </Button>
-      </DialogFooter>
-    </div>
+          <TicketTimeLogForm
+            key={`${displayTicket.id}-log`}
+            ticket={displayTicket}
+            onAdjusted={handleAdjusted}
+            onLogged={() => {
+              refresh();
+              onClose();
+            }}
+            onClose={onClose}
+          />
+        </TabsContent>
+
+        <TabsContent
+          value="history"
+          className="mt-2 min-h-0"
+        >
+          <TicketTimeHistory
+            ticket={displayTicket}
+            entries={entries}
+            isLoading={isLoading}
+            error={error}
+            onRetry={refresh}
+            onAdjusted={handleAdjusted}
+            onEntriesChanged={refresh}
+            onSwitchToLog={() => setActiveTab("log")}
+            legacyTotalFallback={
+              <TicketTimeForm
+                key={`${displayTicket.id}-total`}
+                ticket={displayTicket}
+                mode="total"
+                initialMs={displayTicket.totalElapsedMs}
+                onAdjusted={handleAdjusted}
+                onClose={onClose}
+              />
+            }
+          />
+        </TabsContent>
+      </Tabs>
+    </>
   );
 }
 
@@ -147,29 +188,25 @@ type TicketTimeFormProps = {
   initialMs: number;
   onAdjusted: (ticket: Ticket) => void;
   onClose: () => void;
-} & (
-  { mode: "running"; startedAt: string } | { mode: "last"; entry: TimeEntry } | { mode: "total" }
-);
+} & ({ mode: "running"; startedAt: string } | { mode: "total" });
 
 function TicketTimeForm(props: TicketTimeFormProps) {
   const { ticket, initialMs, onAdjusted, onClose } = props;
   const target: TicketTimeMode = props;
-  const {
-    form,
-    isSaving,
-    confirmRemove,
-    setConfirmRemove,
-    durationMs,
-    extendsSession,
-    removeLastSession,
-  } = useTicketTimeForm({ ticket, initialMs, target, onAdjusted, onClose });
+  const { form, isSaving, durationMs, extendsSession } = useTicketTimeForm({
+    ticket,
+    initialMs,
+    target,
+    onAdjusted,
+    onClose,
+  });
 
   const sessionLabel = timeSessionLabel(ticket, target);
   const preview = timePreviewLabel(target, durationMs, extendsSession);
   const primaryLabel = timePrimaryLabel(target);
 
   return (
-    <>
+    <div className="flex flex-col gap-4">
       <form
         className="-m-1 min-h-0 overflow-y-auto p-1"
         id="ticket-time-form"
@@ -197,15 +234,6 @@ function TicketTimeForm(props: TicketTimeFormProps) {
           )}
 
           <FieldDescription>{preview}</FieldDescription>
-
-          {props.mode === "last" ? (
-            <RemoveLastSession
-              confirmRemove={confirmRemove}
-              isSaving={isSaving}
-              onConfirm={removeLastSession}
-              onConfirmChange={setConfirmRemove}
-            />
-          ) : null}
         </FieldGroup>
       </form>
 
@@ -226,6 +254,6 @@ function TicketTimeForm(props: TicketTimeFormProps) {
           {isSaving ? "Saving…" : primaryLabel}
         </Button>
       </DialogFooter>
-    </>
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Ticket } from "@forge/core";
+import type { Ticket, TicketTimeEntry } from "@forge/core";
 
 const mocks = vi.hoisted(() => ({
   createAuthedClient: vi.fn(),
@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   createProjectsService: vi.fn(),
   createTicket: vi.fn(),
   updateTicket: vi.fn(),
+  adjustTicketTime: vi.fn(),
+  listTimeEntries: vi.fn(),
   getProject: vi.fn(),
 }));
 
@@ -53,15 +55,131 @@ beforeEach(() => {
   process.exitCode = 0;
 
   mocks.createAuthedClient.mockResolvedValue({ client: {} });
-  mocks.createAuthedDevBoardService.mockResolvedValue({ update: mocks.updateTicket });
+  mocks.createAuthedDevBoardService.mockResolvedValue({
+    update: mocks.updateTicket,
+    adjustTime: mocks.adjustTicketTime,
+    listTimeEntries: mocks.listTimeEntries,
+  });
   mocks.createDevBoardService.mockReturnValue({ create: mocks.createTicket });
   mocks.createProjectsService.mockReturnValue({ get: mocks.getProject });
   mocks.createTicket.mockResolvedValue(sampleTicket);
   mocks.updateTicket.mockResolvedValue(sampleTicket);
+  mocks.adjustTicketTime.mockResolvedValue(sampleTicket);
+  mocks.listTimeEntries.mockResolvedValue([]);
   mocks.getProject.mockResolvedValue({ id: "p1" });
 
   vi.spyOn(process.stdout, "write").mockImplementation(() => true);
   vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+});
+
+const sampleTimeEntries: TicketTimeEntry[] = [
+  {
+    id: "entry-1",
+    ticketId: "t1",
+    startedAt: "2026-09-28T21:00:00.000Z",
+    endedAt: "2026-09-28T21:45:00.000Z",
+    durationMs: 2_700_000,
+  },
+];
+
+describe("ticket time entries", () => {
+  it("lists a ticket's entries in text format", async () => {
+    mocks.listTimeEntries.mockResolvedValue(sampleTimeEntries);
+
+    await runTicket(["time-entries", "t1"]);
+
+    expect(mocks.listTimeEntries).toHaveBeenCalledWith("t1");
+    expect(process.stdout.write).toHaveBeenCalledWith(expect.stringContaining("entry-1"));
+    expect(process.stdout.write).toHaveBeenCalledWith(expect.stringContaining("45:00"));
+  });
+
+  it("supports JSON output and reports a missing ticket id", async () => {
+    mocks.listTimeEntries.mockResolvedValue(sampleTimeEntries);
+    await runTicket(["time-entries", "t1", "--json"]);
+
+    expect(process.stdout.write).toHaveBeenCalledWith(
+      `${JSON.stringify(sampleTimeEntries, null, 2)}\n`,
+    );
+
+    process.exitCode = 0;
+    await runTicket(["time-entries"]);
+    expect(mocks.listTimeEntries).toHaveBeenCalledTimes(1);
+    expect(process.exitCode).toBe(1);
+  });
+});
+
+describe("ticket adjust-time", () => {
+  it("adds a manual time entry and resolves a past date to local end of day", async () => {
+    await runTicket(["adjust-time", "t1", "--add", "45m", "--date", "2000-01-01"]);
+
+    expect(mocks.adjustTicketTime).toHaveBeenCalledWith({
+      id: "t1",
+      add: 45 * 60_000,
+      endedAt: new Date(2000, 0, 1, 23, 59, 59).toISOString(),
+    });
+  });
+
+  it("adds a session for today without forcing an end timestamp", async () => {
+    await runTicket(["adjust-time", "t1", "--add", "30m"]);
+
+    expect(mocks.adjustTicketTime).toHaveBeenCalledWith({ id: "t1", add: 30 * 60_000 });
+  });
+
+  it("updates a specific entry and allows zero duration to remove it", async () => {
+    await runTicket(["adjust-time", "--update-entry", "entry-1", "0m", "t1"]);
+
+    expect(mocks.adjustTicketTime).toHaveBeenCalledWith({
+      id: "t1",
+      updateEntry: { entryId: "entry-1", durationMs: 0 },
+    });
+  });
+
+  it("deletes a specific entry", async () => {
+    await runTicket(["adjust-time", "t1", "--delete-entry", "entry-1"]);
+
+    expect(mocks.adjustTicketTime).toHaveBeenCalledWith({ id: "t1", deleteEntry: "entry-1" });
+  });
+
+  it("preserves the existing adjustment flags", async () => {
+    const cases = [
+      { args: ["--set", "30m"], expected: { set: 30 * 60_000 } },
+      { args: ["--set-total", "1h"], expected: { setTotal: 60 * 60_000 } },
+      { args: ["--remove-last"], expected: { removeLast: true } },
+      { args: ["--stop-with", "1h"], expected: { stopWith: 60 * 60_000 } },
+    ];
+
+    for (const { args, expected } of cases) {
+      await runTicket(["adjust-time", "t1", ...args]);
+      expect(mocks.adjustTicketTime).toHaveBeenLastCalledWith({ id: "t1", ...expected });
+    }
+
+    await runTicket(["adjust-time", "t1", "--stop-at", "now"]);
+    expect(mocks.adjustTicketTime).toHaveBeenLastCalledWith({
+      id: "t1",
+      stopAt: expect.any(String),
+    });
+  });
+
+  it("rejects invalid or incomplete new flags before contacting the service", async () => {
+    const invalidArgs = [
+      ["adjust-time", "t1", "--add", "0m"],
+      ["adjust-time", "t1", "--add", "30m", "--date", "2999-01-01"],
+      ["adjust-time", "t1", "--add", "30m", "--date", "2026-02-30"],
+      ["adjust-time", "t1", "--add"],
+      ["adjust-time", "t1", "--update-entry", "entry-1"],
+      ["adjust-time", "t1", "--delete-entry"],
+      ["adjust-time", "t1", "--date", "2000-01-01", "--set", "1h"],
+      ["adjust-time", "t1", "--add", "30m", "--delete-entry", "entry-1"],
+    ];
+
+    for (const args of invalidArgs) {
+      process.exitCode = 0;
+      await runTicket(args);
+      expect(process.exitCode).toBe(1);
+    }
+
+    expect(mocks.adjustTicketTime).not.toHaveBeenCalled();
+  });
 });
 
 afterEach(() => {

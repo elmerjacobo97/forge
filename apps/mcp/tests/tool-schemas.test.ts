@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   activityReportInput,
   addTicketCommentInput,
+  adjustTicketTimeInput,
   createNoteInput,
   createProjectInput,
   createResourceInput,
@@ -11,6 +12,7 @@ import {
   getTicketInput,
   listNotesInput,
   listResourcesInput,
+  listTicketTimeEntriesInput,
   listTicketsInput,
   moveTicketInput,
   nextTicketInput,
@@ -230,6 +232,45 @@ describe("ticket write inputs", () => {
       false,
     );
     expect(updateTicketInput.safeParse({ ticketId: "t1", priority: "high" }).success).toBe(false);
+  });
+});
+
+describe("ticket time inputs", () => {
+  const schema = z.object(adjustTicketTimeInput);
+
+  it("requires a ticket id for the time entry list", () => {
+    expect(z.object(listTicketTimeEntriesInput).safeParse({}).success).toBe(false);
+    expect(z.object(listTicketTimeEntriesInput).safeParse({ ticketId: "t1" }).success).toBe(true);
+  });
+
+  it("accepts the legacy and the manual-entry time actions", () => {
+    expect(schema.safeParse({ ticketId: "t1", set: "1h" }).success).toBe(true);
+    expect(schema.safeParse({ ticketId: "t1", add: "45m" }).success).toBe(true);
+    expect(schema.safeParse({ ticketId: "t1", add: "45m", date: "2020-01-15" }).success).toBe(true);
+    expect(
+      schema.safeParse({ ticketId: "t1", add: "45m", endedAt: "2020-01-15T23:59:59.000Z" }).success,
+    ).toBe(true);
+    expect(
+      schema.safeParse({ ticketId: "t1", updateEntry: { entryId: "e1", duration: "0m" } }).success,
+    ).toBe(true);
+    expect(schema.safeParse({ ticketId: "t1", deleteEntry: "e1" }).success).toBe(true);
+  });
+
+  it("rejects malformed dates, empty durations, and incomplete entries", () => {
+    expect(schema.safeParse({ ticketId: "t1", add: "" }).success).toBe(false);
+    expect(schema.safeParse({ ticketId: "t1", add: "45m", date: "13/12/2026" }).success).toBe(
+      false,
+    );
+    expect(schema.safeParse({ ticketId: "t1", add: "45m", endedAt: "yesterday" }).success).toBe(
+      false,
+    );
+    expect(
+      schema.safeParse({ ticketId: "t1", updateEntry: { entryId: "", duration: "30m" } }).success,
+    ).toBe(false);
+    expect(
+      schema.safeParse({ ticketId: "t1", updateEntry: { entryId: "e1", duration: "" } }).success,
+    ).toBe(false);
+    expect(schema.safeParse({ ticketId: "t1", deleteEntry: "  " }).success).toBe(false);
   });
 });
 

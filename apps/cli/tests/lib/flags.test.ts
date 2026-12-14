@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getFlagValue,
+  getFlagPair,
   getFlagValues,
   getPositionals,
   hasFlag,
@@ -32,6 +33,19 @@ describe("getFlagValues", () => {
   it("returns an empty array when the flag is missing or has no value", () => {
     expect(getFlagValues(["--json"], "--column")).toEqual([]);
     expect(getFlagValues(["--column", "--json"], "--column")).toEqual([]);
+  });
+});
+
+describe("getFlagPair", () => {
+  it("reads two consecutive values without consuming the ticket id", () => {
+    const args = ["--update-entry", "entry-1", "90m", "ticket-1", "--json"];
+    expect(getFlagPair(args, "--update-entry")).toEqual(["entry-1", "90m"]);
+    expect(getPositionals(args)).toEqual(["ticket-1"]);
+  });
+
+  it("returns undefined when either value is missing", () => {
+    expect(getFlagPair(["--update-entry", "entry-1"], "--update-entry")).toBeUndefined();
+    expect(getFlagPair(["--update-entry", "--json"], "--update-entry")).toBeUndefined();
   });
 });
 

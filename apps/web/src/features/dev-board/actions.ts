@@ -168,6 +168,26 @@ export async function adjustTicketTimeAction(
   }
 }
 
+export async function getTimeEntriesAction(
+  ticketId: unknown,
+): Promise<DevBoardActionResult<TimeEntry[]>> {
+  if (!(await isAuthenticated())) {
+    return { ok: false, message: "You must be signed in to load ticket time." };
+  }
+
+  const parsedId = z.uuid().safeParse(ticketId);
+  if (!parsedId.success) {
+    return { ok: false, message: "Invalid ticket." };
+  }
+
+  try {
+    const entries = await devBoardService.listTimeEntries(parsedId.data);
+    return { ok: true, data: entries };
+  } catch (error) {
+    return failure(error, "Failed to load ticket time.");
+  }
+}
+
 export async function getLastTimeEntryAction(
   ticketId: unknown,
 ): Promise<DevBoardActionResult<TimeEntry | null>> {

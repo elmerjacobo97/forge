@@ -231,6 +231,49 @@ const stopAtSchema = z
     message: "Stop time must be 'now' or a valid ISO 8601 timestamp.",
   });
 
+const LOCAL_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function parseLocalDate(value: string): { year: number; month: number; day: number } | null {
+  const match = value.match(LOCAL_DATE_PATTERN);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth[month - 1]) {
+    return null;
+  }
+  return { year, month, day };
+}
+
+function todayLocalDateString(now = new Date()): string {
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function resolveOptionalDateToEndedAt(value: string): { endedAt?: string } | { error: string } {
+  const parts = parseLocalDate(value);
+  if (!parts) {
+    return { error: "Date must be a valid YYYY-MM-DD date (--date)." };
+  }
+  const today = todayLocalDateString();
+  if (value > today) {
+    return { error: "Date cannot be in the future." };
+  }
+  if (value === today) {
+    return {};
+  }
+  return {
+    endedAt: new Date(parts.year, parts.month - 1, parts.day, 23, 59, 59).toISOString(),
+  };
+}
+
+const TIME_ADJUST_ACTION_MESSAGE =
+  "Provide exactly one of --set, --set-total, --remove-last, --stop-at, --stop-with, --add, --update-entry or --delete-entry.";
+
 export const ticketTimeAdjustSchema = z
   .object({
     id: z.string({ error: "Ticket id is required." }).trim().min(1, "Ticket id is required."),
@@ -251,6 +294,40 @@ export const ticketTimeAdjustSchema = z
       .trim()
       .min(1, "Duration must not be empty (--stop-with).")
       .optional(),
+    add: z
+      .string({ error: "Duration must be a string (--add)." })
+      .trim()
+      .min(1, "Duration must not be empty (--add).")
+      .optional(),
+    date: z
+      .string({ error: "Date must be a YYYY-MM-DD string (--date)." })
+      .trim()
+      .min(1, "Date must not be empty (--date).")
+      .optional(),
+    endedAt: z
+      .string({ error: "End time must be an ISO 8601 timestamp." })
+      .trim()
+      .refine((value) => !Number.isNaN(Date.parse(value)), {
+        message: "End time must be a valid ISO 8601 timestamp.",
+      })
+      .optional(),
+    updateEntry: z
+      .object({
+        entryId: z
+          .string({ error: "Time entry id is required." })
+          .trim()
+          .min(1, "Time entry id is required."),
+        duration: z
+          .string({ error: "Duration must be a string (--update-entry)." })
+          .trim()
+          .min(1, "Duration must not be empty (--update-entry)."),
+      })
+      .optional(),
+    deleteEntry: z
+      .string({ error: "Time entry id is required (--delete-entry)." })
+      .trim()
+      .min(1, "Time entry id is required (--delete-entry).")
+      .optional(),
   })
   .superRefine((value, context) => {
     const provided = [
@@ -259,23 +336,53 @@ export const ticketTimeAdjustSchema = z
       value.removeLast === true,
       value.stopAt !== undefined,
       value.stopWith !== undefined,
+      value.add !== undefined,
+      value.updateEntry !== undefined,
+      value.deleteEntry !== undefined,
     ].filter(Boolean).length;
 
     if (provided !== 1) {
       context.addIssue({
         code: "custom",
-        message:
-          "Provide exactly one of --set, --set-total, --remove-last, --stop-at or --stop-with.",
+        message: TIME_ADJUST_ACTION_MESSAGE,
       });
       return;
     }
 
-    const durationInput = value.set ?? value.setTotal ?? value.stopWith;
+    if ((value.date !== undefined || value.endedAt !== undefined) && value.add === undefined) {
+      context.addIssue({
+        code: "custom",
+        message: "--date and endedAt can only be used with --add.",
+      });
+      return;
+    }
+
+    if (value.date !== undefined && value.endedAt !== undefined) {
+      context.addIssue({
+        code: "custom",
+        message: "Use either --date or endedAt, not both.",
+      });
+      return;
+    }
+
+    if (value.date !== undefined) {
+      const resolved = resolveOptionalDateToEndedAt(value.date);
+      if ("error" in resolved) {
+        context.addIssue({ code: "custom", message: resolved.error });
+      }
+    }
+
+    if (value.endedAt !== undefined && Date.parse(value.endedAt) > Date.now() + 60_000) {
+      context.addIssue({ code: "custom", message: "End time cannot be in the future." });
+    }
+
+    const durationInput =
+      value.set ?? value.setTotal ?? value.stopWith ?? value.add ?? value.updateEntry?.duration;
     if (durationInput !== undefined) {
       const duration = parseDurationMs(durationInput);
       if (typeof duration !== "number") {
         context.addIssue({ code: "custom", message: duration.error });
-      } else if (value.stopWith !== undefined && duration <= 0) {
+      } else if ((value.stopWith !== undefined || value.add !== undefined) && duration <= 0) {
         context.addIssue({ code: "custom", message: "Duration must be greater than zero." });
       }
     }
@@ -347,7 +454,8 @@ export function parseTicketTimeAdjustInput(
     return { error: formatZodError(parsed.error) };
   }
 
-  const { id, set, setTotal, removeLast, stopAt, stopWith } = parsed.data;
+  const { id, set, setTotal, removeLast, stopAt, stopWith, add, date, endedAt, updateEntry, deleteEntry } =
+    parsed.data;
 
   if (set !== undefined) {
     const durationMs = parseDurationMs(set);
@@ -381,7 +489,36 @@ export function parseTicketTimeAdjustInput(
     return { id, stopAt: stopAt.toLowerCase() === "now" ? new Date().toISOString() : stopAt };
   }
 
-  return { error: "Provide exactly one of --set, --set-total, --remove-last or --stop-at." };
+  if (add !== undefined) {
+    const durationMs = parseDurationMs(add);
+    if (typeof durationMs !== "number") {
+      return { error: durationMs.error };
+    }
+    if (date !== undefined) {
+      const resolved = resolveOptionalDateToEndedAt(date);
+      if ("error" in resolved) {
+        return { error: resolved.error };
+      }
+      return resolved.endedAt !== undefined
+        ? { id, add: durationMs, endedAt: resolved.endedAt }
+        : { id, add: durationMs };
+    }
+    return endedAt !== undefined ? { id, add: durationMs, endedAt } : { id, add: durationMs };
+  }
+
+  if (updateEntry !== undefined) {
+    const durationMs = parseDurationMs(updateEntry.duration);
+    if (typeof durationMs !== "number") {
+      return { error: durationMs.error };
+    }
+    return { id, updateEntry: { entryId: updateEntry.entryId, durationMs } };
+  }
+
+  if (deleteEntry !== undefined) {
+    return { id, deleteEntry };
+  }
+
+  return { error: TIME_ADJUST_ACTION_MESSAGE };
 }
 
 export function parseTicketReportInput(value: unknown): TicketReportInput | { error: string } {

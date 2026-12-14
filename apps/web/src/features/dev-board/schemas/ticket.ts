@@ -168,6 +168,28 @@ export const ticketTimeAdjustSchema = z.discriminatedUnion("action", [
     action: z.literal("set_total"),
     durationMs: z.number().int().min(0),
   }),
+  z.object({
+    ticketId: z.uuid(),
+    action: z.literal("add_entry"),
+    durationMs: z.number().int().min(1, "Duration must be greater than zero."),
+    endedAt: z.iso
+      .datetime({ offset: true })
+      .refine((value) => Date.parse(value) <= Date.now() + 60_000, {
+        message: "End time cannot be in the future.",
+      })
+      .optional(),
+  }),
+  z.object({
+    ticketId: z.uuid(),
+    action: z.literal("update_entry"),
+    entryId: z.uuid(),
+    durationMs: z.number().int().min(0),
+  }),
+  z.object({
+    ticketId: z.uuid(),
+    action: z.literal("delete_entry"),
+    entryId: z.uuid(),
+  }),
 ]);
 
 export type TicketTimeAdjustInput = z.infer<typeof ticketTimeAdjustSchema>;
@@ -178,3 +200,28 @@ export const ticketTimeFormSchema = z.object({
 });
 
 export type TicketTimeFormValues = z.infer<typeof ticketTimeFormSchema>;
+
+export const manualTimeFormSchema = z
+  .object({
+    hours: z.number().int().min(0),
+    minutes: z.number().int().min(0),
+    date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be a valid YYYY-MM-DD date.")
+      .optional(),
+  })
+  .refine((value) => value.hours * 60 + value.minutes > 0, {
+    message: "Duration must be greater than zero.",
+    path: ["minutes"],
+  })
+  .refine(
+    (value) => {
+      if (!value.date) return true;
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      return value.date <= today;
+    },
+    { message: "Date cannot be in the future.", path: ["date"] },
+  );
+
+export type ManualTimeFormValues = z.infer<typeof manualTimeFormSchema>;

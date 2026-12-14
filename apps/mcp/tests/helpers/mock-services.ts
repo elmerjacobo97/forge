@@ -6,6 +6,7 @@ import type {
   Ticket,
   TicketComment,
   TicketEvent,
+  TicketTimeEntry,
 } from "@forge/core";
 import type { ForgeServices } from "../../src/services.js";
 
@@ -23,6 +24,7 @@ export interface MockServices {
     pauseTimer: Mock;
     resumeTimer: Mock;
     adjustTime: Mock;
+    listTimeEntries: Mock;
     delete: Mock;
   };
   activity: { listEvents: Mock; listCommentsInRange: Mock };
@@ -46,6 +48,7 @@ export function createMockServices(): MockServices {
       pauseTimer: vi.fn(),
       resumeTimer: vi.fn(),
       adjustTime: vi.fn(),
+      listTimeEntries: vi.fn(),
     },
     activity: { listEvents: vi.fn(), listCommentsInRange: vi.fn() },
     resources: {
@@ -99,6 +102,17 @@ export function ticket(id: string, overrides: Partial<Ticket> = {}): Ticket {
 
 export function comment(id: string, ticketId: string, createdAt: string): TicketComment {
   return { id, ticketId, author: "agent", body: `comment ${id}`, createdAt };
+}
+
+export function timeEntry(id: string, overrides: Partial<TicketTimeEntry> = {}): TicketTimeEntry {
+  return {
+    id,
+    ticketId: "t1",
+    startedAt: "2026-09-01T10:00:00.000Z",
+    endedAt: "2026-09-01T10:30:00.000Z",
+    durationMs: 1_800_000,
+    ...overrides,
+  };
 }
 
 export function resource(id: string, overrides: Partial<Resource> = {}): Resource {

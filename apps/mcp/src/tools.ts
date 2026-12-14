@@ -24,6 +24,7 @@ import type {
   Ticket,
   TicketComment,
   TicketCreateInput,
+  TicketTimeEntry,
   TicketUpdateInput,
 } from "@forge/core";
 import type { ForgeServices } from "./services.js";
@@ -264,6 +265,9 @@ export function createToolHandlers(services: ForgeServices) {
     resumeTicket: ({ ticketId }: { ticketId: string }): Promise<Ticket> =>
       services.board.resumeTimer(ticketId),
 
+    listTicketTimeEntries: ({ ticketId }: { ticketId: string }): Promise<TicketTimeEntry[]> =>
+      services.board.listTimeEntries(ticketId),
+
     adjustTicketTime: async ({
       ticketId,
       ...fields
@@ -274,6 +278,11 @@ export function createToolHandlers(services: ForgeServices) {
       removeLast?: boolean;
       stopAt?: string;
       stopWith?: string;
+      add?: string;
+      date?: string;
+      endedAt?: string;
+      updateEntry?: { entryId: string; duration: string };
+      deleteEntry?: string;
     }): Promise<Ticket> => {
       const input = parseTicketTimeAdjustInput({
         id: ticketId,

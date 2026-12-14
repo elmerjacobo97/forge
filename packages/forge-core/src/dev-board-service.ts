@@ -12,6 +12,7 @@ import type {
   TicketCreateInput,
   TicketMoveInput,
   TicketTimeAdjustInput,
+  TicketTimeEntry,
   TicketUpdateInput,
 } from "./types.js";
 
@@ -133,6 +134,17 @@ export function mapRowToTicketComment(value: unknown): TicketComment {
   };
 }
 
+export function mapRowToTicketTimeEntry(value: unknown): TicketTimeEntry {
+  const row = asRecord(value, "ticket time entry row");
+  return {
+    id: stringField(row, "id", "ticket time entry row"),
+    ticketId: stringField(row, "ticket_id", "ticket time entry row"),
+    startedAt: stringField(row, "started_at", "ticket time entry row"),
+    endedAt: stringField(row, "ended_at", "ticket time entry row"),
+    durationMs: numberField(row, "duration_ms"),
+  };
+}
+
 function compareCandidates(a: Ticket, b: Ticket): number {
   const rank = { high: 0, med: 1, low: 2 };
   const byPriority = rank[a.priority] - rank[b.priority];
@@ -219,6 +231,19 @@ export function createDevBoardService({ client }: DevBoardServiceDeps) {
     return asRows(data, "ticket comment list").map(mapRowToTicketComment);
   }
 
+  async function listTimeEntries(ticketId: string): Promise<TicketTimeEntry[]> {
+    const response = await client
+      .from("dev_board_time_entries")
+      .select("id,ticket_id,started_at,ended_at,duration_ms")
+      .eq("ticket_id", ticketId)
+      .order("started_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(200);
+    throwIfError(response.error, "Failed to list ticket time entries.");
+    const data: unknown = response.data;
+    return asRows(data, "ticket time entry list").map(mapRowToTicketTimeEntry);
+  }
+
   function handoffParams(input: {
     branch?: string;
     prUrl?: string;
@@ -269,6 +294,8 @@ export function createDevBoardService({ client }: DevBoardServiceDeps) {
     get,
 
     listComments,
+
+    listTimeEntries,
 
     async next(options: { projectId?: string } = {}): Promise<NextTicketContext> {
       const projectId = options.projectId;
@@ -392,7 +419,27 @@ export function createDevBoardService({ client }: DevBoardServiceDeps) {
                     p_ended_at: null,
                     p_duration_ms: input.stopWith,
                   }
-                : { p_action: "stop_at", p_ended_at: input.stopAt, p_duration_ms: null };
+                : "add" in input
+                  ? {
+                      p_action: "add_entry",
+                      p_ended_at: input.endedAt ?? null,
+                      p_duration_ms: input.add,
+                    }
+                  : "updateEntry" in input
+                    ? {
+                        p_action: "update_entry",
+                        p_ended_at: null,
+                        p_duration_ms: input.updateEntry.durationMs,
+                        p_entry_id: input.updateEntry.entryId,
+                      }
+                    : "deleteEntry" in input
+                      ? {
+                          p_action: "delete_entry",
+                          p_ended_at: null,
+                          p_duration_ms: null,
+                          p_entry_id: input.deleteEntry,
+                        }
+                      : { p_action: "stop_at", p_ended_at: input.stopAt, p_duration_ms: null };
 
       return ticketRpc(
         "adjust_dev_board_ticket_time",

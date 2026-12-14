@@ -277,19 +277,43 @@ export const devBoardService = {
 
   async adjustTicketTime(input: TicketTimeAdjustInput): Promise<Ticket> {
     const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase.rpc("adjust_dev_board_ticket_time", {
+    const params: Record<string, unknown> = {
       p_ticket_id: input.ticketId,
       p_action: input.action,
-      p_ended_at: input.action === "stop_at" ? input.endedAt : null,
+      p_ended_at:
+        input.action === "stop_at"
+          ? input.endedAt
+          : input.action === "add_entry"
+            ? (input.endedAt ?? null)
+            : null,
       p_duration_ms:
         input.action === "set_last_duration" ||
         input.action === "set_total" ||
-        input.action === "stop_with_duration"
+        input.action === "stop_with_duration" ||
+        input.action === "add_entry" ||
+        input.action === "update_entry"
           ? input.durationMs
           : null,
-    });
+    };
+    if (input.action === "update_entry" || input.action === "delete_entry") {
+      params.p_entry_id = input.entryId;
+    }
+    const { data, error } = await supabase.rpc("adjust_dev_board_ticket_time", params);
     if (error) throw failure(error, "Failed to adjust ticket time.");
     return rpcTicket(data);
+  },
+
+  async listTimeEntries(ticketId: string): Promise<TimeEntry[]> {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("dev_board_time_entries")
+      .select(TIME_ENTRY_COLUMNS)
+      .eq("ticket_id", ticketId)
+      .order("started_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(200);
+    if (error) throw failure(error, "Failed to load ticket time entries.");
+    return timeEntryRowSchema.array().parse(data).map(toTimeEntry);
   },
 
   async lastTimeEntry(ticketId: string): Promise<TimeEntry | null> {

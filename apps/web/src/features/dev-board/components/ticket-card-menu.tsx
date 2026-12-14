@@ -68,7 +68,7 @@ export function TicketCardMenu({
           <Button
             size="icon-sm"
             variant="ghost"
-            className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 data-[state=open]:opacity-100"
+            className="absolute top-1 right-1 opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 data-[state=open]:opacity-100"
             aria-label="Ticket actions"
           />
         }
@@ -154,16 +154,14 @@ export function TicketCardMenu({
             )}
           </DropdownMenuItem>
         )}
-        {(timerActive || ticket.totalElapsedMs > 0) && (
-          <DropdownMenuItem onClick={() => onAdjust(ticket)}>
-            <HugeiconsIcon
-              icon={Clock01Icon}
-              strokeWidth={2}
-              className="size-3"
-            />
-            Adjust time
-          </DropdownMenuItem>
-        )}
+        <DropdownMenuItem onClick={() => onAdjust(ticket)}>
+          <HugeiconsIcon
+            icon={Clock01Icon}
+            strokeWidth={2}
+            className="size-3"
+          />
+          Adjust time
+        </DropdownMenuItem>
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>Move to</DropdownMenuSubTrigger>
           <DropdownMenuSubContent>

@@ -438,6 +438,101 @@ describe("devBoardService.adjustTicketTime", () => {
       devBoardService.adjustTicketTime({ ticketId: "ticket-1", action: "delete_last" }),
     ).rejects.toThrow("boom");
   });
+
+  it("sends add_entry, update_entry, and delete_entry payloads including p_entry_id", async () => {
+    database.rpc.mockResolvedValue({ data: ticketRow, error: null });
+
+    await devBoardService.adjustTicketTime({
+      ticketId: "ticket-1",
+      action: "add_entry",
+      durationMs: 2_700_000,
+    });
+    await devBoardService.adjustTicketTime({
+      ticketId: "ticket-1",
+      action: "add_entry",
+      durationMs: 3_600_000,
+      endedAt: "2026-12-13T23:59:59.000Z",
+    });
+    await devBoardService.adjustTicketTime({
+      ticketId: "ticket-1",
+      action: "update_entry",
+      entryId: "entry-2",
+      durationMs: 5_400_000,
+    });
+    await devBoardService.adjustTicketTime({
+      ticketId: "ticket-1",
+      action: "delete_entry",
+      entryId: "entry-2",
+    });
+
+    expect(database.rpc).toHaveBeenNthCalledWith(1, "adjust_dev_board_ticket_time", {
+      p_ticket_id: "ticket-1",
+      p_action: "add_entry",
+      p_ended_at: null,
+      p_duration_ms: 2_700_000,
+    });
+    expect(database.rpc).toHaveBeenNthCalledWith(2, "adjust_dev_board_ticket_time", {
+      p_ticket_id: "ticket-1",
+      p_action: "add_entry",
+      p_ended_at: "2026-12-13T23:59:59.000Z",
+      p_duration_ms: 3_600_000,
+    });
+    expect(database.rpc).toHaveBeenNthCalledWith(3, "adjust_dev_board_ticket_time", {
+      p_ticket_id: "ticket-1",
+      p_action: "update_entry",
+      p_ended_at: null,
+      p_duration_ms: 5_400_000,
+      p_entry_id: "entry-2",
+    });
+    expect(database.rpc).toHaveBeenNthCalledWith(4, "adjust_dev_board_ticket_time", {
+      p_ticket_id: "ticket-1",
+      p_action: "delete_entry",
+      p_ended_at: null,
+      p_duration_ms: null,
+      p_entry_id: "entry-2",
+    });
+  });
+});
+
+describe("devBoardService.listTimeEntries", () => {
+  it("returns entries ordered newest first with a 200-row limit", async () => {
+    const entries = createQueryMock({
+      data: [
+        {
+          id: "entry-2",
+          ticket_id: "ticket-1",
+          started_at: "2026-12-14T10:00:00.000Z",
+          ended_at: "2026-12-14T10:45:00.000Z",
+          duration_ms: 2_700_000,
+        },
+      ],
+      error: null,
+    });
+    database.from.mockReturnValue(entries);
+
+    const result = await devBoardService.listTimeEntries("ticket-1");
+
+    expect(entries.eq).toHaveBeenCalledWith("ticket_id", "ticket-1");
+    expect(entries.order).toHaveBeenNthCalledWith(1, "started_at", { ascending: false });
+    expect(entries.order).toHaveBeenNthCalledWith(2, "id", { ascending: false });
+    expect(entries.limit).toHaveBeenCalledWith(200);
+    expect(result).toEqual([
+      {
+        id: "entry-2",
+        ticketId: "ticket-1",
+        startedAt: "2026-12-14T10:00:00.000Z",
+        endedAt: "2026-12-14T10:45:00.000Z",
+        durationMs: 2_700_000,
+      },
+    ]);
+  });
+
+  it("surfaces query failures", async () => {
+    const entries = createQueryMock({ data: null, error: { message: "boom" } });
+    database.from.mockReturnValue(entries);
+
+    await expect(devBoardService.listTimeEntries("ticket-1")).rejects.toThrow("boom");
+  });
 });
 
 describe("devBoardService.lastTimeEntry", () => {

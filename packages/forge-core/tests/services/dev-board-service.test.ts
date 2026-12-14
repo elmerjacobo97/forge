@@ -631,4 +631,116 @@ describe("adjustTime", () => {
       createDevBoardService({ client }).adjustTime({ id: "ticket-1", removeLast: true }),
     ).rejects.toThrow("Ticket has no time entries");
   });
+
+  it("sends add_entry with duration and optional endedAt", async () => {
+    const { client, rpcCalls } = createDevBoardMockClient({
+      rpc: () => ({ data: ticketRow({ id: "ticket-1", total_elapsed_ms: 2_700_000 }), error: null }),
+    });
+    const service = createDevBoardService({ client });
+
+    await service.adjustTime({ id: "ticket-1", add: 2_700_000 });
+    expect(rpcCalls[0].params).toEqual({
+      p_ticket_id: "ticket-1",
+      p_action: "add_entry",
+      p_ended_at: null,
+      p_duration_ms: 2_700_000,
+    });
+
+    await service.adjustTime({
+      id: "ticket-1",
+      add: 3_600_000,
+      endedAt: "2026-12-13T23:59:59.000Z",
+    });
+    expect(rpcCalls[1].params).toEqual({
+      p_ticket_id: "ticket-1",
+      p_action: "add_entry",
+      p_ended_at: "2026-12-13T23:59:59.000Z",
+      p_duration_ms: 3_600_000,
+    });
+  });
+
+  it("sends update_entry and delete_entry with p_entry_id", async () => {
+    const { client, rpcCalls } = createDevBoardMockClient({
+      rpc: () => ({ data: ticketRow({ id: "ticket-1" }), error: null }),
+    });
+    const service = createDevBoardService({ client });
+
+    await service.adjustTime({
+      id: "ticket-1",
+      updateEntry: { entryId: "entry-2", durationMs: 5_400_000 },
+    });
+    expect(rpcCalls[0].params).toEqual({
+      p_ticket_id: "ticket-1",
+      p_action: "update_entry",
+      p_ended_at: null,
+      p_duration_ms: 5_400_000,
+      p_entry_id: "entry-2",
+    });
+
+    await service.adjustTime({ id: "ticket-1", deleteEntry: "entry-2" });
+    expect(rpcCalls[1].params).toEqual({
+      p_ticket_id: "ticket-1",
+      p_action: "delete_entry",
+      p_ended_at: null,
+      p_duration_ms: null,
+      p_entry_id: "entry-2",
+    });
+  });
+});
+
+describe("listTimeEntries", () => {
+  it("lists ticket time entries ordered newest first with a 200-row limit", async () => {
+    const { client, calls } = createDevBoardMockClient({
+      timeEntries: [
+        {
+          id: "entry-2",
+          ticket_id: "ticket-1",
+          started_at: "2026-12-14T10:00:00.000Z",
+          ended_at: "2026-12-14T10:45:00.000Z",
+          duration_ms: 2_700_000,
+        },
+        {
+          id: "entry-1",
+          ticket_id: "ticket-1",
+          started_at: "2026-12-13T09:00:00.000Z",
+          ended_at: "2026-12-13T10:00:00.000Z",
+          duration_ms: 3_600_000,
+        },
+        {
+          id: "entry-other",
+          ticket_id: "ticket-2",
+          started_at: "2026-12-14T11:00:00.000Z",
+          ended_at: "2026-12-14T11:30:00.000Z",
+          duration_ms: 1_800_000,
+        },
+      ],
+    });
+
+    const entries = await createDevBoardService({ client }).listTimeEntries("ticket-1");
+
+    expect(entries).toEqual([
+      {
+        id: "entry-2",
+        ticketId: "ticket-1",
+        startedAt: "2026-12-14T10:00:00.000Z",
+        endedAt: "2026-12-14T10:45:00.000Z",
+        durationMs: 2_700_000,
+      },
+      {
+        id: "entry-1",
+        ticketId: "ticket-1",
+        startedAt: "2026-12-13T09:00:00.000Z",
+        endedAt: "2026-12-13T10:00:00.000Z",
+        durationMs: 3_600_000,
+      },
+    ]);
+    expect(hasCall(calls, "dev_board_time_entries", "eq", ["ticket_id", "ticket-1"])).toBe(true);
+    expect(
+      hasCall(calls, "dev_board_time_entries", "order", ["started_at", { ascending: false }]),
+    ).toBe(true);
+    expect(hasCall(calls, "dev_board_time_entries", "order", ["id", { ascending: false }])).toBe(
+      true,
+    );
+    expect(hasCall(calls, "dev_board_time_entries", "limit", [200])).toBe(true);
+  });
 });

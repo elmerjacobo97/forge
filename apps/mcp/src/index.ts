@@ -17,6 +17,7 @@ import {
   getTicketInput,
   listNotesInput,
   listResourcesInput,
+  listTicketTimeEntriesInput,
   listTicketsInput,
   moveTicketInput,
   nextTicketInput,
@@ -201,10 +202,20 @@ export class ForgeMcp extends McpAgent<Env> {
     );
 
     this.server.registerTool(
+      "forge_list_ticket_time_entries",
+      {
+        description:
+          "List a ticket's time sessions, newest first. Each entry has id (entryId), startedAt, endedAt, and durationMs. Use the entry id with forge_adjust_ticket_time updateEntry or deleteEntry.",
+        inputSchema: listTicketTimeEntriesInput,
+      },
+      (args) => run((handlers) => handlers.listTicketTimeEntries(args)),
+    );
+
+    this.server.registerTool(
       "forge_adjust_ticket_time",
       {
         description:
-          "Fix logged time on a ticket. Provide exactly one of: set (rewrite the last closed session), setTotal (set the logged total; only when the ticket has no time entries), removeLast (delete the last closed session, true), stopAt (stop the running session at 'now' or an ISO 8601 time), stopWith (stop the running session now, logging that duration even when longer than the elapsed time; the session start moves back). Durations need a unit, like 30m, 90m, 1h30m, or 2h. Every change adds an audit comment.",
+          "Fix logged time on a ticket. Provide exactly one of: set (rewrite the last closed session), setTotal (set the logged total; only when the ticket has no time entries), removeLast (delete the last closed session, true), stopAt (stop the running session at 'now' or an ISO 8601 time), stopWith (stop the running session now, logging that duration even when longer than the elapsed time; the session start moves back), add (log a manual session in any column, even from 0m; optional date YYYY-MM-DD or endedAt ISO 8601, never in the future; defaults to now), updateEntry ({ entryId, duration } to rewrite one session by id; 0m removes it), deleteEntry (delete one session by id). Durations need a unit, like 0m, 30m, 90m, 1h30m, or 2h. Get entry ids from forge_list_ticket_time_entries. Every change adds an audit comment.",
         inputSchema: adjustTicketTimeInput,
       },
       (args) => run((handlers) => handlers.adjustTicketTime(args)),

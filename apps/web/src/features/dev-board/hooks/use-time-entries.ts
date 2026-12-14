@@ -2,19 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { getLastTimeEntryAction } from "../actions";
+import { getTimeEntriesAction } from "../actions";
 import type { TimeEntry } from "../types/analytics";
 
-interface LastTimeEntryState {
+interface TimeEntriesState {
   ticketId: string | null;
-  entry: TimeEntry | null;
+  entries: TimeEntry[];
   error: string | null;
 }
 
-export function useLastTimeEntry(ticketId: string | null, enabled: boolean) {
-  const [state, setState] = useState<LastTimeEntryState>({
+export function useTimeEntries(ticketId: string | null, enabled: boolean) {
+  const [state, setState] = useState<TimeEntriesState>({
     ticketId: null,
-    entry: null,
+    entries: [],
     error: null,
   });
   const requestRef = useRef(0);
@@ -25,20 +25,20 @@ export function useLastTimeEntry(ticketId: string | null, enabled: boolean) {
     const activeId = ticketId;
     const requestId = ++requestRef.current;
 
-    getLastTimeEntryAction(activeId)
+    getTimeEntriesAction(activeId)
       .then((result) => {
         if (requestRef.current !== requestId) return;
         if (!result.ok) {
-          setState({ ticketId: activeId, entry: null, error: result.message });
+          setState({ ticketId: activeId, entries: [], error: result.message });
           return;
         }
-        setState({ ticketId: activeId, entry: result.data, error: null });
+        setState({ ticketId: activeId, entries: result.data, error: null });
       })
       .catch((error: unknown) => {
         if (requestRef.current !== requestId) return;
         setState({
           ticketId: activeId,
-          entry: null,
+          entries: [],
           error: error instanceof Error ? error.message : "Failed to load ticket time.",
         });
       });
@@ -49,13 +49,14 @@ export function useLastTimeEntry(ticketId: string | null, enabled: boolean) {
   }, [load]);
 
   if (!ticketId || !enabled) {
-    return { entry: null, isLoading: false, error: null };
+    return { entries: [] as TimeEntry[], isLoading: false, error: null, refresh: load };
   }
 
   const isCurrent = state.ticketId === ticketId;
   return {
-    entry: isCurrent ? state.entry : null,
+    entries: isCurrent ? state.entries : ([] as TimeEntry[]),
     isLoading: !isCurrent,
     error: isCurrent ? state.error : null,
+    refresh: load,
   };
 }
