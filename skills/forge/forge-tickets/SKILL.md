@@ -1,10 +1,10 @@
 ---
 name: forge-tickets
-description: "Use when managing Forge Dev Board tickets with forge-cli: create, list, get, update, delete, move, next, comment, work a ticket by id, move a card, pick the next pending ticket, leave handoff comments, open a board ticket while a spec is written, or annotate a spec's groups on the board."
+description: "Use when managing Forge Dev Board tickets with forge-cli: create, list, get, update, delete, move, next, comment, work a ticket by id, move a card, pick the next pending ticket, leave handoff comments, list or edit logged time sessions, open a board ticket while a spec is written, or annotate a spec's groups on the board."
 license: MIT
 metadata:
   author: elmerjacobo97
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Forge Dev Board tickets (`forge-cli`)
@@ -38,6 +38,7 @@ MCP `create`/`get`/`update`/`move` results include `forgeUrl` (opens the ticket 
 | Move / handoff | `ticket move <id> --column ...`                         | `forge_move_ticket`                                                                                           |
 | Edit fields    | `ticket update` (includes title, description, priority) | `forge_update_ticket` (only branch, prUrl, responsible, planning fields; not title, description, or priority) |
 | Comment        | `ticket comment --author agent`                         | `forge_add_ticket_comment` (no `author`; use CLI when the handoff must be signed as agent)                    |
+| Time entries   | `ticket time-entries <id>`                              | `forge_list_ticket_time_entries`                                                                              |
 | Adjust time    | `ticket adjust-time`                                    | `forge_adjust_ticket_time`                                                                                    |
 | Pause / resume | `adjust-time --stop-at now` (pause)                     | `forge_pause_ticket` / `forge_resume_ticket`                                                                  |
 | Delete         | `ticket delete <id>`                                    | `forge_delete_ticket`                                                                                         |
@@ -265,6 +266,10 @@ forge-cli ticket adjust-time <id> --set-total 20m # set the logged total (no tim
 forge-cli ticket adjust-time <id> --remove-last  # delete the last closed session
 forge-cli ticket adjust-time <id> --stop-at now  # stop the running session (now = pause)
 forge-cli ticket adjust-time <id> --stop-with 3h # stop now, logging 3h even if longer than elapsed
+forge-cli ticket adjust-time <id> --add 45m      # log a manual session ending now
+forge-cli ticket adjust-time <id> --add 2h --date 2026-09-28        # log it on a past day
+forge-cli ticket adjust-time <id> --update-entry <entryId> 1h30m     # rewrite that session
+forge-cli ticket adjust-time <id> --delete-entry <entryId>           # delete that session
 ```
 
 - Durations require a unit: `30m`, `90m`, `1h30m`, `2h`; `0m` removes the session.
@@ -272,7 +277,20 @@ forge-cli ticket adjust-time <id> --stop-with 3h # stop now, logging 3h even if 
 - `--set-total` sets `total_elapsed_ms` directly and only works when the ticket has no time entries (backfill planning time); later `--set`, `--remove-last` or `--stop-at` recompute the total from entries and drop it.
 - `--stop-at` accepts `now` or an ISO 8601 timestamp and leaves the ticket paused.
 - `--stop-with <duration>` stops the running session now and logs that duration even when it exceeds the elapsed time (the session start moves back). Needs `forge-cli >= 0.12.0`.
+- `--add <duration>` logs a manual session in any column, even from `0m`. `--date <YYYY-MM-DD>` is optional (local day, never in the future; defaults to today) and the session ends at the end of that day.
+- `--update-entry <entryId> <duration>` rewrites one session by id, and `--delete-entry <entryId>` deletes it. `0m` in `--update-entry` also removes the session.
 - Every duration change writes an audit comment on the ticket (backend RPC).
+
+## List time entries
+
+Every session of a ticket, newest first, with its `entryId` (the id `--update-entry` and `--delete-entry` need):
+
+```bash
+forge-cli ticket time-entries <id>
+forge-cli ticket time-entries <id> --json
+```
+
+MCP: `forge_list_ticket_time_entries({ ticketId })` returns the same list (`id`, `startedAt`, `endedAt`, `durationMs`), and `forge_adjust_ticket_time` takes `add` (+ optional `date` or `endedAt`), `updateEntry: { entryId, duration }`, and `deleteEntry` alongside the older actions.
 
 ## Agent ticket loop
 
@@ -409,6 +427,9 @@ forge-cli ticket update <id> --title "New title" --json
 forge-cli ticket move <id> --column review --json
 forge-cli ticket adjust-time <id> --set 1h30m --json
 forge-cli ticket adjust-time <id> --set-total 20m --json
+forge-cli ticket adjust-time <id> --add 45m --date 2026-09-28 --json
+forge-cli ticket adjust-time <id> --update-entry <entryId> 1h30m --json
+forge-cli ticket time-entries <id> --json
 forge-cli ticket comment <id> --body "Notes" --author agent --json
 forge-cli ticket comments <id> --json
 forge-cli ticket report --days 7 --json
@@ -447,6 +468,6 @@ With `--json`, any error prints `{"error":{"message":"..."}}` to stderr and exit
 - Responsible, complexity, Start Date and Due Date are optional and owner-provided. Dates are ISO 8601 with offset, Start Date <= Due Date. Omit a flag to keep a value; use `--clear-*` to clear it. Requires `forge-cli >= 0.11.0` for the planning fields.
 - Columns only: `backlog`, `todo`, `in_progress`, `validation`, `review`, `done`.
 - Priorities only: `low`, `med`, `high`.
-- Do not pause/resume timers via raw `set_dev_board_ticket_timer`, read analytics, reorder with `--position`, move tickets between projects, or cascade-delete events — out of scope for this CLI surface. Time corrections go through `ticket adjust-time` (`--set`, `--set-total`, `--remove-last`, `--stop-at`, `--stop-with`).
+- Do not pause/resume timers via raw `set_dev_board_ticket_timer`, read analytics, reorder with `--position`, move tickets between projects, or cascade-delete events — out of scope for this CLI surface. Time corrections go through `ticket adjust-time` (`--set`, `--set-total`, `--remove-last`, `--stop-at`, `--stop-with`, `--add` + `--date`, `--update-entry`, `--delete-entry`); list session ids with `ticket time-entries <id>`.
 - Projects stay under `forge-cli project` / skill `forge-projects`. Bookmarks stay under `forge-cli bookmark` / skill `forge-bookmarks`.
 - Weekly activity summaries for the Friday meeting: use skill `forge-weekly` (`forge-cli ticket report`). It is read-only; never mix a report with ticket mutations.
