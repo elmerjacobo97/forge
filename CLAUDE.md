@@ -6,19 +6,7 @@ Full project conventions live in `AGENTS.md` — read it, it is authoritative. T
 
 ## Commands
 
-Run from the repo root. Command scope and single-file invocations live in `AGENTS.md`; root scripts live in `package.json`.
-
-- `pnpm dev` — start the Next.js development server
-- `pnpm dev:mcp` — start the MCP Worker locally
-- `pnpm build` — build core, then web and the CLI
-- `pnpm test` — run core, web, CLI, and MCP once
-- `pnpm test:watch` — watch core, web, and CLI in parallel
-- `pnpm test:coverage` — V8 coverage for core, web, and CLI
-- `pnpm lint` / `pnpm lint:fix` — ESLint (flat config at repo root)
-- `pnpm format` / `pnpm format:check` — Prettier (`.prettierrc`)
-- `pnpm doctor` — run React Doctor against the web app
-
-Linting uses ESLint + Prettier (not Biome). Config lives at the workspace root for the monorepo.
+See the root `package.json` for workspace scripts. Command scope and single-file invocations live in `AGENTS.md`.
 
 ## Architecture
 
@@ -26,7 +14,7 @@ Linting uses ESLint + Prettier (not Biome). Config lives at the workspace root f
 
 **Feature-first structure**: `apps/web/src/features/<feature>/` owns each feature's `components/`, `hooks/`, `services/`, `schemas/`, `types/`, `utils/`, and `actions.ts`. Active product features: `dev-board`, `notes`, `resources`, and `auth`. Keep feature logic inside its feature folder unless it is genuinely shared.
 
-**Tests**: web tests are colocated with the module they cover (`<module>.test.ts(x)`), with shared setup in `apps/web/src/test/setup.ts`. CLI-only tests live in `apps/cli/tests/lib/`. Schema and service tests live in `packages/forge-core/tests/`. MCP tests live in `apps/mcp/tests/`.
+**Tests**: web tests are colocated with the module they cover (`<module>.test.ts(x)`), with shared setup in `apps/web/src/test/setup.ts`. CLI-only tests live in `apps/cli/tests/`. Schema and service tests live in `packages/forge-core/tests/`. MCP tests live in `apps/mcp/tests/`.
 
 **Routing**: Next.js App Router under `apps/web/src/app/`. `(auth)` holds login/register and `(authenticated)` performs the server-side session guard. Keep pages thin.
 

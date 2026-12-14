@@ -8,7 +8,7 @@
     "deploy": "wrangler deploy",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "pnpm --filter @forge/core build && tsc --noEmit",
     "cf-typegen": "wrangler types"
   },
   "dependencies": {

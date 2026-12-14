@@ -29,7 +29,8 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "doctor": "pnpm --filter @forge/web run doctor"
+    "doctor": "pnpm --filter @forge/web run doctor",
+    "check": "pnpm build && pnpm test && pnpm lint && pnpm --filter @forge/mcp typecheck && pnpm doctor"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
