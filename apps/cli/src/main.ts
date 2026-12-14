@@ -1,6 +1,4 @@
-import { runIdea } from "./commands/idea.js";
 import { runInit } from "./commands/init.js";
-import { runJournal } from "./commands/journal.js";
 import { runLogin } from "./commands/login.js";
 import { runLogout } from "./commands/logout.js";
 import { runNote } from "./commands/note.js";
@@ -25,10 +23,8 @@ Commands:
   whoami    Show the authenticated user
   resource  Manage developer resources (create|list|get|update|delete)
   bookmark  Alias for resource
-  idea      Manage ideas (create|list|get|update|delete)
   note      Manage notes (add|list|get|update|delete)
-  journal   Weekly journal (week|add|update|delete)
-  project   Manage Dev Board projects (create|list|get|update|delete|map)
+  project   Manage Dev Board projects (create|list|get|update|delete)
   ticket    Manage Dev Board tickets (create|list|get|update|delete|move|next|comment|comments|report)
 
 Options:
@@ -70,14 +66,8 @@ async function main(argv: string[]): Promise<void> {
     case "resource":
       await runResource(rest);
       return;
-    case "idea":
-      await runIdea(rest);
-      return;
     case "note":
       await runNote(rest);
-      return;
-    case "journal":
-      await runJournal(rest);
       return;
     case "project":
       await runProject(rest);

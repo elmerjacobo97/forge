@@ -1,6 +1,6 @@
 # `@codigoconelmer/forge-cli` (`forge-cli`)
 
-Node CLI for Forge resources, ideas, notes, and Dev Board against the linked Forge Supabase project.
+Node CLI for Forge resources, notes, and Dev Board against the linked Forge Supabase project.
 
 npm package: **`@codigoconelmer/forge-cli`**. Binary name is **`forge-cli`** (not `forge`) to avoid clashing with Laravel Forge CLI / Herd.
 
@@ -134,31 +134,6 @@ Resources use categories `docs` | `git` | `tool` | `article` | `other`.
 Both commands access the same Supabase `resources` rows shown in web `/resources`.
 `--json` applies to `create|list|get|update|delete`.
 
-## Ideas
-
-```bash
-forge-cli idea create \
-  --title "Coffee meetup app" \
-  --content "Join strangers for coffee at local cafés" \
-  --category mobile \
-  --tags social,local \
-  --links https://example.com/inspiration
-
-forge-cli idea list
-forge-cli idea list --json
-forge-cli idea list --limit 10 --offset 10
-forge-cli idea get <id> --json
-forge-cli idea update <id> --status building
-forge-cli idea update <id> --links ""     # clears the links array
-forge-cli idea delete <id>
-```
-
-Statuses: `seed` | `exploring` | `building` | `parked` | `shipped` (default
-`seed`). Categories: `app` | `web` | `mobile` | `business` | `other` (default
-`other`). `--links` takes up to 10 comma-separated URLs. Ideas sync to the
-Supabase `ideas` table (same as the web `/ideas` tool). `--json` applies to
-`create|list|get|update|delete`.
-
 ## Notes
 
 ```bash
@@ -175,19 +150,6 @@ forge-cli note update <id> --tags ""      # clears the tags
 forge-cli note update <id> --clear-project
 forge-cli note delete <id>
 ```
-
-## Journal
-
-```bash
-forge-cli journal week                          # current week, Monday to Sunday
-forge-cli journal week --week 2026-11-09 --project-id <id> --json
-forge-cli journal add --kind meeting --body "Sync with the client" --date 2026-11-10
-forge-cli journal update <id> --body "Sync with the client and design"
-forge-cli journal update <id> --clear-project
-forge-cli journal delete <id>
-```
-
-`--kind` is `meeting`, `task` or `other`. The week uses `FORGE_TIME_ZONE` (default `America/Lima`) to decide which day a meeting or ticket event falls on; `--time-zone` overrides it.
 
 `--content` is markdown. Tags are stored lowercase. `list --q` searches title,
 content and exact tag. Notes sync to the Supabase `notes` table (same as the web
@@ -208,25 +170,6 @@ forge-cli project delete <id>
 `--name` is required on create (1-80). `--description` defaults to `""` (max
 2000). Delete uses `delete_empty_dev_board_project` and fails if tickets remain.
 `--json` applies to `create|list|get|update|delete`.
-
-### Project map
-
-Modules and step-by-step flows of a project, written by an agent and read in the
-web at `/dev-board/<projectId>/flows`.
-
-```bash
-forge-cli project map get <projectId>
-forge-cli project map module set <projectId> dev-board --name "Dev Board" --depends-on auth
-forge-cli project map module delete <projectId> dev-board
-forge-cli project map flow get <projectId> create-project
-forge-cli project map flow set <projectId> --file flow.json
-forge-cli project map flow delete <projectId> create-project
-```
-
-`flow set` reads the flow from a JSON file (`moduleSlug`, `slug`, `title`,
-`summary?`, `commit?`, `steps` with 1-20 items). An invalid file fails before
-calling the service. `--json` applies to every `map` command. The skill
-`skills/forge/forge-flows/SKILL.md` explains how an agent generates flows.
 
 ## Dev Board tickets
 

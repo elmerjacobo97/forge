@@ -2,15 +2,13 @@ import {
   createActivityService,
   createDevBoardService,
   createForgeClient,
-  createJournalService,
   createNotesService,
-  createProjectMapService,
   createProjectsService,
   createResourcesService,
 } from "@forge/core";
 import type { ForgeConfig } from "@forge/core";
 
-export function createForgeServices(config: ForgeConfig, accessToken: string, timeZone: string) {
+export function createForgeServices(config: ForgeConfig, accessToken: string) {
   const client = createForgeClient(config, accessToken);
   return {
     projects: createProjectsService({ client }),
@@ -18,8 +16,6 @@ export function createForgeServices(config: ForgeConfig, accessToken: string, ti
     activity: createActivityService({ client }),
     resources: createResourcesService({ client }),
     notes: createNotesService({ client }),
-    journal: createJournalService({ client, timeZone }),
-    projectMap: createProjectMapService({ client }),
   };
 }
 

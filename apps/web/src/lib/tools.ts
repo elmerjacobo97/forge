@@ -1,13 +1,8 @@
 import type { IconSvgElement } from "@hugeicons/react";
 import {
-  Activity01Icon,
   Bookmark01Icon,
-  BookOpen01Icon,
-  Calendar03Icon,
-  Idea01Icon,
   LayoutThreeColumnIcon,
   Note01Icon,
-  WebhookIcon,
 } from "@hugeicons/core-free-icons";
 
 export interface ToolDef {
@@ -30,30 +25,6 @@ export const tools: ToolDef[] = [
     category: "Productivity",
   },
   {
-    id: "meetings",
-    path: "/meetings",
-    name: "Meetings",
-    description: "Keep meeting notes and decisions together",
-    icon: Calendar03Icon,
-    category: "Productivity",
-  },
-  {
-    id: "ideas",
-    path: "/ideas",
-    name: "Ideas",
-    description: "Capture and track product, app, and business ideas",
-    icon: Idea01Icon,
-    category: "Productivity",
-  },
-  {
-    id: "journal",
-    path: "/journal",
-    name: "Journal",
-    description: "Weekly log of entries, meetings, and ticket activity",
-    icon: BookOpen01Icon,
-    category: "Productivity",
-  },
-  {
     id: "notes",
     path: "/notes",
     name: "Notes",
@@ -68,22 +39,6 @@ export const tools: ToolDef[] = [
     description: "Save and organize developer links and references",
     icon: Bookmark01Icon,
     category: "Resources",
-  },
-  {
-    id: "webhook-inspector",
-    path: "/webhook-inspector",
-    name: "Webhook Inspector",
-    description: "Create temporary URLs that capture and inspect incoming HTTP requests",
-    icon: WebhookIcon,
-    category: "Network",
-  },
-  {
-    id: "uptime-monitor",
-    path: "/uptime-monitor",
-    name: "Uptime Monitor",
-    description: "Monitor your URLs with scheduled HTTP checks and Telegram alerts",
-    icon: Activity01Icon,
-    category: "Network",
   },
 ];
 

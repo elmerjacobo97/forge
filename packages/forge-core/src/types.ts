@@ -222,36 +222,6 @@ export type ResourceListOptions = ListOptions & {
   category?: ResourceCategory;
 };
 
-export const IDEA_STATUSES = ["seed", "exploring", "building", "parked", "shipped"] as const;
-
-export type IdeaStatus = (typeof IDEA_STATUSES)[number];
-
-export const IDEA_CATEGORIES = ["app", "web", "mobile", "business", "other"] as const;
-
-export type IdeaCategory = (typeof IDEA_CATEGORIES)[number];
-
-export type Idea = {
-  id: string;
-  title: string;
-  content: string;
-  status: IdeaStatus;
-  category: IdeaCategory;
-  tags: string[];
-  links: string[];
-  createdAt: string;
-};
-
-export type IdeaCreateInput = {
-  title: string;
-  content: string;
-  status: IdeaStatus;
-  category: IdeaCategory;
-  tags: string[];
-  links: string[];
-};
-
-export type IdeaUpdateInput = Partial<IdeaCreateInput>;
-
 export type Note = {
   id: string;
   title: string;
@@ -277,101 +247,7 @@ export type NoteListOptions = ListOptions & {
   projectId?: string;
 };
 
-export const JOURNAL_KINDS = ["meeting", "task", "other"] as const;
-export type JournalKind = (typeof JOURNAL_KINDS)[number];
-
-export type JournalEntry = {
-  id: string;
-  entryDate: string;
-  kind: JournalKind;
-  body: string;
-  projectId: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type JournalEntryCreateInput = {
-  entryDate?: string;
-  kind: JournalKind;
-  body: string;
-  projectId?: string | null;
-};
-
-export type JournalEntryUpdateInput = Partial<JournalEntryCreateInput>;
-
-export type WeekLogInput = {
-  weekStart: string;
-  timeZone?: string;
-  projectId?: string;
-};
-
-export type WeekLogMeeting = {
-  id: string;
-  title: string;
-  meetingAt: string;
-  project: { id: string; name: string } | null;
-};
-
-export type WeekLogDay = {
-  date: string;
-  entries: JournalEntry[];
-  meetings: WeekLogMeeting[];
-  tickets: ActivityTicket[];
-};
-
-export type WeekLog = {
-  weekStart: string;
-  weekEnd: string;
-  days: WeekLogDay[];
-};
-
 export type ListOptions = {
   limit?: number;
   offset?: number;
-};
-
-export type FlowStepKind = "page" | "ui" | "action" | "service" | "db" | "command" | "tool";
-
-export type ProjectFlowStep = {
-  kind: FlowStepKind;
-  label: string;
-  symbol?: string;
-  file?: string;
-  line?: number;
-  input?: string;
-  output?: string;
-  inferred: boolean;
-};
-
-export type ProjectModule = {
-  id: string;
-  projectId: string;
-  slug: string;
-  name: string;
-  description: string;
-  dependsOn: string[];
-  updatedAt: string;
-};
-
-export type ProjectModuleUpsertInput = Omit<ProjectModule, "id" | "projectId" | "updatedAt">;
-
-export type ProjectFlow = {
-  id: string;
-  projectId: string;
-  moduleSlug: string;
-  slug: string;
-  title: string;
-  summary: string;
-  steps: ProjectFlowStep[];
-  commit: string | null;
-  updatedAt: string;
-};
-
-export type ProjectFlowUpsertInput = Omit<ProjectFlow, "id" | "projectId" | "updatedAt">;
-
-export type ProjectFlowSummary = Omit<ProjectFlow, "steps"> & { stepCount: number };
-
-export type ProjectMap = {
-  modules: ProjectModule[];
-  flows: ProjectFlowSummary[];
 };

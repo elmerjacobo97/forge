@@ -6,12 +6,8 @@ import { supabaseEnv } from "@/lib/supabase/config";
 const protectedPathPrefixes = [
   "/bookmarks",
   "/dev-board",
-  "/ideas",
-  "/meetings",
   "/notes",
   "/resources",
-  "/uptime-monitor",
-  "/webhook-inspector",
 ] as const;
 
 function isProtectedPath(pathname: string): boolean {

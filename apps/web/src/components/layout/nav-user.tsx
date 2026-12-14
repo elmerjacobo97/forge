@@ -1,21 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Logout01Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
+import { Logout01Icon, Settings01Icon, User03Icon } from "@hugeicons/core-free-icons";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar";
 
 interface NavUserProps {
   user: {
@@ -37,61 +36,86 @@ function initials(name: string) {
 }
 
 export function NavUser({ user, pending = false, onSignOut }: NavUserProps) {
-  const { isMobile } = useSidebar();
   const label = initials(user.name);
 
   return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <SidebarMenuButton
-                size="lg"
-                className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-              />
-            }
-          >
-            <Avatar className="size-8 rounded-lg after:rounded-lg">
-              {user.avatarUrl ? (
-                <AvatarImage
-                  src={user.avatarUrl}
-                  alt=""
-                  className="rounded-lg"
-                />
-              ) : null}
-              <AvatarFallback className="rounded-lg">{label}</AvatarFallback>
-            </Avatar>
-            <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-medium">{user.name}</span>
-              <span className="truncate text-xs">{user.email}</span>
-            </div>
-            <HugeiconsIcon
-              icon={UnfoldMoreIcon}
-              strokeWidth={2}
-              className="ml-auto group-data-[collapsible=icon]:hidden"
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="rounded-full p-0"
+            aria-label={`Account menu for ${user.name}`}
+          />
+        }
+      >
+        <Avatar className="size-7 rounded-full">
+          {user.avatarUrl ? (
+            <AvatarImage
+              src={user.avatarUrl}
+              alt={user.name}
             />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            className="w-fit"
-            side={isMobile ? "bottom" : "right"}
-            align="end"
-            sideOffset={4}
-          >
-            <DropdownMenuItem
-              variant="destructive"
-              onClick={onSignOut}
-              disabled={pending}
-            >
-              <HugeiconsIcon
-                icon={Logout01Icon}
-                strokeWidth={2}
-              />
-              Log out
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </SidebarMenuItem>
-    </SidebarMenu>
+          ) : null}
+          <AvatarFallback className="text-xs">{label}</AvatarFallback>
+        </Avatar>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        className="w-56"
+        align="end"
+        sideOffset={8}
+      >
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="font-normal">
+            <div className="flex items-center gap-2.5 py-0.5">
+              <Avatar className="size-8 rounded-full">
+                {user.avatarUrl ? (
+                  <AvatarImage
+                    src={user.avatarUrl}
+                    alt=""
+                  />
+                ) : null}
+                <AvatarFallback className="text-xs">{label}</AvatarFallback>
+              </Avatar>
+              <div className="grid min-w-0 flex-1 text-left leading-tight">
+                <span className="truncate text-sm font-medium text-foreground">{user.name}</span>
+                <span className="truncate font-mono text-[11px] text-muted-foreground">
+                  {user.email}
+                </span>
+              </div>
+            </div>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuItem render={<Link href="/profile" />}>
+            <HugeiconsIcon
+              icon={User03Icon}
+              strokeWidth={2}
+            />
+            Profile
+          </DropdownMenuItem>
+          <DropdownMenuItem render={<Link href="/settings" />}>
+            <HugeiconsIcon
+              icon={Settings01Icon}
+              strokeWidth={2}
+            />
+            Settings
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          variant="destructive"
+          onClick={onSignOut}
+          disabled={pending}
+        >
+          <HugeiconsIcon
+            icon={Logout01Icon}
+            strokeWidth={2}
+          />
+          Log out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

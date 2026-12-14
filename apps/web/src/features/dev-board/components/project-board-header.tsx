@@ -2,10 +2,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Analytics01Icon,
   ArrowLeft01Icon,
-  Calendar03Icon,
   PlusSignIcon,
   RefreshIcon,
-  WorkflowSquare01Icon,
 } from "@hugeicons/core-free-icons";
 
 import { Badge } from "@/components/ui/badge";
@@ -55,7 +53,7 @@ export function ProjectBoardHeader({
           Projects
         </LinkButton>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <h1 className="min-w-0 truncate font-heading text-lg font-medium tracking-tight">
+          <h1 className="min-w-0 truncate font-pixel text-xl tracking-tight">
             {project.name}
           </h1>
           <Badge
@@ -101,34 +99,6 @@ export function ProjectBoardHeader({
             className="size-3.5"
           />
           <span className="hidden md:inline">Analytics</span>
-        </LinkButton>
-        <LinkButton
-          href={`/dev-board/${project.id}/flows`}
-          aria-label="Flows"
-          size="sm"
-          variant="outline"
-          className="px-2 md:px-3"
-        >
-          <HugeiconsIcon
-            icon={WorkflowSquare01Icon}
-            strokeWidth={2}
-            className="size-3.5"
-          />
-          <span className="hidden md:inline">Flows</span>
-        </LinkButton>
-        <LinkButton
-          href={`/meetings/new?projectId=${project.id}&returnTo=project`}
-          aria-label="New meeting"
-          size="sm"
-          variant="outline"
-          className="px-2 md:px-3"
-        >
-          <HugeiconsIcon
-            icon={Calendar03Icon}
-            strokeWidth={2}
-            className="size-3.5"
-          />
-          <span className="hidden md:inline">New meeting</span>
         </LinkButton>
         <Button
           size="sm"

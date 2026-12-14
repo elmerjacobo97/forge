@@ -37,7 +37,7 @@ export default function NotFound() {
             className="absolute inset-8 rotate-3 rounded-xl border border-primary/25 bg-primary/8"
           />
           <div className="relative flex size-56 -rotate-3 flex-col items-center justify-center rounded-xl border border-border bg-card shadow-xl sm:size-64">
-            <span className="font-mono text-[5.5rem] font-semibold leading-none tracking-[-0.12em] text-primary sm:text-[6.5rem]">
+            <span className="font-pixel text-[5.5rem] leading-none tracking-[-0.04em] text-primary sm:text-[6.5rem]">
               404
             </span>
             <span className="mt-3 flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
@@ -67,7 +67,7 @@ export default function NotFound() {
             <span className="size-1.5 bg-primary" />
             Broken link in the chain
           </span>
-          <h1 className="mt-6 max-w-xl font-heading text-4xl font-semibold leading-tight tracking-tight text-balance sm:text-5xl">
+          <h1 className="mt-6 max-w-xl font-pixel text-3xl leading-tight tracking-tight text-balance sm:text-4xl">
             This page never made it out of the workshop.
           </h1>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">

@@ -1,6 +1,5 @@
 import { vi, type Mock } from "vitest";
 import type {
-  JournalEntry,
   Note,
   Project,
   Resource,
@@ -29,15 +28,6 @@ export interface MockServices {
   activity: { listEvents: Mock; listCommentsInRange: Mock };
   resources: { list: Mock; get: Mock; create: Mock; update: Mock; delete: Mock };
   notes: { list: Mock; get: Mock; create: Mock; update: Mock; delete: Mock };
-  journal: { weekLog: Mock; get: Mock; create: Mock; update: Mock; delete: Mock };
-  projectMap: {
-    getMap: Mock;
-    getFlow: Mock;
-    upsertModule: Mock;
-    upsertFlow: Mock;
-    deleteModule: Mock;
-    deleteFlow: Mock;
-  };
 }
 
 export function createMockServices(): MockServices {
@@ -71,21 +61,6 @@ export function createMockServices(): MockServices {
       create: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
-    },
-    journal: {
-      weekLog: vi.fn(),
-      get: vi.fn(),
-      create: vi.fn(),
-      update: vi.fn(),
-      delete: vi.fn(),
-    },
-    projectMap: {
-      getMap: vi.fn(),
-      getFlow: vi.fn(),
-      upsertModule: vi.fn(),
-      upsertFlow: vi.fn(),
-      deleteModule: vi.fn(),
-      deleteFlow: vi.fn(),
     },
   };
 }
@@ -160,18 +135,5 @@ export function event(id: string, ticketId: string, occurredAt: string): TicketE
     fromColumn: "todo",
     toColumn: "in_progress",
     occurredAt,
-  };
-}
-
-export function journalEntry(id: string, overrides: Partial<JournalEntry> = {}): JournalEntry {
-  return {
-    id,
-    entryDate: "2026-11-10",
-    kind: "task",
-    body: "body",
-    projectId: null,
-    createdAt: "2026-11-10T12:00:00.000Z",
-    updatedAt: "2026-11-10T12:00:00.000Z",
-    ...overrides,
   };
 }

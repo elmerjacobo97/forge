@@ -37,14 +37,9 @@ describe("proxy", () => {
     );
   });
 
-  it.each([
-    "/resources",
-    "/bookmarks",
-    "/meetings",
-    "/meetings/new",
-    "/uptime-monitor",
-    "/webhook-inspector",
-  ])("protects retained routes: %s", async (pathname) => {
+  it.each(["/resources", "/bookmarks", "/notes"])(
+    "protects retained routes: %s",
+    async (pathname) => {
     getClaims.mockResolvedValue({ data: null, error: null });
     const response = await proxy(new NextRequest(`http://localhost${pathname}`));
 

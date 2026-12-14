@@ -99,4 +99,4 @@ forge-cli resource delete <id>
 - Categories: `docs`, `git`, `tool`, `article`, `other`.
 - `bookmark` is an alias for `resource`.
 - Show the Forge link (`forgeUrl` from MCP, `forge:` line from CLI) after create/update.
-- Resources CRUD only — no tickets, ideas, projects, or AI generation here.
+- Resources CRUD only — no tickets, projects, or AI generation here.

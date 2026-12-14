@@ -1,12 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
-  DEFAULT_TIME_ZONE,
   createDevBoardService,
   createForgeClient,
-  createIdeasService,
-  createJournalService,
   createNotesService,
-  createProjectMapService,
   createProjectsService,
   createResourcesService,
 } from "@forge/core";
@@ -88,23 +84,9 @@ export async function createAuthedResourcesService() {
   return createResourcesService({ client });
 }
 
-export async function createAuthedIdeasService() {
-  const { client } = await createAuthedClient();
-  return createIdeasService({ client });
-}
-
 export async function createAuthedNotesService() {
   const { client } = await createAuthedClient();
   return createNotesService({ client });
-}
-
-export function journalTimeZone(): string {
-  return process.env.FORGE_TIME_ZONE || DEFAULT_TIME_ZONE;
-}
-
-export async function createAuthedJournalService() {
-  const { client } = await createAuthedClient();
-  return createJournalService({ client, timeZone: journalTimeZone() });
 }
 
 export async function createAuthedDevBoardService() {
@@ -115,11 +97,6 @@ export async function createAuthedDevBoardService() {
 export async function createAuthedProjectsService() {
   const { client } = await createAuthedClient();
   return createProjectsService({ client });
-}
-
-export async function createAuthedProjectMapService() {
-  const { client } = await createAuthedClient();
-  return createProjectMapService({ client });
 }
 
 export async function createEmailPasswordSession(params: {

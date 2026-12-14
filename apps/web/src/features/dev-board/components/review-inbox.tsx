@@ -94,7 +94,7 @@ export function ReviewInbox({ items }: { items: ReviewInboxItem[] }) {
           />
           Projects
         </LinkButton>
-        <h1 className="font-heading text-lg font-medium tracking-tight">Inbox</h1>
+        <h1 className="font-pixel text-xl tracking-tight">Inbox</h1>
         <p className="text-xs text-muted-foreground">Tickets waiting in validation or review.</p>
       </div>
 

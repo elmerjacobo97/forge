@@ -5,12 +5,6 @@ import {
   formatCommentListText,
   formatCommentText,
   formatDeletedJson,
-  formatIdeaJson,
-  formatIdeaListJson,
-  formatIdeaListText,
-  formatIdeaText,
-  formatJournalEntryJson,
-  formatJournalEntryText,
   formatNoteJson,
   formatNoteListJson,
   formatNoteListText,
@@ -29,21 +23,16 @@ import {
   formatTicketListJson,
   formatTicketListText,
   formatTicketText,
-  formatWeekLogJson,
-  formatWeekLogText,
   writeDeletedOutput,
   writeErrorOutput,
 } from "../../src/format.js";
 import type {
-  Idea,
-  JournalEntry,
   Note,
   NextTicketContext,
   Project,
   Resource,
   Ticket,
   TicketComment,
-  WeekLog,
 } from "@forge/core";
 
 const sampleTicket: Ticket = {
@@ -102,17 +91,6 @@ const sampleResource: Resource = {
   description: "Official React documentation",
   tags: ["react", "docs"],
   createdAt: "2026-01-01T00:00:00.000Z",
-};
-
-const sampleIdea: Idea = {
-  id: "i1",
-  title: "Coffee meetup app",
-  content: "Join strangers for coffee at local cafés.",
-  status: "exploring",
-  category: "mobile",
-  tags: ["social", "local"],
-  links: ["https://example.com/inspiration"],
-  createdAt: "2026-09-01T00:00:00.000Z",
 };
 
 const sampleNote: Note = {
@@ -389,42 +367,6 @@ describe("resource JSON formatters", () => {
   });
 });
 
-describe("formatIdeaText", () => {
-  it("renders a readable idea block", () => {
-    const text = formatIdeaText(sampleIdea);
-    expect(text).toContain("id:          i1");
-    expect(text).toContain("title:       Coffee meetup app");
-    expect(text).toContain("status:      exploring");
-    expect(text).toContain("category:    mobile");
-    expect(text).toContain("tags:        social, local");
-    expect(text).toContain("links:       https://example.com/inspiration");
-  });
-
-  it("shows (none) for empty tags and links", () => {
-    const text = formatIdeaText({ ...sampleIdea, tags: [], links: [] });
-    expect(text).toContain("tags:        (none)");
-    expect(text).toContain("links:       (none)");
-  });
-});
-
-describe("formatIdeaListText", () => {
-  it("handles an empty list", () => {
-    expect(formatIdeaListText([])).toBe("No ideas.");
-  });
-});
-
-describe("idea JSON formatters", () => {
-  it("emits parseable idea JSON", () => {
-    const parsed = JSON.parse(formatIdeaJson(sampleIdea)) as Idea;
-    expect(parsed).toEqual(sampleIdea);
-  });
-
-  it("emits a parseable idea array", () => {
-    const parsed = JSON.parse(formatIdeaListJson([sampleIdea])) as Idea[];
-    expect(parsed).toEqual([sampleIdea]);
-  });
-});
-
 describe("formatNoteText", () => {
   it("renders a readable note block with content last", () => {
     const text = formatNoteText(sampleNote);
@@ -455,88 +397,5 @@ describe("note JSON formatters", () => {
 
   it("emits a parseable note array", () => {
     expect(JSON.parse(formatNoteListJson([sampleNote])) as Note[]).toEqual([sampleNote]);
-  });
-});
-
-const sampleEntry: JournalEntry = {
-  id: "j1",
-  entryDate: "2026-11-10",
-  kind: "meeting",
-  body: "Sync with the client",
-  projectId: null,
-  createdAt: "2026-11-10T12:00:00.000Z",
-  updatedAt: "2026-11-10T12:00:00.000Z",
-};
-
-describe("formatJournalEntryText", () => {
-  it("renders the entry fields with the body last", () => {
-    const text = formatJournalEntryText(sampleEntry);
-    expect(text).toContain("id:          j1");
-    expect(text).toContain("date:        2026-11-10");
-    expect(text).toContain("kind:        meeting");
-    expect(text).toContain("projectId:   (none)");
-    expect(text.endsWith("body:        Sync with the client")).toBe(true);
-  });
-
-  it("serializes the entry as JSON", () => {
-    expect(JSON.parse(formatJournalEntryJson(sampleEntry))).toEqual(sampleEntry);
-  });
-});
-
-describe("formatWeekLogText", () => {
-  const emptyDays = ["2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15"].map(
-    (date) => ({ date, entries: [], meetings: [], tickets: [] }),
-  );
-  const log: WeekLog = {
-    weekStart: "2026-11-09",
-    weekEnd: "2026-11-15",
-    days: [
-      {
-        date: "2026-11-09",
-        entries: [],
-        meetings: [
-          {
-            id: "m1",
-            title: "Kickoff",
-            meetingAt: "2026-11-09T15:00:00.000Z",
-            project: { id: "p1", name: "Forge" },
-          },
-        ],
-        tickets: [
-          {
-            ticket: { ...sampleTicket, title: "Ship journal", column: "in_progress" },
-            project: { id: "p1", name: "Forge" },
-            events: [
-              {
-                id: "e1",
-                ticketId: sampleTicket.id,
-                eventType: "moved",
-                fromColumn: "todo",
-                toColumn: "in_progress",
-                occurredAt: "2026-11-09T16:00:00.000Z",
-              },
-            ],
-            comments: [],
-          },
-        ],
-      },
-      { date: "2026-11-10", entries: [sampleEntry], meetings: [], tickets: [] },
-      ...emptyDays,
-    ],
-  };
-
-  it("lists the seven days with entries, meetings and ticket activity", () => {
-    const text = formatWeekLogText(log);
-    expect(text.startsWith("Week 2026-11-09 to 2026-11-15")).toBe(true);
-    expect(text).toContain("Mon 2026-11-09");
-    expect(text).toContain("Sun 2026-11-15");
-    expect(text).toContain("  meeting: Kickoff (Forge)");
-    expect(text).toContain("  ticket: Ship journal [in_progress] (Forge) — 1 move");
-    expect(text).toContain("  [meeting] Sync with the client  (id: j1)");
-    expect(text.match(/\(nothing\)/g)).toHaveLength(5);
-  });
-
-  it("keeps the same structure in JSON", () => {
-    expect(JSON.parse(formatWeekLogJson(log))).toEqual(log);
   });
 });

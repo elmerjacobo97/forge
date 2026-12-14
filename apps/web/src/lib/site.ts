@@ -1,6 +1,6 @@
 export const siteName = "Forge";
 export const siteTitle = "Forge";
 export const siteDescription =
-  "Personal developer workspace: Dev Board, ideas, programming resources, webhook inspection and uptime monitoring.";
+  "Personal developer workspace: Dev Board, notes, and programming resources.";
 
 export const siteUrl = new URL("https://forge.elmerjacobo.dev");

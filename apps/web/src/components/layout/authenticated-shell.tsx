@@ -52,12 +52,12 @@ export function AuthenticatedShell({
         <SidebarProvider>
           <AppSidebar
             activePath={pathname}
-            user={user}
             version={version}
           />
           <SidebarInset className="min-w-0 bg-background text-foreground">
             <Header
               tool={tool}
+              user={user}
               onOpenPalette={() => setPaletteOpen(true)}
             />
             <main className="flex min-h-0 flex-1 flex-col gap-4 p-4">{children}</main>

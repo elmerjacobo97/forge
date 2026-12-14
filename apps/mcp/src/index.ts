@@ -10,30 +10,22 @@ import {
   adjustTicketTimeInput,
   addTicketCommentInput,
   createProjectInput,
-  createJournalEntryInput,
   createNoteInput,
   createResourceInput,
   createTicketInput,
   getProjectInput,
   getTicketInput,
-  journalEntryIdInput,
   listNotesInput,
   listResourcesInput,
   listTicketsInput,
   moveTicketInput,
   nextTicketInput,
   noteIdInput,
-  projectFlowInput,
-  projectMapInput,
   resourceIdInput,
   ticketIdInput,
-  updateJournalEntryInput,
   updateNoteInput,
   updateResourceInput,
   updateTicketInput,
-  upsertProjectFlowInput,
-  upsertProjectModuleInput,
-  weekLogInput,
 } from "./tool-schemas.js";
 import { toToolError, toToolResult } from "./tool-result.js";
 import { createToolHandlers, type ToolHandlers } from "./tools.js";
@@ -57,7 +49,6 @@ export class ForgeMcp extends McpAgent<Env> {
         const services = createForgeServices(
           { url: this.env.SUPABASE_URL, anonKey: this.env.SUPABASE_PUBLISHABLE_KEY },
           accessToken,
-          this.env.FORGE_TIME_ZONE,
         );
         return toToolResult(await execute(createToolHandlers(services)));
       } catch (error) {
@@ -313,103 +304,6 @@ export class ForgeMcp extends McpAgent<Env> {
         inputSchema: noteIdInput,
       },
       (args) => run((handlers) => handlers.deleteNote(args)),
-    );
-
-    this.server.registerTool(
-      "forge_week_log",
-      {
-        description:
-          "Read one calendar week (Monday to Sunday) of the user's journal. Returns exactly 7 days; each has the user's journal entries, the meetings held that day, and the tickets with activity that day (only that day's moves and comments; backlog tickets are left out). weekStart must be a Monday (YYYY-MM-DD). timeZone defaults to the Forge time zone; projectId limits entries, meetings and tickets to one project. Use it to write the weekly summary.",
-        inputSchema: weekLogInput,
-      },
-      (args) => run((handlers) => handlers.weekLog(args)),
-    );
-
-    this.server.registerTool(
-      "forge_create_journal_entry",
-      {
-        description:
-          "Add one journal entry: a short line about what the user did on a day. Requires kind (meeting, task or other) and body (up to 2000 characters). entryDate (YYYY-MM-DD) defaults to today and may be in the past, for example to log Tuesday's work on Friday. projectId is optional: omit it for global entries, set it only when the user names the project. Use only what the user said: do not invent entries or details. Use Meetings, not this, when a meeting has context and decisions.",
-        inputSchema: createJournalEntryInput,
-      },
-      (args) => run((handlers) => handlers.createJournalEntry(args)),
-    );
-
-    this.server.registerTool(
-      "forge_update_journal_entry",
-      {
-        description:
-          "Update a journal entry. Supported fields are entryDate, kind, body, and projectId (null unlinks the project). At least one field is required.",
-        inputSchema: updateJournalEntryInput,
-      },
-      (args) => run((handlers) => handlers.updateJournalEntry(args)),
-    );
-
-    this.server.registerTool(
-      "forge_delete_journal_entry",
-      {
-        description: "Delete a journal entry by id. Returns the deleted id. Cannot be undone.",
-        inputSchema: journalEntryIdInput,
-      },
-      (args) => run((handlers) => handlers.deleteJournalEntry(args)),
-    );
-
-    this.server.registerTool(
-      "forge_get_project_map",
-      {
-        description:
-          "Get a project's map: its modules (slug, name, description, dependsOn) and a summary of its flows (slug, title, moduleSlug, stepCount). Call it before writing, so you reuse existing slugs.",
-        inputSchema: projectMapInput,
-      },
-      (args) => run((handlers) => handlers.getProjectMap(args)),
-    );
-
-    this.server.registerTool(
-      "forge_get_project_flow",
-      {
-        description: "Get one project flow by slug, with all its steps.",
-        inputSchema: projectFlowInput,
-      },
-      (args) => run((handlers) => handlers.getProjectFlow(args)),
-    );
-
-    this.server.registerTool(
-      "forge_upsert_project_module",
-      {
-        description:
-          "Create or replace a project module by slug. Requires projectId, slug (lowercase letters, numbers, hyphens; max 60) and name. description defaults to empty. dependsOn lists slugs of other existing modules in the project, never its own slug. Write only what the code shows: every step must come from code you read or a graph edge, never invented; set inferred to true when a step does not come from a graph edge.",
-        inputSchema: upsertProjectModuleInput,
-      },
-      (args) => run((handlers) => handlers.upsertProjectModule(args)),
-    );
-
-    this.server.registerTool(
-      "forge_upsert_project_flow",
-      {
-        description:
-          "Create or replace a step-by-step project flow by slug. Requires projectId, moduleSlug (an existing module), slug, title and steps (1 to 20; aim for 4 to 8). Each step has kind (page, ui, action, service, db, command, tool), label, and optionally symbol, file (relative to the repo), line, input, output, inferred (defaults to false). commit is the optional SHA the flow was read from. Write only what the code shows: every step must come from code you read or a graph edge, never invented; set inferred to true when a step does not come from a graph edge.",
-        inputSchema: upsertProjectFlowInput,
-      },
-      (args) => run((handlers) => handlers.upsertProjectFlow(args)),
-    );
-
-    this.server.registerTool(
-      "forge_delete_project_module",
-      {
-        description:
-          "Delete a project module by slug and all its flows. Returns the deleted slug. Cannot be undone.",
-        inputSchema: projectFlowInput,
-      },
-      (args) => run((handlers) => handlers.deleteProjectModule(args)),
-    );
-
-    this.server.registerTool(
-      "forge_delete_project_flow",
-      {
-        description: "Delete a project flow by slug. Returns the deleted slug. Cannot be undone.",
-        inputSchema: projectFlowInput,
-      },
-      (args) => run((handlers) => handlers.deleteProjectFlow(args)),
     );
   }
 }

@@ -2,6 +2,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Note01Icon } from "@hugeicons/core-free-icons";
 
 import { ListPagination } from "@/components/list-pagination";
+import { Accordion } from "@/components/ui/accordion";
 import { NoteRow } from "./components/note-row";
 import { NotesToolbar } from "./components/notes-toolbar";
 import type { NoteFilters } from "./schemas/note-filters";
@@ -23,7 +24,7 @@ export function Notes({
   return (
     <div className="flex h-full flex-col gap-4">
       <div>
-        <h1 className="font-heading text-lg font-medium tracking-tight">Notes</h1>
+        <h1 className="font-pixel text-xl tracking-tight">Notes</h1>
         <p className="text-xs text-muted-foreground">
           Personal knowledge base: fixes, configs, and decisions worth keeping.
         </p>
@@ -47,7 +48,10 @@ export function Notes({
             <p className="text-xs text-muted-foreground">Refine your search or add a new note.</p>
           </div>
         ) : (
-          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+          <Accordion
+            multiple
+            className="overflow-hidden rounded-xl border border-border bg-card"
+          >
             {notes.map((note) => (
               <NoteRow
                 key={note.id}
@@ -55,7 +59,7 @@ export function Notes({
                 projects={projects}
               />
             ))}
-          </div>
+          </Accordion>
         )}
       </div>
 

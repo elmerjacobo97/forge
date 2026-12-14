@@ -19,7 +19,7 @@ export function Resources({
   return (
     <div className="flex h-full flex-col gap-4">
       <div>
-        <h1 className="font-heading text-lg font-medium tracking-tight">Resources</h1>
+        <h1 className="font-pixel text-xl tracking-tight">Resources</h1>
         <p className="text-xs text-muted-foreground">
           Save and organize developer links and references.
         </p>

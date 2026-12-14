@@ -1,8 +1,10 @@
 "use client";
 
+import { useTransition } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Search01Icon } from "@hugeicons/core-free-icons";
 
+import { NavUser } from "@/components/layout/nav-user";
 import { ThemeToggleButton } from "@/components/theme-toggle-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,14 +17,18 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { signOutAction } from "@/features/auth/actions";
+import type { AuthUser } from "@/features/auth/types";
 import type { ToolDef } from "@/lib/tools";
 
 interface HeaderProps {
   tool: ToolDef;
+  user: AuthUser;
   onOpenPalette: () => void;
 }
 
-export function Header({ tool, onOpenPalette }: HeaderProps) {
+export function Header({ tool, user, onOpenPalette }: HeaderProps) {
+  const [isSigningOut, startSignOut] = useTransition();
   return (
     <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b border-border/60 bg-background/80 backdrop-blur-md transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
       <div className="flex min-w-0 flex-1 items-center gap-2 px-4">
@@ -64,6 +70,15 @@ export function Header({ tool, onOpenPalette }: HeaderProps) {
           <TooltipContent>Command palette</TooltipContent>
         </Tooltip>
         <ThemeToggleButton />
+        <NavUser
+          user={{
+            name: user.name || "Developer",
+            email: user.email,
+            avatarUrl: user.avatarUrl,
+          }}
+          pending={isSigningOut}
+          onSignOut={() => startSignOut(() => signOutAction())}
+        />
       </div>
     </header>
   );

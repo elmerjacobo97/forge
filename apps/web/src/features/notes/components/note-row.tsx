@@ -3,14 +3,10 @@
 import { useState } from "react";
 import { format } from "date-fns";
 import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  ArrowDown01Icon,
-  ArrowRight01Icon,
-  Delete02Icon,
-  MoreHorizontalIcon,
-  PencilEdit01Icon,
-} from "@hugeicons/core-free-icons";
+import { Delete02Icon, MoreHorizontalIcon, PencilEdit01Icon } from "@hugeicons/core-free-icons";
 
+import { Markdown } from "@/components/markdown";
+import { AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,13 +15,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Markdown } from "@/components/markdown";
 import type { Note, NoteProject } from "../types";
 import { DeleteNoteDialog } from "./delete-note-dialog";
 import { EditNoteDialog } from "./edit-note-dialog";
 
 export function NoteRow({ note, projects }: { note: Note; projects: NoteProject[] }) {
-  const [isExpanded, setIsExpanded] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
@@ -47,76 +41,76 @@ export function NoteRow({ note, projects }: { note: Note; projects: NoteProject[
   ];
 
   return (
-    <div className="group flex items-start gap-3 px-3 py-2.5 transition-colors hover:bg-accent/40">
-      <div className="min-w-0 flex-1 space-y-1">
-        <button
-          type="button"
-          onClick={() => setIsExpanded((value) => !value)}
-          aria-expanded={isExpanded}
-          className="flex w-full items-center gap-1.5 text-left"
-        >
-          <HugeiconsIcon
-            icon={isExpanded ? ArrowDown01Icon : ArrowRight01Icon}
-            strokeWidth={2}
-            className="size-3.5 shrink-0 text-muted-foreground"
-          />
-          <h3 className="truncate font-medium leading-snug">{note.title}</h3>
-        </button>
-        <div className="flex flex-wrap items-center gap-2 pl-5 text-xs text-muted-foreground">
-          {projectName ? (
-            <Badge
-              variant="outline"
-              className="text-xs rounded-md"
-            >
-              {projectName}
-            </Badge>
-          ) : null}
-          {note.tags.length ? (
-            <span className="font-mono">{note.tags.map((tag) => `#${tag}`).join(" ")}</span>
-          ) : null}
-          <span>{format(new Date(note.createdAt), "MMM d, yyyy")}</span>
+    <AccordionItem
+      value={note.id}
+      className="transition-colors hover:bg-accent/40"
+    >
+      <div className="flex items-start gap-2 px-4">
+        <div className="min-w-0 flex-1">
+          <AccordionTrigger className="items-center gap-3 py-3 hover:no-underline">
+            <div className="min-w-0 flex-1 space-y-1">
+              <span className="block truncate text-sm font-medium leading-snug">{note.title}</span>
+              <span className="flex flex-wrap items-center gap-2 text-xs font-normal text-muted-foreground">
+                {projectName ? (
+                  <Badge
+                    variant="outline"
+                    className="rounded-md text-xs"
+                  >
+                    {projectName}
+                  </Badge>
+                ) : null}
+                {note.tags.length ? (
+                  <span className="font-mono">{note.tags.map((tag) => `#${tag}`).join(" ")}</span>
+                ) : null}
+                <span>{format(new Date(note.createdAt), "MMM d, yyyy")}</span>
+              </span>
+            </div>
+          </AccordionTrigger>
         </div>
-        {isExpanded ? (
-          <div className="pl-5 pt-1">
-            <Markdown content={note.content} />
-          </div>
-        ) : null}
-      </div>
 
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              className="text-muted-foreground"
-              aria-label={`Actions for ${note.title}`}
-            />
-          }
-        >
-          <HugeiconsIcon
-            icon={MoreHorizontalIcon}
-            strokeWidth={2}
-            className="size-3.5"
-          />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          {menuActions.map((action) => (
-            <DropdownMenuItem
-              key={action.label}
-              variant={action.variant}
-              onClick={action.onSelect}
+        <div className="pt-2.5">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  className="text-muted-foreground"
+                  aria-label={`Actions for ${note.title}`}
+                />
+              }
             >
               <HugeiconsIcon
-                icon={action.icon}
+                icon={MoreHorizontalIcon}
                 strokeWidth={2}
                 className="size-3.5"
               />
-              {action.label}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {menuActions.map((action) => (
+                <DropdownMenuItem
+                  key={action.label}
+                  variant={action.variant}
+                  onClick={action.onSelect}
+                >
+                  <HugeiconsIcon
+                    icon={action.icon}
+                    strokeWidth={2}
+                    className="size-3.5"
+                  />
+                  {action.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+
+      <AccordionContent className="px-4 pb-3.5">
+        <div className="border-t border-border/60 pt-3">
+          <Markdown content={note.content} />
+        </div>
+      </AccordionContent>
 
       {isEditOpen ? (
         <EditNoteDialog
@@ -134,6 +128,6 @@ export function NoteRow({ note, projects }: { note: Note; projects: NoteProject[
           onOpenChange={setIsDeleteOpen}
         />
       ) : null}
-    </div>
+    </AccordionItem>
   );
 }

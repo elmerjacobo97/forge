@@ -47,8 +47,8 @@ describe("signInAction", () => {
   it("signs in and redirects only to a safe internal path", async () => {
     const credentials = { email: "dev@example.com", password: "long-password" };
 
-    await expect(signInAction(credentials, "/meetings?projectId=forge")).rejects.toThrow(
-      "REDIRECT:/meetings?projectId=forge",
+    await expect(signInAction(credentials, "/notes?projectId=forge")).rejects.toThrow(
+      "REDIRECT:/notes?projectId=forge",
     );
 
     expect(signInWithPassword).toHaveBeenCalledWith(credentials);

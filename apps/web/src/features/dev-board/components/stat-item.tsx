@@ -17,7 +17,7 @@ export function StatItem({ icon, label, value }: StatItemProps) {
       </ItemMedia>
       <ItemContent>
         <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="text-xl font-semibold tabular-nums">{value}</p>
+        <p className="font-pixel text-2xl leading-tight tabular-nums">{value}</p>
       </ItemContent>
     </Item>
   );

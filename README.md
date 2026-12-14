@@ -1,6 +1,6 @@
 # Forge
 
-Forge is a personal developer workspace: Dev Board, Meetings, Ideas, Notes, Resources for programming links, Uptime Monitor and Webhook Inspector. Web, CLI and MCP share the same Supabase data; Meetings is web only.
+Forge is a personal developer workspace: Dev Board, Notes, and Resources for programming links. Web, CLI and MCP share the same Supabase data.
 
 ## Stack
 
@@ -13,14 +13,14 @@ Forge is a personal developer workspace: Dev Board, Meetings, Ideas, Notes, Reso
 
 ```
 apps/web        Next.js 16: routes in src/app, features in src/features
-apps/cli        forge-cli: resources, ideas, projects and tickets
-apps/mcp        Remote MCP: Dev Board tools
+apps/cli        forge-cli: resources, notes, projects and tickets
+apps/mcp        Remote MCP: Dev Board, notes and resources tools
 supabase/migrations  Supabase schema (tables, RLS, RPCs)
-docs            Product, roadmap and ideas
+docs            Product and roadmap
 specs           Feature specifications
 ```
 
-Each feature in `apps/web/src/features/<feature>` owns its `components/`, `hooks/`, `schemas/`, `services/`, `types/`, `utils/` and `actions.ts` (Server Actions). Meetings is a private web tool for notes and decisions; Dev Board tickets can have a free-text assignee. Routes in `src/app` are thin and only compose features. Web tests live next to the module they cover; CLI tests are grouped by type in `apps/cli/tests/` (`schemas`, `services`, `lib`, `commands`).
+Each feature in `apps/web/src/features/<feature>` owns its `components/`, `hooks/`, `schemas/`, `services/`, `types/`, `utils/` and `actions.ts` (Server Actions). Dev Board tickets can have a free-text assignee. Routes in `src/app` are thin and only compose features. Web tests live next to the module they cover; CLI tests are grouped by type in `apps/cli/tests/` (`schemas`, `services`, `lib`, `commands`).
 
 ## Commands
 
@@ -40,7 +40,7 @@ To run a single web test: `pnpm --filter @forge/web exec vitest run --config tes
 
 ## Web tools
 
-Dev Board, Meetings, Ideas, Notes, Resources, Webhook Inspector and Uptime Monitor.
+Dev Board, Notes, and Resources.
 
 ## CLI
 
@@ -51,7 +51,6 @@ forge-cli resource list --json
 forge-cli bookmark list --json  # compatible alias for resource
 forge-cli project list
 forge-cli ticket list --project <id>
-forge-cli idea list
 forge-cli note list --q router
 ```
 
@@ -79,6 +78,5 @@ The argument is `claude`, `cursor`, `codex`, `antigravity` or `opencode`. Run it
 
 - `docs/product.md`: scope and principles.
 - `docs/ROADMAP.md`: current status and next steps.
-- `docs/IDEAS.md`: unprioritized ideas.
 - [`docs/github-oauth-setup.md`](docs/github-oauth-setup.md): set up GitHub OAuth for Forge Web locally and in production.
 - `AGENTS.md`: agent guidelines and repository conventions.

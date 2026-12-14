@@ -1,24 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { GeistMono } from "geist/font/mono";
+import { GeistPixelSquare } from "geist/font/pixel/square";
 
 import { ThemeProvider } from "@/components/theme-provider";
 import { siteDescription, siteName, siteTitle, siteUrl } from "@/lib/site";
 import "../index.css";
 import { cn } from "@/lib/utils";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-
-const geistSans = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist-sans",
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
@@ -59,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={cn(geistSans.variable, geistMono.variable, "font-sans", inter.variable)}
+      className={cn(GeistPixelSquare.variable, GeistMono.variable, "font-sans")}
       suppressHydrationWarning
     >
       <body>

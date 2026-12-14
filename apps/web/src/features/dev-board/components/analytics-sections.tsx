@@ -56,7 +56,7 @@ export function AnalyticsHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 flex-col">
-        <h2 className="truncate font-heading text-lg font-semibold">{project.name} analytics</h2>
+        <h2 className="truncate font-pixel text-xl tracking-tight">{project.name} analytics</h2>
         <p className="text-sm text-muted-foreground">
           Work trends, cycle time, and time invested for this project.
         </p>

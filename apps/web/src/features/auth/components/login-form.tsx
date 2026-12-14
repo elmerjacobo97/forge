@@ -68,7 +68,7 @@ export function LoginForm({
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>Sign in to Forge</CardTitle>
+        <CardTitle className="font-pixel text-lg tracking-wide">Sign in to Forge</CardTitle>
         <CardDescription>Authenticate to access your dev toolkit and saved data.</CardDescription>
       </CardHeader>
       <CardContent>

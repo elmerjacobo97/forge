@@ -1,14 +1,10 @@
 "use client";
 
-import { useTransition } from "react";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { HammerIcon } from "@hugeicons/core-free-icons";
 
-import { signOutAction } from "@/features/auth/actions";
-import type { AuthUser } from "@/features/auth/types";
 import { NavMain } from "@/components/layout/nav-main";
-import { NavUser } from "@/components/layout/nav-user";
 import {
   Sidebar,
   SidebarContent,
@@ -23,12 +19,10 @@ import {
 
 interface AppSidebarProps {
   activePath: string;
-  user: AuthUser;
   version: string;
 }
 
-export function AppSidebar({ activePath, user, version }: AppSidebarProps) {
-  const [isSigningOut, startSignOut] = useTransition();
+export function AppSidebar({ activePath, version }: AppSidebarProps) {
   const { setOpenMobile } = useSidebar();
 
   return (
@@ -54,8 +48,10 @@ export function AppSidebar({ activePath, user, version }: AppSidebarProps) {
                 />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">Forge</span>
-                <span className="truncate text-xs">dev toolkit</span>
+                <span className="truncate font-pixel text-base tracking-wide">Forge</span>
+                <span className="truncate font-mono text-[11px] text-muted-foreground">
+                  dev toolkit
+                </span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -65,16 +61,7 @@ export function AppSidebar({ activePath, user, version }: AppSidebarProps) {
         <NavMain activePath={activePath} />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser
-          user={{
-            name: user.name || "Developer",
-            email: user.email,
-            avatarUrl: user.avatarUrl,
-          }}
-          pending={isSigningOut}
-          onSignOut={() => startSignOut(() => signOutAction())}
-        />
-        <span className="w-full px-2 text-center text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+        <span className="w-full px-2 text-center font-mono text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
           v{version}
         </span>
       </SidebarFooter>
