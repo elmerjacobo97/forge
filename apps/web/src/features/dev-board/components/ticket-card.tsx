@@ -60,7 +60,7 @@ export function TicketCard({
       ref={sortable.setNodeRef}
       style={style}
       className={cn(
-        "group relative overflow-hidden rounded-lg border border-input/50 bg-card py-2.5 pr-2.5 pl-6 shadow-xs transition-[border-color,box-shadow] hover:border-foreground/20 hover:shadow-md",
+        "group relative overflow-hidden rounded-lg border border-input/50 bg-card py-2.5 pr-2.5 pl-6 shadow-xs transition-[border-color,box-shadow] duration-200 ease-out hover:border-foreground/15 hover:shadow-sm",
         sortable.isDragging && "opacity-30",
         timerRunning && "border-primary/40 bg-primary/5",
       )}
@@ -73,7 +73,7 @@ export function TicketCard({
       <div>
         <button
           type="button"
-          className="absolute top-2.5 left-1.5 touch-none cursor-grab p-0.5 text-muted-foreground/50 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 active:cursor-grabbing"
+          className="absolute top-2.5 left-1.5 touch-none cursor-grab p-0.5 text-muted-foreground/50 opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 active:cursor-grabbing"
           aria-label="Drag"
           {...sortable.attributes}
           {...sortable.listeners}

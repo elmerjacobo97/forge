@@ -49,6 +49,8 @@ export function useBoardDrag({ tickets, commitMove }: UseBoardDragOptions) {
 
     const activeIdStr = active.id as string;
     const overIdStr = over.id as string;
+    if (activeIdStr === overIdStr) return;
+
     const currentActiveTicket = findTicket(currentTickets, activeIdStr);
     const targetColumn = isColumnId(overIdStr)
       ? overIdStr
@@ -56,16 +58,13 @@ export function useBoardDrag({ tickets, commitMove }: UseBoardDragOptions) {
 
     if (!currentActiveTicket || !targetColumn) return;
 
-    const movedTicket =
-      activeIdStr === overIdStr
-        ? currentActiveTicket
-        : moveTicket(
-            currentActiveTicket,
-            targetColumn,
-            currentTickets,
-            isColumnId(overIdStr) ? null : overIdStr,
-            isColumnId(overIdStr),
-          );
+    const movedTicket = moveTicket(
+      currentActiveTicket,
+      targetColumn,
+      currentTickets,
+      isColumnId(overIdStr) ? null : overIdStr,
+      isColumnId(overIdStr),
+    );
 
     commitMove(movedTicket, staleSessionMsForMove(currentActiveTicket, targetColumn));
   }

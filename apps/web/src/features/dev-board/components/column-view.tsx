@@ -77,10 +77,11 @@ export function ColumnView({
 
   return (
     <div
+      ref={setNodeRef}
       className={cn(
-        "flex h-full w-72 shrink-0 flex-col rounded-xl border border-t-2 border-input/40 bg-muted/20 transition-colors",
+        "flex h-full w-72 shrink-0 flex-col rounded-xl border border-t-2 border-input/40 bg-muted/20 transition-colors duration-150",
         COLUMN_ACCENT[columnId],
-        isHighlighted && "border-primary/40 bg-primary/5 ring-1 ring-primary/30",
+        isHighlighted && "bg-muted/45",
       )}
     >
       <div className="flex items-center justify-between gap-2 px-3 py-2">
@@ -101,10 +102,7 @@ export function ColumnView({
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <div
-          ref={setNodeRef}
-          className="flex min-h-full flex-col gap-2 p-2"
-        >
+        <div className="flex min-h-full flex-col gap-2 p-2">
           <SortableContext
             items={colTickets.map((t) => t.id)}
             strategy={verticalListSortingStrategy}
@@ -126,13 +124,13 @@ export function ColumnView({
           {colTickets.length === 0 && (
             <div
               className={cn(
-                "flex h-24 items-center justify-center rounded-lg border border-dashed text-[11px] transition-colors",
+                "flex h-24 items-center justify-center rounded-lg border border-dashed px-3 text-xs transition-colors duration-150",
                 isHighlighted
-                  ? "border-primary/50 bg-primary/5 text-primary"
-                  : "border-input/30 text-muted-foreground",
+                  ? "border-foreground/30 bg-background/70 font-medium text-foreground/80"
+                  : "border-border/50 text-muted-foreground/60",
               )}
             >
-              {isHighlighted ? "Drop here" : "Drop tickets here"}
+              {isHighlighted ? "Drop here" : "No tickets"}
             </div>
           )}
 
