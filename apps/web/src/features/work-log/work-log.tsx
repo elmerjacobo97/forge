@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
@@ -10,22 +10,73 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { QuickLogDialog } from "./components/quick-log-dialog";
 import { WeeklySummaryView } from "./components/weekly-summary-view";
 import { WorkLogEntries } from "./components/work-log-entries";
+import { useWorkLogRealtime } from "./hooks/use-work-log-realtime";
 import type { WeeklyWorkLogData, WorkLog } from "./types";
 import { shiftWeek } from "./utils/week";
 import type { WeekBounds, WorkLogSearchFilters } from "./utils/week";
+import type { WorkLogChange } from "./utils/work-log-realtime";
+import {
+  applyRealtimeWorkLog,
+  collectParticipants,
+  filterWorkLogs,
+  isWorkLogInBounds,
+} from "./utils/work-log-state";
 
 interface WorkLogViewProps {
+  userId?: string;
   bounds: WeekBounds;
   currentWeekStart: string;
   filters: WorkLogSearchFilters;
   data: WeeklyWorkLogData;
 }
 
-export function WorkLogView({ bounds, currentWeekStart, filters, data }: WorkLogViewProps) {
+export function WorkLogView({ userId, bounds, currentWeekStart, filters, data }: WorkLogViewProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editEntry, setEditEntry] = useState<WorkLog | null>(null);
+  const [allWeekWorkLogs, setAllWeekWorkLogs] = useState<WorkLog[]>(data.allWeekWorkLogs);
+  const [prevServerWorkLogs, setPrevServerWorkLogs] = useState(data.allWeekWorkLogs);
+
+  if (data.allWeekWorkLogs !== prevServerWorkLogs) {
+    setPrevServerWorkLogs(data.allWeekWorkLogs);
+    setAllWeekWorkLogs(data.allWeekWorkLogs);
+  }
+
+  const { fromIso, toIso } = bounds;
+  const knownProjectIds = useMemo(
+    () => new Set(data.projects.map((project) => project.id)),
+    [data.projects],
+  );
+
+  const handleRealtimeWorkLog = useCallback(
+    (change: WorkLogChange) => {
+      const weekRange = { fromIso, toIso };
+      setAllWeekWorkLogs((current) => applyRealtimeWorkLog(current, change, weekRange));
+      if (
+        change.action !== "delete" &&
+        change.workLog.projectId !== null &&
+        isWorkLogInBounds(change.workLog, weekRange) &&
+        !knownProjectIds.has(change.workLog.projectId)
+      ) {
+        router.refresh();
+      }
+    },
+    [fromIso, toIso, knownProjectIds, router],
+  );
+
+  useWorkLogRealtime(userId, handleRealtimeWorkLog);
+
+  const participants = useMemo(() => collectParticipants(allWeekWorkLogs), [allWeekWorkLogs]);
+  const visibleWorkLogs = useMemo(
+    () =>
+      filterWorkLogs(allWeekWorkLogs, {
+        kind: filters.kind,
+        projectId: filters.projectId,
+        participant: filters.participant,
+      }),
+    [allWeekWorkLogs, filters.kind, filters.projectId, filters.participant],
+  );
 
   function updateQuery(patch: Partial<WorkLogSearchFilters>) {
     const next: WorkLogSearchFilters = { ...filters, ...patch };
@@ -120,7 +171,7 @@ export function WorkLogView({ bounds, currentWeekStart, filters, data }: WorkLog
         }}
       >
         <TabsList>
-          <TabsTrigger value="entries">Entries ({data.workLogs.length})</TabsTrigger>
+          <TabsTrigger value="entries">Entries ({visibleWorkLogs.length})</TabsTrigger>
           <TabsTrigger value="summary">Weekly Summary</TabsTrigger>
         </TabsList>
 
@@ -129,9 +180,9 @@ export function WorkLogView({ bounds, currentWeekStart, filters, data }: WorkLog
           className="mt-4"
         >
           <WorkLogEntries
-            entries={data.workLogs}
+            entries={visibleWorkLogs}
             projects={data.projects}
-            participants={data.participants}
+            participants={participants}
             filters={filters}
             onFilterChange={updateQuery}
             onEdit={handleOpenEdit}
@@ -148,7 +199,7 @@ export function WorkLogView({ bounds, currentWeekStart, filters, data }: WorkLog
             weekStart={bounds.weekStart}
             weekEnd={bounds.weekEnd}
             tickets={data.tickets}
-            workLogs={data.allWeekWorkLogs}
+            workLogs={allWeekWorkLogs}
             projects={data.projects}
           />
         </TabsContent>

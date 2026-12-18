@@ -1,3 +1,4 @@
+import { WorkLogRealtimeRefresh } from "@/features/work-log/components/work-log-realtime-refresh";
 import { TodayFocusSection } from "./components/today-focus-section";
 import { TodayQuickLog } from "./components/today-quick-log";
 import { TodayWeeklySection } from "./components/today-weekly-section";
@@ -16,12 +17,14 @@ function formatTodayHeaderDate(todayDate: string): string {
 }
 
 interface TodayViewProps {
+  userId?: string;
   data: TodayData;
 }
 
-export function TodayView({ data }: TodayViewProps) {
+export function TodayView({ userId, data }: TodayViewProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-6">
+      {userId ? <WorkLogRealtimeRefresh userId={userId} /> : null}
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Today</h1>
         <p className="text-sm text-muted-foreground">{formatTodayHeaderDate(data.todayDate)}</p>

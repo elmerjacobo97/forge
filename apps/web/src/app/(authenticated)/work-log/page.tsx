@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation";
+
+import { getCurrentUser } from "@/features/auth/server";
 import { workLogService } from "@/features/work-log/services/work-log-service";
 import {
   getWeekBounds,
@@ -11,7 +14,9 @@ export default async function WorkLogPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const params = await searchParams;
+  const [params, user] = await Promise.all([searchParams, getCurrentUser()]);
+  if (!user) redirect("/login");
+
   const now = new Date();
   const currentWeekStart = parseWeekStart(undefined, now);
   const filters = parseWorkLogSearchParams(params, now);
@@ -27,6 +32,7 @@ export default async function WorkLogPage({
 
   return (
     <WorkLogView
+      userId={user.id}
       bounds={bounds}
       currentWeekStart={currentWeekStart}
       filters={filters}

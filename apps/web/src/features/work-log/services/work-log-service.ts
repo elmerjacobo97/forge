@@ -5,7 +5,6 @@ import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { WorkLogCreatePayload, WorkLogUpdatePayload } from "../schemas/work-log";
 import { normalizeParticipants } from "../schemas/work-log";
-import { WORK_LOG_KINDS } from "../types";
 import type {
   WeeklyTicketActivity,
   WeeklyWorkLogData,
@@ -13,22 +12,8 @@ import type {
   WorkLogKind,
   WorkLogProjectOption,
 } from "../types";
-
-const WORK_LOG_SELECT =
-  "id,project_id,summary,kind,duration_minutes,participants,notes,occurred_at,created_at,updated_at";
-
-const workLogRowSchema = z.object({
-  id: z.string(),
-  project_id: z.string().nullable(),
-  summary: z.string(),
-  kind: z.enum(WORK_LOG_KINDS),
-  duration_minutes: z.number().nullable(),
-  participants: z.array(z.string()),
-  notes: z.string().nullable(),
-  occurred_at: z.string(),
-  created_at: z.string(),
-  updated_at: z.string(),
-});
+import { WORK_LOG_SELECT, toWorkLog, workLogRowSchema } from "../utils/work-log-row";
+import { collectParticipants, filterWorkLogs } from "../utils/work-log-state";
 
 const projectOptionRowSchema = z.object({
   id: z.string(),
@@ -51,22 +36,6 @@ const ticketRowSchema = z.object({
   column_id: z.string(),
   total_elapsed_ms: z.number(),
 });
-
-function toWorkLog(value: unknown): WorkLog {
-  const row = workLogRowSchema.parse(value);
-  return {
-    id: row.id,
-    projectId: row.project_id,
-    summary: row.summary,
-    kind: row.kind,
-    durationMinutes: row.duration_minutes,
-    participants: row.participants,
-    notes: row.notes,
-    occurredAt: row.occurred_at,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-  };
-}
 
 function failure(error: { message?: string } | null, fallback: string): Error {
   return new Error(error?.message || fallback);
@@ -132,20 +101,11 @@ export const workLogService = {
     const projects = projectOptionRowSchema.array().parse(projectsResult.data ?? []);
     const projectsById = new Map(projects.map((p) => [p.id, p.name]));
 
-    const participants = Array.from(
-      new Set(allWeekWorkLogs.flatMap((log) => log.participants)),
-    ).sort((a, b) => a.localeCompare(b));
-
-    const workLogs = allWeekWorkLogs.filter((log) => {
-      if (query.kind && log.kind !== query.kind) return false;
-      if (query.projectId === "none" && log.projectId !== null) return false;
-      if (query.projectId && query.projectId !== "none" && log.projectId !== query.projectId) {
-        return false;
-      }
-      if (query.participant && !log.participants.includes(query.participant.toLowerCase())) {
-        return false;
-      }
-      return true;
+    const participants = collectParticipants(allWeekWorkLogs);
+    const workLogs = filterWorkLogs(allWeekWorkLogs, {
+      kind: query.kind,
+      projectId: query.projectId,
+      participant: query.participant,
     });
 
     const eventTicketIds = eventTicketRowSchema.array().parse(eventsResult.data ?? []);
