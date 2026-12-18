@@ -19,16 +19,25 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { signOutAction } from "@/features/auth/actions";
 import type { AuthUser } from "@/features/auth/types";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
+import type { NotificationsInitialData } from "@/features/notifications/types";
 import type { ToolDef } from "@/lib/tools";
 
 interface HeaderProps {
   tool: ToolDef;
   user: AuthUser;
+  initialNotifications: NotificationsInitialData;
   onOpenPalette: () => void;
   onOpenQuickLog: () => void;
 }
 
-export function Header({ tool, user, onOpenPalette, onOpenQuickLog }: HeaderProps) {
+export function Header({
+  tool,
+  user,
+  initialNotifications,
+  onOpenPalette,
+  onOpenQuickLog,
+}: HeaderProps) {
   const [isSigningOut, startSignOut] = useTransition();
   return (
     <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b border-border/60 bg-background/80 backdrop-blur-md transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
@@ -91,6 +100,10 @@ export function Header({ tool, user, onOpenPalette, onOpenQuickLog }: HeaderProp
           </TooltipTrigger>
           <TooltipContent>Command palette</TooltipContent>
         </Tooltip>
+        <NotificationBell
+          userId={user.id}
+          initialData={initialNotifications}
+        />
         <ThemeToggleButton />
         <NavUser
           user={{

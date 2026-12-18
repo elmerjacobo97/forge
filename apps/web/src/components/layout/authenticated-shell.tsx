@@ -12,6 +12,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthUserProvider } from "@/features/auth/components/auth-user-provider";
 import type { AuthUser } from "@/features/auth/types";
+import type { NotificationsInitialData } from "@/features/notifications/types";
 import { QuickLogDialog } from "@/features/work-log/components/quick-log-dialog";
 import type { WorkLogProjectOption } from "@/features/work-log/types";
 import { getToolByPath, tools } from "@/lib/tools";
@@ -22,16 +23,23 @@ function isEditableElement(target: EventTarget | null): boolean {
   return tag === "input" || tag === "textarea" || tag === "select" || target.isContentEditable;
 }
 
+const EMPTY_NOTIFICATIONS: NotificationsInitialData = {
+  notifications: [],
+  unreadCount: 0,
+};
+
 export function AuthenticatedShell({
   children,
   user,
   version,
   projects = [],
+  initialNotifications = EMPTY_NOTIFICATIONS,
 }: {
   children: React.ReactNode;
   user: AuthUser;
   version: string;
   projects?: WorkLogProjectOption[];
+  initialNotifications?: NotificationsInitialData;
 }) {
   const pathname = usePathname();
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -78,6 +86,7 @@ export function AuthenticatedShell({
             <Header
               tool={tool}
               user={user}
+              initialNotifications={initialNotifications}
               onOpenPalette={() => setPaletteOpen(true)}
               onOpenQuickLog={() => setQuickLogOpen(true)}
             />
