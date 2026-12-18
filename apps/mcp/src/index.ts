@@ -9,13 +9,17 @@ import {
   activityReportInput,
   adjustTicketTimeInput,
   addTicketCommentInput,
+  createDocInput,
   createProjectInput,
   createNoteInput,
   createResourceInput,
   createTicketInput,
   createWorkLogInput,
+  docIdInput,
   getProjectInput,
   getTicketInput,
+  listDocCommentsInput,
+  listDocsInput,
   listNotesInput,
   listResourcesInput,
   listTicketTimeEntriesInput,
@@ -24,8 +28,11 @@ import {
   moveTicketInput,
   nextTicketInput,
   noteIdInput,
+  resolveDocCommentInput,
   resourceIdInput,
+  shareDocInput,
   ticketIdInput,
+  updateDocInput,
   updateNoteInput,
   updateResourceInput,
   updateTicketInput,
@@ -274,10 +281,87 @@ export class ForgeMcp extends McpAgent<Env> {
     );
 
     this.server.registerTool(
+      "forge_list_docs",
+      {
+        description:
+          "Search Forge Docs & Specs, ordered by updatedAt descending. Filters: q (matches title, content, and exact tag), tag (exact, lowercase), projectId, kind (note|spec|meeting|decision), status (draft|in_review|approved). Pass limit to page; offset requires limit.",
+        inputSchema: listDocsInput,
+      },
+      (args) => run((handlers) => handlers.listDocs(args)),
+    );
+
+    this.server.registerTool(
+      "forge_get_doc",
+      {
+        description: "Get a Forge doc by id.",
+        inputSchema: docIdInput,
+      },
+      (args) => run((handlers) => handlers.getDoc(args)),
+    );
+
+    this.server.registerTool(
+      "forge_create_doc",
+      {
+        description:
+          "Create a Forge doc (note, spec, meeting, or decision). Requires title (2 to 200 characters) and content (markdown, up to 100000 characters). kind defaults to note; status defaults to draft when kind is spec and null otherwise. tags defaults to empty and is stored lowercase. Never store secrets, tokens, or credentials.",
+        inputSchema: createDocInput,
+      },
+      (args) => run((handlers) => handlers.createDoc(args)),
+    );
+
+    this.server.registerTool(
+      "forge_update_doc",
+      {
+        description:
+          "Update a Forge doc. Supported fields: title, content, kind (note|spec|meeting|decision), status (draft|in_review|approved|null), tags (replaces all tags), addTags, removeTags, and projectId (null unlinks). Do not combine tags with addTags or removeTags. At least one field is required.",
+        inputSchema: updateDocInput,
+      },
+      (args) => run((handlers) => handlers.updateDoc(args)),
+    );
+
+    this.server.registerTool(
+      "forge_delete_doc",
+      {
+        description: "Delete a Forge doc by id. Returns the deleted id. Cannot be undone.",
+        inputSchema: docIdInput,
+      },
+      (args) => run((handlers) => handlers.deleteDoc(args)),
+    );
+
+    this.server.registerTool(
+      "forge_share_doc",
+      {
+        description:
+          "Enable, disable, or regenerate the public read-only share link (/s/[token]) for a Forge doc. Setting enabled=true generates a 48-char hex token if needed (or rotates it when regenerate=true). Setting enabled=false invalidates the public link immediately.",
+        inputSchema: shareDocInput,
+      },
+      (args) => run((handlers) => handlers.shareDoc(args)),
+    );
+
+    this.server.registerTool(
+      "forge_list_doc_comments",
+      {
+        description: "List review comments on a Forge doc, oldest first.",
+        inputSchema: listDocCommentsInput,
+      },
+      (args) => run((handlers) => handlers.listDocComments(args)),
+    );
+
+    this.server.registerTool(
+      "forge_resolve_doc_comment",
+      {
+        description:
+          "Resolve (resolved=true, default) or reopen (resolved=false) a review comment on a Forge doc.",
+        inputSchema: resolveDocCommentInput,
+      },
+      (args) => run((handlers) => handlers.resolveDocComment(args)),
+    );
+
+    this.server.registerTool(
       "forge_list_notes",
       {
         description:
-          "Search the Forge notes knowledge base, newest first. Filters: q (matches title, content, and exact tag), tag (exact, lowercase), projectId. Pass limit to page; offset requires limit. Without limit, returns every match. Search here before relying on memory for fixes, configs, and decisions the user saved.",
+          "Alias for forge_list_docs. Search the Forge notes/docs knowledge base, ordered by updatedAt descending.",
         inputSchema: listNotesInput,
       },
       (args) => run((handlers) => handlers.listNotes(args)),

@@ -1,6 +1,8 @@
 import {
   COLUMNS,
   PRIORITIES,
+  docKindSchema,
+  docStatusSchema,
   noteCreateSchema,
   noteUpdateSchema,
   normalizeTags,
@@ -295,6 +297,8 @@ export const listNotesInput = z
     q: z.string().trim().min(1, "Search text must not be empty.").optional(),
     tag: z.string().trim().min(1, "Tag must not be empty.").optional(),
     projectId: z.uuid("Project id must be a valid UUID.").optional(),
+    kind: docKindSchema.optional(),
+    status: docStatusSchema.optional(),
   })
   .refine((value) => value.offset === undefined || value.limit !== undefined, {
     message: "Offset requires limit.",
@@ -310,6 +314,8 @@ export const createNoteInput = {
   content: noteCreateShape.content,
   tags: noteCreateShape.tags,
   projectId: noteCreateShape.projectId,
+  kind: noteCreateShape.kind,
+  status: noteCreateShape.status,
 };
 
 export const updateNoteInput = z
@@ -319,6 +325,8 @@ export const updateNoteInput = z
     content: noteUpdateShape.content,
     tags: noteUpdateShape.tags,
     projectId: noteUpdateShape.projectId,
+    kind: noteUpdateShape.kind,
+    status: noteUpdateShape.status,
     addTags: noteTagsSchema.optional(),
     removeTags: noteTagsSchema.optional(),
   })
@@ -332,6 +340,31 @@ export const updateNoteInput = z
       value.tags === undefined || (value.addTags === undefined && value.removeTags === undefined),
     { message: "Use tags alone, or addTags and removeTags, not both.", path: ["tags"] },
   );
+
+export const listDocsInput = listNotesInput;
+export const docIdInput = noteIdInput;
+export const createDocInput = createNoteInput;
+export const updateDocInput = updateNoteInput;
+
+export const shareDocInput = z
+  .object({
+    noteId: noteIdSchema,
+    enabled: z.boolean(),
+    regenerate: z.boolean().optional(),
+  })
+  .refine((value) => value.enabled || !value.regenerate, {
+    message: "Cannot regenerate share token while disabling sharing.",
+    path: ["regenerate"],
+  });
+
+export const listDocCommentsInput = {
+  noteId: noteIdSchema,
+};
+
+export const resolveDocCommentInput = {
+  commentId: z.uuid("Comment id must be a valid UUID."),
+  resolved: z.boolean().default(true),
+};
 
 const workLogCreateShape = workLogCreateSchema.shape;
 const workLogUpdateShape = workLogUpdateSchema.shape;

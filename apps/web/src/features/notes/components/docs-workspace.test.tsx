@@ -1,0 +1,282 @@
+// @vitest-environment jsdom
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+
+const mocks = vi.hoisted(() => ({
+  replace: vi.fn(),
+  updateNoteAction: vi.fn(),
+  enableShareAction: vi.fn(),
+  disableShareAction: vi.fn(),
+  resolveCommentAction: vi.fn(),
+  deleteCommentAction: vi.fn(),
+  toastSuccess: vi.fn(),
+  toastError: vi.fn(),
+}));
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/docs",
+  useRouter: () => ({ replace: mocks.replace }),
+}));
+
+vi.mock("sonner", () => ({
+  toast: {
+    success: mocks.toastSuccess,
+    error: mocks.toastError,
+  },
+}));
+
+vi.mock("../actions", () => ({
+  createNoteAction: vi.fn(),
+  updateNoteAction: mocks.updateNoteAction,
+  deleteNoteAction: vi.fn(),
+  enableShareAction: mocks.enableShareAction,
+  disableShareAction: mocks.disableShareAction,
+  resolveCommentAction: mocks.resolveCommentAction,
+  deleteCommentAction: mocks.deleteCommentAction,
+}));
+
+import type { NoteFilters } from "../schemas/note-filters";
+import type { DocComment, Note, NoteProject } from "../types";
+import { DocCommentsPanel } from "./doc-comments-panel";
+import { DocSharePopover } from "./doc-share-popover";
+import { DocWorkspace } from "./doc-workspace";
+import { DocsSidebar } from "./docs-sidebar";
+
+const projects: NoteProject[] = [
+  { id: "92acfbba-6bc4-456a-96eb-965ce5b090fd", name: "Forge" },
+];
+
+const personalNote: Note = {
+  id: "11111111-1111-4111-8111-111111111111",
+  title: "Personal Setup",
+  content: "Just plain text without headings.",
+  tags: ["setup"],
+  projectId: null,
+  kind: "note",
+  status: null,
+  shareToken: null,
+  sharedAt: null,
+  createdAt: "2026-12-10T10:00:00.000Z",
+  updatedAt: "2026-12-10T10:00:00.000Z",
+};
+
+const projectSpec: Note = {
+  id: "22222222-2222-4222-8222-222222222222",
+  title: "Spec 34 Docs",
+  content: "# Overview\n\nIntro paragraph.\n\n## Architecture\n\nDetails here.",
+  tags: ["spec", "docs"],
+  projectId: projects[0].id,
+  kind: "spec",
+  status: "in_review",
+  shareToken: "a".repeat(48),
+  sharedAt: "2026-12-17T10:00:00.000Z",
+  createdAt: "2026-12-16T10:00:00.000Z",
+  updatedAt: "2026-12-17T10:00:00.000Z",
+};
+
+const sampleComment: DocComment = {
+  id: "c1111111-1111-4111-8111-111111111111",
+  noteId: projectSpec.id,
+  authorName: "Ada Lovelace",
+  body: "Can we clarify the share token expiry?",
+  resolvedAt: null,
+  createdAt: "2026-12-17T12:00:00.000Z",
+};
+
+const baseFilters: NoteFilters = {
+  q: "",
+  tag: "all",
+  project: "all",
+  kind: "all",
+  status: "all",
+  doc: undefined,
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("DocsSidebar", () => {
+  it("groups docs into Personal and project sections and renders filters", () => {
+    render(
+      <DocsSidebar
+        docs={[personalNote, projectSpec]}
+        selectedDocId={projectSpec.id}
+        filters={baseFilters}
+        tags={["spec", "setup"]}
+        projects={projects}
+        onNewDoc={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("region", { name: "Personal" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Forge" })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Filter by type" })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Filter by status" })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Filter by project" })).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Filter by tag" })).toBeTruthy();
+  });
+
+  it("shows an empty state when no docs match", () => {
+    render(
+      <DocsSidebar
+        docs={[]}
+        selectedDocId={null}
+        filters={baseFilters}
+        tags={[]}
+        projects={projects}
+        onNewDoc={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("No docs found")).toBeTruthy();
+  });
+
+  it("updates URL search params when searching", () => {
+    vi.useFakeTimers();
+    render(
+      <DocsSidebar
+        docs={[projectSpec]}
+        selectedDocId={projectSpec.id}
+        filters={{ ...baseFilters, kind: "spec" }}
+        tags={["spec"]}
+        projects={projects}
+        onNewDoc={vi.fn()}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("Search docs…"), {
+      target: { value: "architecture" },
+    });
+    act(() => {
+      vi.runAllTimers();
+    });
+
+    expect(mocks.replace).toHaveBeenCalledWith("/docs?q=architecture&kind=spec");
+  });
+});
+
+describe("DocWorkspace", () => {
+  it("renders Markdown with heading anchors and automatic TOC, and toggles View / Edit / Split", () => {
+    render(
+      <DocWorkspace
+        doc={projectSpec}
+        comments={[sampleComment]}
+        projects={projects}
+      />,
+    );
+
+    // TOC is shown for headings H1-H3
+    const toc = screen.getByRole("navigation", { name: "Table of contents" });
+    expect(toc).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Overview" }).getAttribute("href")).toBe("#overview");
+    expect(screen.getByRole("link", { name: "Architecture" }).getAttribute("href")).toBe(
+      "#architecture",
+    );
+
+    // Switch to Edit mode
+    fireEvent.click(screen.getByRole("button", { name: "edit" }));
+    expect(screen.getByRole("textbox", { name: "Document markdown content" })).toBeTruthy();
+
+    // Switch to Split mode (both editor and rendered preview)
+    fireEvent.click(screen.getByRole("button", { name: "split" }));
+    expect(screen.getByRole("textbox", { name: "Document markdown content" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Architecture" })).toBeTruthy();
+  });
+
+  it("hides TOC when document has no headings", () => {
+    render(
+      <DocWorkspace
+        doc={personalNote}
+        comments={[]}
+        projects={projects}
+      />,
+    );
+
+    expect(screen.queryByRole("navigation", { name: "Table of contents" })).toBeNull();
+  });
+});
+
+describe("DocSharePopover", () => {
+  it("enables sharing and regenerates token with confirmation", async () => {
+    const token = "b".repeat(48);
+    const nextToken = "c".repeat(48);
+    mocks.enableShareAction
+      .mockResolvedValueOnce({
+        ok: true,
+        shareToken: token,
+        sharedAt: "2026-12-17T12:00:00.000Z",
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        shareToken: nextToken,
+        sharedAt: "2026-12-17T12:05:00.000Z",
+      });
+
+    render(<DocSharePopover doc={personalNote} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Enable public share link" }));
+
+    await waitFor(() => {
+      expect(
+        (screen.getByRole("textbox", { name: "Public share URL" }) as HTMLInputElement).value,
+      ).toBe(`/s/${token}`);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Regenerate link" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm regenerate" }));
+
+    await waitFor(() => {
+      expect(mocks.enableShareAction).toHaveBeenLastCalledWith(personalNote.id, {
+        regenerate: true,
+      });
+      expect(
+        (screen.getByRole("textbox", { name: "Public share URL" }) as HTMLInputElement).value,
+      ).toBe(`/s/${nextToken}`);
+    });
+  });
+});
+
+describe("DocCommentsPanel", () => {
+  it("resolves and deletes comments", async () => {
+    mocks.resolveCommentAction.mockResolvedValue({ ok: true });
+    mocks.deleteCommentAction.mockResolvedValue({ ok: true });
+
+    const token = "a".repeat(48);
+    render(
+      <DocCommentsPanel
+        comments={[sampleComment]}
+        projectId={projects[0].id}
+        shareToken={token}
+      />,
+    );
+
+    expect(screen.getByText("Ada Lovelace")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Resolve" }));
+
+    await waitFor(() => {
+      expect(mocks.resolveCommentAction).toHaveBeenCalledWith(
+        sampleComment.id,
+        true,
+        projects[0].id,
+        token,
+      );
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete comment by Ada Lovelace" }));
+
+    await waitFor(() => {
+      expect(mocks.deleteCommentAction).toHaveBeenCalledWith(
+        sampleComment.id,
+        projects[0].id,
+        token,
+      );
+    });
+  });
+});

@@ -10,10 +10,15 @@ export {
   parseResourceUpdateInput,
 } from "./resource-schema.js";
 export {
+  docKindSchema,
+  docStatusSchema,
   noteCreateSchema,
   noteUpdateSchema,
+  noteCommentCreateSchema,
+  shareTokenSchema,
   parseNoteCreateInput,
   parseNoteUpdateInput,
+  resolveDefaultDocStatus,
 } from "./note-schema.js";
 export {
   workLogKindSchema,

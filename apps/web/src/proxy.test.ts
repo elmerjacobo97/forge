@@ -37,7 +37,7 @@ describe("proxy", () => {
     );
   });
 
-  it.each(["/resources", "/bookmarks", "/notes"])(
+  it.each(["/resources", "/bookmarks", "/notes", "/docs"])(
     "protects retained routes: %s",
     async (pathname) => {
     getClaims.mockResolvedValue({ data: null, error: null });
@@ -48,9 +48,10 @@ describe("proxy", () => {
     );
   });
 
-  it.each(["/robots.txt", "/sitemap.xml", "/opengraph-image", "/missing-page"])(
+  it.each(["/robots.txt", "/sitemap.xml", "/opengraph-image", "/missing-page", "/s/abc123"])(
     "allows public and unknown paths: %s",
     async (pathname) => {
+      getClaims.mockResolvedValue({ data: null, error: null });
       const response = await proxy(new NextRequest(`http://localhost${pathname}`));
 
       expect(response.headers.get("location")).toBeNull();

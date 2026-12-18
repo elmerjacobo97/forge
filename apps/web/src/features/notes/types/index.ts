@@ -1,11 +1,13 @@
-export interface Note {
-  id: string;
-  title: string;
-  content: string;
-  tags: string[];
-  projectId: string | null;
-  createdAt: string;
-}
+export {
+  DOC_KINDS,
+  DOC_STATUSES,
+  type Doc,
+  type DocComment,
+  type DocKind,
+  type DocStatus,
+  type Note,
+  type SharedDoc,
+} from "@forge/core";
 
 export interface NoteProject {
   id: string;

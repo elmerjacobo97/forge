@@ -26,13 +26,13 @@ export function DeleteNoteDialog({ note, isOpen, onOpenChange }: DeleteNoteDialo
 
   function confirmDelete() {
     startDeleting(async () => {
-      const result = await deleteNoteAction(note.id);
+      const result = await deleteNoteAction(note.id, note.projectId);
       if (!result.ok) {
         toast.error(result.message);
         return;
       }
 
-      toast.success("Note deleted successfully!");
+      toast.success("Doc deleted successfully!");
       onOpenChange(false);
     });
   }

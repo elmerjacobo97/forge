@@ -6,6 +6,7 @@ import { supabaseEnv } from "@/lib/supabase/config";
 const protectedPathPrefixes = [
   "/bookmarks",
   "/dev-board",
+  "/docs",
   "/notes",
   "/resources",
 ] as const;

@@ -1,0 +1,35 @@
+import { projectsService } from "@/features/dev-board/services/projects-service";
+import { Notes } from "@/features/notes/notes";
+import { parseNoteFilters } from "@/features/notes/schemas/note-filters";
+import { notesService } from "@/features/notes/services/notes-service";
+import { parseVisibleParam } from "@/lib/pagination";
+
+export default async function DocsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const filters = parseNoteFilters(params);
+  const visible = parseVisibleParam(params.visible);
+  const [{ notes, tags, total }, projects] = await Promise.all([
+    notesService.fetchNotesPage(filters, visible),
+    projectsService.listProjects(),
+  ]);
+
+  const selectedDoc =
+    (filters.doc ? notes.find((doc) => doc.id === filters.doc) : undefined) ?? notes[0] ?? null;
+  const comments = selectedDoc ? await notesService.listComments(selectedDoc.id) : [];
+
+  return (
+    <Notes
+      notes={notes}
+      selectedDoc={selectedDoc}
+      comments={comments}
+      filters={filters}
+      tags={tags}
+      projects={projects.map(({ id, name }) => ({ id, name }))}
+      total={total}
+    />
+  );
+}

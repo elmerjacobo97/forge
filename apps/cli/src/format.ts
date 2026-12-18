@@ -1,5 +1,6 @@
 import { resourceForgeUrl } from "@forge/core";
 import type {
+  DocComment,
   NextTicketContext,
   Note,
   Project,
@@ -295,15 +296,19 @@ export function writeResourceListOutput(resources: Resource[], json: boolean): v
 
 export function formatNoteText(note: Note): string {
   const tags = note.tags.length > 0 ? note.tags.join(", ") : "(none)";
-  return (
-    `id:          ${note.id}\n` +
-    `title:       ${note.title}\n` +
-    `projectId:   ${note.projectId ?? "(none)"}\n` +
-    `tags:        ${tags}\n` +
-    `createdAt:   ${note.createdAt}\n` +
-    `updatedAt:   ${note.updatedAt}\n` +
-    `content:\n${note.content}`
-  );
+  const lines = [
+    `id:          ${note.id}`,
+    `title:       ${note.title}`,
+    `kind:        ${note.kind}`,
+    ...(note.status ? [`status:      ${note.status}`] : []),
+    `projectId:   ${note.projectId ?? "(none)"}`,
+    `tags:        ${tags}`,
+    ...(note.sharedAt && note.shareToken ? [`share:       /s/${note.shareToken}`] : []),
+    `createdAt:   ${note.createdAt}`,
+    `updatedAt:   ${note.updatedAt}`,
+    `content:\n${note.content}`,
+  ];
+  return lines.join("\n");
 }
 
 export function formatNoteListText(notes: Note[]): string {
@@ -327,6 +332,36 @@ export function writeNoteOutput(note: Note, json: boolean): void {
 
 export function writeNoteListOutput(notes: Note[], json: boolean): void {
   process.stdout.write(json ? formatNoteListJson(notes) : `${formatNoteListText(notes)}\n`);
+}
+
+export function formatDocCommentText(comment: DocComment): string {
+  const status = comment.resolvedAt ? `resolved (${comment.resolvedAt})` : "open";
+  return (
+    `id:          ${comment.id}\n` +
+    `author:      ${comment.authorName}\n` +
+    `status:      ${status}\n` +
+    `createdAt:   ${comment.createdAt}\n` +
+    `body:\n${comment.body}`
+  );
+}
+
+export function formatDocCommentListText(comments: DocComment[]): string {
+  if (comments.length === 0) {
+    return "No comments.";
+  }
+  return comments.map(formatDocCommentText).join("\n\n");
+}
+
+export function writeDocCommentOutput(comment: DocComment, json: boolean): void {
+  process.stdout.write(
+    json ? `${JSON.stringify(comment, null, 2)}\n` : `${formatDocCommentText(comment)}\n`,
+  );
+}
+
+export function writeDocCommentListOutput(comments: DocComment[], json: boolean): void {
+  process.stdout.write(
+    json ? `${JSON.stringify(comments, null, 2)}\n` : `${formatDocCommentListText(comments)}\n`,
+  );
 }
 
 export function formatMinutesLabel(minutes: number | null): string {

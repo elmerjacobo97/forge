@@ -1,8 +1,8 @@
+import { runDoc } from "./commands/doc.js";
 import { runInit } from "./commands/init.js";
 import { runLog } from "./commands/log.js";
 import { runLogin } from "./commands/login.js";
 import { runLogout } from "./commands/logout.js";
-import { runNote } from "./commands/note.js";
 import { runProject } from "./commands/project.js";
 import { runResource } from "./commands/resource.js";
 import { runTicket } from "./commands/ticket.js";
@@ -24,7 +24,8 @@ Commands:
   whoami    Show the authenticated user
   resource  Manage developer resources (create|list|get|update|delete)
   bookmark  Alias for resource
-  note      Manage notes (add|list|get|update|delete)
+  doc       Manage docs & specs (add|list|get|update|delete|share|comments)
+  note      Alias for doc
   log       Manage work logs (add|list|get|update|delete)
   project   Manage Dev Board projects (create|list|get|update|delete)
   ticket    Manage Dev Board tickets (create|list|get|update|delete|move|next|comment|comments|report)
@@ -68,8 +69,9 @@ async function main(argv: string[]): Promise<void> {
     case "resource":
       await runResource(rest);
       return;
+    case "doc":
     case "note":
-      await runNote(rest);
+      await runDoc(rest);
       return;
     case "log":
       await runLog(rest);

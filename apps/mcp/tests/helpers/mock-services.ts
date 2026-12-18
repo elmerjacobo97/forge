@@ -1,5 +1,6 @@
 import { vi, type Mock } from "vitest";
 import type {
+  DocComment,
   Note,
   Project,
   Resource,
@@ -30,7 +31,20 @@ export interface MockServices {
   };
   activity: { listEvents: Mock; listCommentsInRange: Mock; listWorkLogsInRange: Mock };
   resources: { list: Mock; get: Mock; create: Mock; update: Mock; delete: Mock };
-  notes: { list: Mock; get: Mock; create: Mock; update: Mock; delete: Mock };
+  notes: {
+    list: Mock;
+    get: Mock;
+    create: Mock;
+    update: Mock;
+    delete: Mock;
+    enableShare: Mock;
+    disableShare: Mock;
+    listComments: Mock;
+    resolveComment: Mock;
+    deleteComment: Mock;
+    getSharedDoc: Mock;
+    addSharedDocComment: Mock;
+  };
   workLogs: { list: Mock; get: Mock; create: Mock; update: Mock; delete: Mock };
 }
 
@@ -70,6 +84,13 @@ export function createMockServices(): MockServices {
       create: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
+      enableShare: vi.fn(),
+      disableShare: vi.fn(),
+      listComments: vi.fn(),
+      resolveComment: vi.fn(),
+      deleteComment: vi.fn(),
+      getSharedDoc: vi.fn(),
+      addSharedDocComment: vi.fn(),
     },
     workLogs: {
       list: vi.fn(),
@@ -148,8 +169,24 @@ export function note(id: string, overrides: Partial<Note> = {}): Note {
     content: "content",
     tags: [],
     projectId: null,
+    kind: "note",
+    status: null,
+    shareToken: null,
+    sharedAt: null,
     createdAt: "2026-09-01T00:00:00.000Z",
     updatedAt: "2026-09-01T00:00:00.000Z",
+    ...overrides,
+  };
+}
+
+export function docComment(id: string, overrides: Partial<DocComment> = {}): DocComment {
+  return {
+    id,
+    noteId: "n1",
+    authorName: "Ada Lovelace",
+    body: "Looks good.",
+    resolvedAt: null,
+    createdAt: "2026-12-17T12:00:00.000Z",
     ...overrides,
   };
 }

@@ -13,22 +13,41 @@ import { Button } from "@/components/ui/button";
 import { useForm } from "@tanstack/react-form";
 import { tagsFromString } from "@/lib/tags";
 import { createNoteAction } from "../actions";
-import { NO_PROJECT, noteSchema, type NoteSchema } from "../schemas/note-schema";
-import type { NoteProject } from "../types";
+import { NO_PROJECT, NO_STATUS, noteSchema, type NoteSchema } from "../schemas/note-schema";
+import type { DocStatus, NoteProject } from "../types";
 import { projectIdFromValue } from "../utils/note-form";
 import { NoteFormFields, type NoteFormApi } from "./note-form-fields";
 
 interface AddNoteDialogProps {
   projects: NoteProject[];
+  defaultProjectId?: string;
+  lockedProjectId?: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  onCreated?: (id: string) => void;
 }
 
-export function AddNoteDialog({ projects, isOpen, onOpenChange }: AddNoteDialogProps) {
+export function AddNoteDialog({
+  projects,
+  defaultProjectId,
+  lockedProjectId,
+  isOpen,
+  onOpenChange,
+  onCreated,
+}: AddNoteDialogProps) {
   const [isSaving, startSaving] = useTransition();
 
+  const initialProject = lockedProjectId ?? defaultProjectId ?? NO_PROJECT;
+
   const form = useForm({
-    defaultValues: { title: "", content: "", tagsString: "", projectId: NO_PROJECT },
+    defaultValues: {
+      title: "",
+      content: "",
+      tagsString: "",
+      projectId: initialProject,
+      kind: "note" as NoteSchema["kind"],
+      status: NO_STATUS,
+    },
     validators: { onSubmit: noteSchema },
     onSubmit: async ({ value }) => {
       addNote(value as NoteSchema);
@@ -37,11 +56,16 @@ export function AddNoteDialog({ projects, isOpen, onOpenChange }: AddNoteDialogP
 
   function addNote(data: NoteSchema) {
     startSaving(async () => {
+      const explicitStatus: DocStatus | undefined =
+        data.status === NO_STATUS ? undefined : (data.status as DocStatus);
+
       const result = await createNoteAction({
         title: data.title,
         content: data.content,
         tags: tagsFromString(data.tagsString),
-        projectId: projectIdFromValue(data.projectId),
+        projectId: lockedProjectId ?? projectIdFromValue(data.projectId),
+        kind: data.kind,
+        status: explicitStatus,
       });
 
       if (!result.ok) {
@@ -49,9 +73,12 @@ export function AddNoteDialog({ projects, isOpen, onOpenChange }: AddNoteDialogP
         return;
       }
 
-      toast.success("Note added successfully!");
+      toast.success("Doc created.");
       onOpenChange(false);
       form.reset();
+      if (result.id) {
+        onCreated?.(result.id);
+      }
     });
   }
 
@@ -66,9 +93,9 @@ export function AddNoteDialog({ projects, isOpen, onOpenChange }: AddNoteDialogP
         style={{ pointerEvents: "auto" }}
       >
         <DialogHeader>
-          <DialogTitle>Add Note</DialogTitle>
+          <DialogTitle>New Doc</DialogTitle>
           <DialogDescription>
-            Save knowledge worth keeping: fixes, configs, and decisions.
+            Create a spec, note, meeting summary, or architecture decision.
           </DialogDescription>
         </DialogHeader>
 
@@ -84,6 +111,7 @@ export function AddNoteDialog({ projects, isOpen, onOpenChange }: AddNoteDialogP
             <NoteFormFields
               form={form as unknown as NoteFormApi}
               projects={projects}
+              lockedProjectId={lockedProjectId}
             />
           </form>
         </div>
@@ -100,7 +128,7 @@ export function AddNoteDialog({ projects, isOpen, onOpenChange }: AddNoteDialogP
             form="form-add-note"
             disabled={isSaving}
           >
-            Save Note
+            Create Doc
           </Button>
         </DialogFooter>
       </DialogContent>

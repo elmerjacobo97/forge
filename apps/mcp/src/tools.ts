@@ -12,6 +12,7 @@ import {
 import type {
   ActivityReport,
   ColumnId,
+  DocComment,
   NextTicketContext,
   Note,
   NoteCreateInput,
@@ -232,6 +233,43 @@ export function createToolHandlers(services: ForgeServices) {
       await services.notes.delete(noteId);
       return { id: noteId };
     },
+
+    listDocs: (args: NoteListOptions): Promise<Note[]> => services.notes.list(args),
+
+    getDoc: ({ noteId }: { noteId: string }): Promise<Note> => services.notes.get(noteId),
+
+    createDoc: (input: NoteCreateInput): Promise<Note> => services.notes.create(input),
+
+    updateDoc: updateNote,
+
+    deleteDoc: async ({ noteId }: { noteId: string }): Promise<{ id: string }> => {
+      await services.notes.delete(noteId);
+      return { id: noteId };
+    },
+
+    shareDoc: ({
+      noteId,
+      enabled,
+      regenerate,
+    }: {
+      noteId: string;
+      enabled: boolean;
+      regenerate?: boolean;
+    }): Promise<Note> =>
+      enabled
+        ? services.notes.enableShare(noteId, { regenerate })
+        : services.notes.disableShare(noteId),
+
+    listDocComments: ({ noteId }: { noteId: string }): Promise<DocComment[]> =>
+      services.notes.listComments(noteId),
+
+    resolveDocComment: ({
+      commentId,
+      resolved = true,
+    }: {
+      commentId: string;
+      resolved?: boolean;
+    }): Promise<DocComment> => services.notes.resolveComment(commentId, resolved),
 
     createTicket: async (
       input: TicketCreateInput,

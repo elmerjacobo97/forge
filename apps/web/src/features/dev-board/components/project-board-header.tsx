@@ -2,6 +2,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Analytics01Icon,
   ArrowLeft01Icon,
+  Note01Icon,
   PlusSignIcon,
   RefreshIcon,
 } from "@hugeicons/core-free-icons";
@@ -86,6 +87,20 @@ export function ProjectBoardHeader({
             className={cn("size-3.5", isRefreshing && "animate-spin")}
           />
         </Button>
+        <LinkButton
+          href={`/dev-board/${project.id}/docs`}
+          aria-label="Docs"
+          size="sm"
+          variant="outline"
+          className="px-2 md:px-3"
+        >
+          <HugeiconsIcon
+            icon={Note01Icon}
+            strokeWidth={2}
+            className="size-3.5"
+          />
+          <span className="hidden md:inline">Docs</span>
+        </LinkButton>
         <LinkButton
           href={`/dev-board/${project.id}/analytics`}
           aria-label="Analytics"

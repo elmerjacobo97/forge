@@ -1,10 +1,16 @@
 import "server-only";
 
+import {
+  DOC_KINDS,
+  DOC_STATUSES,
+  generateShareToken,
+  type DocComment,
+  type Note,
+} from "@forge/core";
 import { z } from "zod";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { NoteFilters } from "../schemas/note-filters";
-import type { Note } from "../types";
 import { buildNoteSearchFilter } from "../utils/query-filters";
 
 const noteRowSchema = z.object({
@@ -13,12 +19,28 @@ const noteRowSchema = z.object({
   content: z.string(),
   tags: z.array(z.string()),
   project_id: z.string().nullable(),
+  kind: z.enum(DOC_KINDS),
+  status: z.enum(DOC_STATUSES).nullable(),
+  share_token: z.string().nullable(),
+  shared_at: z.string().nullable(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
+const commentRowSchema = z.object({
+  id: z.string(),
+  note_id: z.string(),
+  author_name: z.string(),
+  body: z.string(),
+  resolved_at: z.string().nullable(),
   created_at: z.string(),
 });
 
-export type NoteInput = Omit<Note, "id" | "createdAt">;
+export type NoteInput = Pick<Note, "title" | "content" | "tags" | "projectId" | "kind" | "status">;
 
-const noteSelect = "id,title,content,tags,project_id,created_at";
+const noteSelect =
+  "id,title,content,tags,project_id,kind,status,share_token,shared_at,created_at,updated_at";
+const commentSelect = "id,note_id,author_name,body,resolved_at,created_at";
 
 function toNote(value: unknown): Note {
   const row = noteRowSchema.parse(value);
@@ -28,6 +50,23 @@ function toNote(value: unknown): Note {
     content: row.content,
     tags: row.tags,
     projectId: row.project_id,
+    kind: row.kind,
+    status: row.status,
+    shareToken: row.share_token,
+    sharedAt: row.shared_at,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+function toComment(value: unknown): DocComment {
+  const row = commentRowSchema.parse(value);
+  return {
+    id: row.id,
+    noteId: row.note_id,
+    authorName: row.author_name,
+    body: row.body,
+    resolvedAt: row.resolved_at,
     createdAt: row.created_at,
   };
 }
@@ -38,6 +77,8 @@ function toNotePayload(note: NoteInput) {
     content: note.content,
     tags: note.tags,
     project_id: note.projectId,
+    kind: note.kind,
+    status: note.status,
   };
 }
 
@@ -64,6 +105,14 @@ export const notesService = {
       query = query.eq("project_id", filters.project);
     }
 
+    if (filters.kind !== "all") {
+      query = query.eq("kind", filters.kind);
+    }
+
+    if (filters.status !== "all") {
+      query = query.eq("status", filters.status);
+    }
+
     if (filters.tag !== "all") {
       query = query.contains("tags", [filters.tag]);
     }
@@ -75,13 +124,13 @@ export const notesService = {
 
     const [pageResult, tagsResult] = await Promise.all([
       query
-        .order("created_at", { ascending: false })
+        .order("updated_at", { ascending: false })
         .order("id", { ascending: false })
         .range(0, visible - 1),
       supabase.from("notes").select("tags"),
     ]);
-    if (pageResult.error) throw failure(pageResult.error, "Failed to load notes.");
-    if (tagsResult.error) throw failure(tagsResult.error, "Failed to load note tags.");
+    if (pageResult.error) throw failure(pageResult.error, "Failed to load docs.");
+    if (tagsResult.error) throw failure(tagsResult.error, "Failed to load doc tags.");
 
     const notes = noteRowSchema.array().parse(pageResult.data).map(toNote);
     const tags = Array.from(
@@ -103,7 +152,7 @@ export const notesService = {
       .insert([toNotePayload(note)])
       .select(noteSelect)
       .single();
-    if (error) throw failure(error, "Failed to create note.");
+    if (error) throw failure(error, "Failed to create doc.");
     return toNote(data);
   },
 
@@ -115,13 +164,78 @@ export const notesService = {
       .eq("id", noteId)
       .select(noteSelect)
       .single();
-    if (error) throw failure(error, "Failed to update note.");
+    if (error) throw failure(error, "Failed to update doc.");
     return toNote(data);
   },
 
   async deleteNote(noteId: string): Promise<void> {
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.from("notes").delete().eq("id", noteId);
-    if (error) throw failure(error, "Failed to delete note.");
+    if (error) throw failure(error, "Failed to delete doc.");
+  },
+
+  async enableShare(noteId: string, options: { regenerate?: boolean } = {}): Promise<Note> {
+    const supabase = await createSupabaseServerClient();
+    const existingResult = await supabase
+      .from("notes")
+      .select(noteSelect)
+      .eq("id", noteId)
+      .maybeSingle();
+    if (existingResult.error) throw failure(existingResult.error, "Failed to load doc.");
+    if (!existingResult.data) throw new Error("Doc not found.");
+
+    const existing = toNote(existingResult.data);
+    const token =
+      existing.shareToken && !options.regenerate ? existing.shareToken : generateShareToken();
+
+    const { data, error } = await supabase
+      .from("notes")
+      .update({ share_token: token, shared_at: new Date().toISOString() })
+      .eq("id", noteId)
+      .select(noteSelect)
+      .single();
+    if (error) throw failure(error, "Failed to enable sharing.");
+    return toNote(data);
+  },
+
+  async disableShare(noteId: string): Promise<Note> {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("notes")
+      .update({ shared_at: null })
+      .eq("id", noteId)
+      .select(noteSelect)
+      .single();
+    if (error) throw failure(error, "Failed to disable sharing.");
+    return toNote(data);
+  },
+
+  async listComments(noteId: string): Promise<DocComment[]> {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("note_comments")
+      .select(commentSelect)
+      .eq("note_id", noteId)
+      .order("created_at", { ascending: true });
+    if (error) throw failure(error, "Failed to load comments.");
+    return commentRowSchema.array().parse(data).map(toComment);
+  },
+
+  async resolveComment(commentId: string, resolved: boolean): Promise<DocComment> {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("note_comments")
+      .update({ resolved_at: resolved ? new Date().toISOString() : null })
+      .eq("id", commentId)
+      .select(commentSelect)
+      .single();
+    if (error) throw failure(error, "Failed to update comment.");
+    return toComment(data);
+  },
+
+  async deleteComment(commentId: string): Promise<void> {
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.from("note_comments").delete().eq("id", commentId);
+    if (error) throw failure(error, "Failed to delete comment.");
   },
 };

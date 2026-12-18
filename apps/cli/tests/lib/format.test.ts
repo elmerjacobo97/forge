@@ -116,6 +116,10 @@ const sampleNote: Note = {
   content: "Use expo-router v4 layout.",
   tags: ["expo", "rn-0.76"],
   projectId: "p1",
+  kind: "note",
+  status: null,
+  shareToken: null,
+  sharedAt: null,
   createdAt: "2026-09-01T00:00:00.000Z",
   updatedAt: "2026-09-02T00:00:00.000Z",
 };

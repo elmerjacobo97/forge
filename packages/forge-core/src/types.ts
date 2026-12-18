@@ -242,30 +242,67 @@ export type ResourceListOptions = ListOptions & {
   category?: ResourceCategory;
 };
 
-export type Note = {
+export const DOC_KINDS = ["note", "spec", "meeting", "decision"] as const;
+export type DocKind = (typeof DOC_KINDS)[number];
+
+export const DOC_STATUSES = ["draft", "in_review", "approved"] as const;
+export type DocStatus = (typeof DOC_STATUSES)[number];
+
+export interface Note {
   id: string;
   title: string;
   content: string;
   tags: string[];
   projectId: string | null;
+  kind: DocKind;
+  status: DocStatus | null;
+  shareToken: string | null;
+  sharedAt: string | null;
   createdAt: string;
   updatedAt: string;
-};
+}
 
-export type NoteCreateInput = {
+export type Doc = Note;
+
+export interface NoteCreateInput {
   title: string;
   content: string;
   tags: string[];
   projectId?: string | null;
-};
+  kind?: DocKind;
+  status?: DocStatus | null;
+}
 
 export type NoteUpdateInput = Partial<NoteCreateInput>;
 
-export type NoteListOptions = ListOptions & {
+export interface NoteListOptions extends ListOptions {
   q?: string;
   tag?: string;
   projectId?: string;
-};
+  kind?: DocKind;
+  status?: DocStatus;
+}
+
+export interface DocComment {
+  id: string;
+  noteId: string;
+  authorName: string;
+  body: string;
+  resolvedAt: string | null;
+  createdAt: string;
+}
+
+export interface SharedDoc {
+  id: string;
+  title: string;
+  content: string;
+  kind: DocKind;
+  status: DocStatus | null;
+  tags: string[];
+  projectName: string | null;
+  updatedAt: string;
+  comments: Omit<DocComment, "noteId">[];
+}
 
 export const WORK_LOG_KINDS = ["meeting", "review", "support", "milestone", "other"] as const;
 export type WorkLogKind = (typeof WORK_LOG_KINDS)[number];
