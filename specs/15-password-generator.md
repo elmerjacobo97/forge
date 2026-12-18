@@ -1,9 +1,10 @@
 # SPEC 15 — Generador de contraseñas
 
-> **Estado:** Implementado
+> **Estado:** Retirado
 > **Depende de:** Ninguna
-> **Fecha:** 2026-08-17
+> **Fecha:** 2026-12-17
 > **Objetivo:** Añadir una herramienta autenticada que genere en el navegador una contraseña criptográficamente aleatoria y configurable, permita regenerarla o copiarla y no persista su valor.
+> **Nota:** Módulo retirado intencionalmente en el commit `ca5f23c` (`feat: streamline Forge around resources`, 2026-09-23) al podar herramientas fuera del núcleo actual de Forge.
 
 ## Scope
 
