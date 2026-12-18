@@ -104,6 +104,8 @@ pnpm --filter @forge/mcp exec wrangler secret put GITHUB_CLIENT_SECRET
 node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(process.env.HOME+'/.forge/session.json','utf8')).refreshToken)" | pnpm --filter @forge/mcp exec wrangler secret put FORGE_REFRESH_TOKEN
 ```
 
+> **Important (refresh-token rotation):** Supabase rotates refresh tokens on every use and revokes the entire token family if two clients reuse the same token. Immediately after uploading `FORGE_REFRESH_TOKEN`, run `forge-cli login` a second time locally so your CLI and the Worker each hold an independent session.
+
 4. `pnpm --filter @forge/mcp exec wrangler deploy`
 5. GitHub OAuth App redirect URIs: keep `http://localhost:8787/callback` and add `https://forge-mcp.<account>.workers.dev/callback`.
 
