@@ -469,5 +469,5 @@ With `--json`, any error prints `{"error":{"message":"..."}}` to stderr and exit
 - Columns only: `backlog`, `todo`, `in_progress`, `validation`, `review`, `done`.
 - Priorities only: `low`, `med`, `high`.
 - Do not pause/resume timers via raw `set_dev_board_ticket_timer`, read analytics, reorder with `--position`, move tickets between projects, or cascade-delete events — out of scope for this CLI surface. Time corrections go through `ticket adjust-time` (`--set`, `--set-total`, `--remove-last`, `--stop-at`, `--stop-with`, `--add` + `--date`, `--update-entry`, `--delete-entry`); list session ids with `ticket time-entries <id>`.
-- Projects stay under `forge-cli project` / skill `forge-projects`. Bookmarks stay under `forge-cli bookmark` / skill `forge-bookmarks`.
+- Projects stay under `forge-cli project` / skill `forge-projects`. Resources stay under `forge-cli resource` / skill `forge-resources`.
 - Weekly activity summaries for the Friday meeting: use skill `forge-weekly` (`forge-cli ticket report`). It is read-only; never mix a report with ticket mutations.

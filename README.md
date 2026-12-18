@@ -94,7 +94,6 @@ The argument is `claude`, `cursor`, `codex`, `antigravity`, or `opencode`. Run i
 | `forge-notes` | Manage Docs & Specs (`note`, `spec`, `meeting`, `decision`), search personal knowledge before answering from memory, manage `/s/[token]` public review links, and resolve client comments. | *"Search my Forge docs for GitHub OAuth setup"*, *"Save this spec to Forge and enable a public share link"* |
 | `forge-weekly` | Read-only Friday weekly activity report combining Dev Board tickets and Work Log entries into concise, speakable bullets (no hours or raw IDs). | *"Build my weekly Forge report for Friday's meeting"* |
 | `forge-resources` | Save, list, search, update, or delete categorized developer links (`docs`, `git`, `tool`, `article`, `other`). | *"Save `https://reactbits.dev` as a `docs` resource tagged `react,ui`"* |
-| `forge-bookmarks` | Bookmark-oriented alias for `forge-resources` (matches CLI `forge-cli bookmark`). | *"Bookmark this URL in Forge"* |
 
 ## Documentation
 
