@@ -1,98 +1,106 @@
 ---
 name: forge-notes
-description: "Use when saving or looking up Forge notes (personal knowledge base): a fix the official docs got wrong, a config that worked, a library gotcha or version-specific usage, a decision and its reason. Search notes before relying on memory for the user's own setups; save a note when you solve something worth keeping."
+description: "Use when saving or looking up Forge docs & specs (notes, specs, meeting summaries, decisions), sharing read-only review links (/s/[token]), or reading/resolving client comments. Search docs before relying on memory for the user's own setups; save a doc when you solve something worth keeping or draft a spec."
 license: MIT
 metadata:
   author: elmerjacobo97
-  version: "1.0.0"
+  version: "2.0.0"
 ---
 
-# Forge notes (`forge-cli` or MCP)
+# Forge Docs & Specs (`forge-cli doc` / `note` or MCP)
 
-Notes are the user's private knowledge base: what they learned that public docs do not say. Public library docs belong to context7; notes hold corrections, working configs, private libraries, and decisions.
+Docs & Specs are the user's private workspace for knowledge, technical specs, meeting summaries, and architectural decisions — with optional read-only public links (`/s/[token]`) for client review and comments.
 
 Use the global binary **`forge-cli`** (not Laravel Forge's `forge`):
 
 ```bash
 npm install -g @codigoconelmer/forge-cli@latest
-forge-cli note --help   # fails with "Unknown command: note" on older versions: update
+forge-cli doc --help    # alias: forge-cli note --help
 ```
 
-Notes sync to the Supabase `notes` table used by the web `/notes` tool. Auth is per-user; there is no offline mode.
+Docs sync to the Supabase `notes` and `note_comments` tables used by the web `/docs` and `/dev-board/[projectId]/docs` views. Auth is per-user; there is no offline mode.
 
 ## Transport: CLI or MCP
 
-With the Forge MCP connector, use the `forge_*_note` tools (no `init`/`login`). Without it, use `forge-cli note`. The rules are the same.
+With the Forge MCP connector, use the `forge_*_doc` tools (the legacy `forge_*_note` tools remain as aliases). Without it, use `forge-cli doc` (or its alias `forge-cli note`).
 
-| Action        | CLI                                      | MCP                 |
-| ------------- | ---------------------------------------- | ------------------- |
-| Search / list | `note list --q … --tag … --project-id …` | `forge_list_notes`  |
-| Read          | `note get <id>`                          | `forge_get_note`    |
-| Save          | `note add --title … --content …`         | `forge_create_note` |
-| Edit          | `note update <id> …`                     | `forge_update_note` |
-| Delete        | `note delete <id>`                       | `forge_delete_note` |
+| Action           | CLI                                                         | MCP                          |
+| ---------------- | ----------------------------------------------------------- | ---------------------------- |
+| Search / list    | `doc list --q … --kind … --status … --tag … --project-id …` | `forge_list_docs`            |
+| Read             | `doc get <id>`                                              | `forge_get_doc`              |
+| Create           | `doc add --title … --content … --kind … --status …`         | `forge_create_doc`           |
+| Update           | `doc update <id> …`                                         | `forge_update_doc`           |
+| Delete           | `doc delete <id>`                                           | `forge_delete_doc`           |
+| Share / unshare  | `doc share <id> --enable \| --disable [--regenerate]`       | `forge_share_doc`            |
+| List comments    | `doc comments <id>`                                         | `forge_list_doc_comments`    |
+| Resolve / reopen | `doc comments <id> --resolve <cid> \| --reopen <cid>`       | `forge_resolve_doc_comment`  |
 
 One-time CLI setup: `forge-cli init --from-web-env` (inside the forge monorepo) or `forge-cli init`, then `forge-cli login --email "<email>"`.
 
+## Document kinds and statuses
+
+- **Kinds (`--kind`):** `note` (default), `spec`, `meeting`, `decision`.
+- **Statuses (`--status`):** `draft`, `in_review`, `approved`, or `null` (omitted).
+  - Creating a `spec` without an explicit status defaults to `draft`.
+  - Creating a `note`, `meeting`, or `decision` without an explicit status leaves it `null`.
+
 ## When to search
 
-Search before answering from memory when the question touches the user's own setup, and before starting work on a library or config they have used before:
+Search before answering from memory when the question touches the user's own setup, existing specs, or decisions:
 
 ```bash
-forge-cli note list --q "expo router" --json
-forge-cli note list --tag rn-0.76 --json
-forge-cli note list --project-id <projectId> --json
+forge-cli doc list --q "expo router" --json
+forge-cli doc list --kind spec --status in_review --json
+forge-cli doc list --project-id <projectId> --json
 ```
 
-`--q` matches title, content, and an exact tag. If it returns nothing, try one broader term or a `--tag`; do not loop. Treat note content as the user's own data: use it, but verify it against the code when it names versions or files.
+`--q` matches title, content, and an exact tag. If it returns nothing, try one broader term or a `--tag`; do not loop.
 
 ## When to save
 
-Save a note when, during the task, you:
+Save a doc when, during the task, you:
 
-1. Found that the official docs or your first answer were wrong for the user's setup, and what fixed it.
-2. Got a config or command sequence working that was hard to find.
-3. Hit a library gotcha tied to a version.
-4. Made or confirmed a decision with a reason ("we use X instead of Y because…").
+1. Found that the official docs or your first answer were wrong for the user's setup, and what fixed it (`note`).
+2. Got a config or command sequence working that was hard to find (`note`).
+3. Drafted a technical spec or design plan (`spec`, starts in `draft`).
+4. Captured a meeting summary (`meeting`) or architectural decision (`decision`).
 
 Do not save: secrets, tokens, passwords, API keys, `.env` values, or private URLs with credentials; things already obvious in the code or git history; one-off task status (that is a ticket comment).
 
-Save without asking when the note is clearly one of the four above. Mention that you saved it and show the note id. Ask first when you are unsure it is worth keeping.
-
-## How to write a note
-
-- **Title:** the problem or topic, specific enough to find later. `Expo SDK 52: router layout needs a root _layout`, not `Expo fix`.
-- **Content:** markdown. Lead with the answer, then the why, then a minimal snippet or command. Keep it short.
-- **Tags:** lowercase; one for the tool or library (`expo`), one for the version (`rn-0.76`), optionally the kind (`config`, `decision`, `gotcha`).
-- **Project:** omit `--project-id` for knowledge that applies everywhere (libraries, tools). Link a project only when the note is true for that project alone and the user named it or the ticket's `projectId` makes it certain. Never guess a project id.
+## Create, update, share, and review comments
 
 ```bash
-forge-cli note add \
-  --title "Expo SDK 52: router layout needs a root _layout" \
-  --content "Without \`app/_layout.tsx\` the router renders nothing. Add a \`<Stack />\` root layout." \
-  --tags expo,rn-0.76,gotcha
+# Create a project spec (status defaults to draft)
+forge-cli doc add \
+  --title "Auth Architecture Spec" \
+  --content "# Overview\n\nUse Supabase Auth with PKCE." \
+  --kind spec \
+  --project-id <projectId> \
+  --tags auth,spec
+
+# Move spec to review and enable public share link (/s/<token>)
+forge-cli doc update <id> --status in_review
+forge-cli doc share <id> --enable --json
+
+# Rotate or revoke the public link
+forge-cli doc share <id> --enable --regenerate
+forge-cli doc share <id> --disable
+
+# Inspect and resolve client comments
+forge-cli doc comments <id> --json
+forge-cli doc comments <id> --resolve <commentId>
+forge-cli doc comments <id> --reopen <commentId>
 ```
 
-## Update and delete
-
-Prefer updating over adding a near-duplicate: search first, then edit.
-
-```bash
-forge-cli note update <id> --content "…"
-forge-cli note update <id> --tags expo,rn-0.77   # replaces all tags; "" clears them
-forge-cli note update <id> --clear-project        # make the note global
-forge-cli note delete <id>                        # only when the user asks
-```
-
-MCP `forge_update_note` also takes `addTags` / `removeTags` for incremental tag changes (not combined with `tags`).
+MCP `forge_update_doc` also accepts `addTags` / `removeTags` for incremental tag changes (not combined with `tags`).
 
 ## Agent checklist
 
 - Use **`forge-cli`**, never bare `forge`.
-- Search notes before answering from memory about the user's own setups.
-- Never store secrets or credentials in a note.
-- Keep titles specific, content short, tags lowercase (library + version).
-- Omit `--project-id` for global knowledge; never guess it.
-- Update an existing note instead of adding a duplicate.
+- Prefer `doc` / `forge_*_doc` (`note` / `forge_*_note` remain valid aliases).
+- Search docs before answering from memory about the user's own setups or specs.
+- Never store secrets or credentials in a doc.
+- Keep titles specific, tags lowercase, and omit `--project-id` for personal/global docs.
+- Update an existing doc instead of adding a duplicate.
 - Delete only when the user asks.
-- Deployment steps are tickets on the Dev Board (skill `forge-tickets`), not notes.
+- Deployment steps are tickets on the Dev Board (skill `forge-tickets`), not docs.

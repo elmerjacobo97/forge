@@ -18,7 +18,7 @@ See the root `package.json` for workspace scripts. Command scope and single-file
 
 **Routing**: Next.js App Router under `apps/web/src/app/`. `(auth)` holds login/register and `(authenticated)` performs the server-side session guard. Keep pages thin.
 
-**Tool registry**: `apps/web/src/lib/tools.ts` drives sidebar and command palette. It lists Dev Board, Work Log, Notes, and Resources.
+**Tool registry**: `apps/web/src/lib/tools.ts` drives sidebar and command palette. It lists Dev Board, Work Log, Docs, and Resources.
 
 **Data**: Supabase schema is versioned in `supabase/migrations/`. User-owned rows are protected with RLS. Dev Board transitions use RPC functions so tickets, events, and time entries update atomically.
 
