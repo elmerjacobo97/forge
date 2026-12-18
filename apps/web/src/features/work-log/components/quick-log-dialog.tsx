@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -64,28 +64,32 @@ export function QuickLogDialog({
   const [occurredAtLocal, setOccurredAtLocal] = useState(() => toLocalDateTimeValue(new Date()));
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [prevSyncKey, setPrevSyncKey] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    setError(null);
-    if (editEntry) {
-      setSummary(editEntry.summary);
-      setKind(editEntry.kind);
-      setProjectId(editEntry.projectId ?? NO_PROJECT_VALUE);
-      setDurationText(editEntry.durationMinutes !== null ? String(editEntry.durationMinutes) : "");
-      setParticipantsText(editEntry.participants.join(", "));
-      setNotes(editEntry.notes ?? "");
-      setOccurredAtLocal(toLocalDateTimeValue(new Date(editEntry.occurredAt)));
-    } else {
-      setSummary("");
-      setKind("other");
-      setProjectId(NO_PROJECT_VALUE);
-      setDurationText("");
-      setParticipantsText("");
-      setNotes("");
-      setOccurredAtLocal(toLocalDateTimeValue(new Date()));
+  const syncKey = open ? (editEntry?.id ?? "__new__") : null;
+  if (syncKey !== prevSyncKey) {
+    setPrevSyncKey(syncKey);
+    if (open) {
+      setError(null);
+      if (editEntry) {
+        setSummary(editEntry.summary);
+        setKind(editEntry.kind);
+        setProjectId(editEntry.projectId ?? NO_PROJECT_VALUE);
+        setDurationText(editEntry.durationMinutes !== null ? String(editEntry.durationMinutes) : "");
+        setParticipantsText(editEntry.participants.join(", "));
+        setNotes(editEntry.notes ?? "");
+        setOccurredAtLocal(toLocalDateTimeValue(new Date(editEntry.occurredAt)));
+      } else {
+        setSummary("");
+        setKind("other");
+        setProjectId(NO_PROJECT_VALUE);
+        setDurationText("");
+        setParticipantsText("");
+        setNotes("");
+        setOccurredAtLocal(toLocalDateTimeValue(new Date()));
+      }
     }
-  }, [open, editEntry]);
+  }
 
   function handlePresetClick(minutes: number) {
     setDurationText((current) => (current === String(minutes) ? "" : String(minutes)));
