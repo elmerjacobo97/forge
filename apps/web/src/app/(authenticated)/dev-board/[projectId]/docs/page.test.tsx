@@ -4,12 +4,22 @@ const mocks = vi.hoisted(() => ({
   notFound: vi.fn(() => {
     throw new Error("NOT_FOUND");
   }),
+  redirect: vi.fn(() => {
+    throw new Error("REDIRECT");
+  }),
+  getCurrentUser: vi.fn(),
   getProject: vi.fn(),
   fetchNotesPage: vi.fn(),
   listComments: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({ notFound: mocks.notFound }));
+vi.mock("next/navigation", () => ({
+  notFound: mocks.notFound,
+  redirect: mocks.redirect,
+}));
+vi.mock("@/features/auth/server", () => ({
+  getCurrentUser: mocks.getCurrentUser,
+}));
 vi.mock("@/features/notes/notes", () => ({
   Notes: () => null,
 }));
@@ -49,7 +59,15 @@ const sampleDoc: Note = {
   updatedAt: "2026-12-17T10:00:00.000Z",
 };
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.getCurrentUser.mockResolvedValue({
+    id: "user-1",
+    email: "dev@example.com",
+    name: "Dev",
+    avatarUrl: null,
+  });
+});
 
 function renderPage(searchParams: Record<string, string> = {}) {
   return DevBoardProjectDocsPage({

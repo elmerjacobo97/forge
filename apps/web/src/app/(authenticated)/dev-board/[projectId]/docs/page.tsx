@@ -1,5 +1,6 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
+import { getCurrentUser } from "@/features/auth/server";
 import { projectsService } from "@/features/dev-board/services/projects-service";
 import { ProjectDocsView } from "@/features/notes/components/project-docs-view";
 import { parseNoteFilters } from "@/features/notes/schemas/note-filters";
@@ -13,11 +14,16 @@ export default async function DevBoardProjectDocsPage({
   params: Promise<{ projectId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { projectId } = await params;
+  const [{ projectId }, user, resolvedSearchParams] = await Promise.all([
+    params,
+    getCurrentUser(),
+    searchParams,
+  ]);
+  if (!user) redirect("/login");
+
   const project = await projectsService.getProject(projectId);
   if (!project) notFound();
 
-  const resolvedSearchParams = await searchParams;
   const parsedFilters = parseNoteFilters(resolvedSearchParams);
   const filters = { ...parsedFilters, project: project.id };
   const visible = parseVisibleParam(resolvedSearchParams.visible);
@@ -29,6 +35,7 @@ export default async function DevBoardProjectDocsPage({
 
   return (
     <ProjectDocsView
+      userId={user.id}
       project={{ id: project.id, name: project.name }}
       notes={notes}
       selectedDoc={selectedDoc}
