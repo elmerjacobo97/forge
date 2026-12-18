@@ -7,6 +7,7 @@ import type {
   TicketComment,
   TicketEvent,
   TicketTimeEntry,
+  WorkLog,
 } from "@forge/core";
 import type { ForgeServices } from "../../src/services.js";
 
@@ -27,9 +28,10 @@ export interface MockServices {
     listTimeEntries: Mock;
     delete: Mock;
   };
-  activity: { listEvents: Mock; listCommentsInRange: Mock };
+  activity: { listEvents: Mock; listCommentsInRange: Mock; listWorkLogsInRange: Mock };
   resources: { list: Mock; get: Mock; create: Mock; update: Mock; delete: Mock };
   notes: { list: Mock; get: Mock; create: Mock; update: Mock; delete: Mock };
+  workLogs: { list: Mock; get: Mock; create: Mock; update: Mock; delete: Mock };
 }
 
 export function createMockServices(): MockServices {
@@ -50,7 +52,11 @@ export function createMockServices(): MockServices {
       adjustTime: vi.fn(),
       listTimeEntries: vi.fn(),
     },
-    activity: { listEvents: vi.fn(), listCommentsInRange: vi.fn() },
+    activity: {
+      listEvents: vi.fn(),
+      listCommentsInRange: vi.fn(),
+      listWorkLogsInRange: vi.fn().mockResolvedValue([]),
+    },
     resources: {
       list: vi.fn(),
       get: vi.fn(),
@@ -59,6 +65,13 @@ export function createMockServices(): MockServices {
       delete: vi.fn(),
     },
     notes: {
+      list: vi.fn(),
+      get: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
+    },
+    workLogs: {
       list: vi.fn(),
       get: vi.fn(),
       create: vi.fn(),
@@ -149,5 +162,21 @@ export function event(id: string, ticketId: string, occurredAt: string): TicketE
     fromColumn: "todo",
     toColumn: "in_progress",
     occurredAt,
+  };
+}
+
+export function workLog(id: string, overrides: Partial<WorkLog> = {}): WorkLog {
+  return {
+    id,
+    projectId: null,
+    summary: `work log ${id}`,
+    kind: "other",
+    durationMinutes: 30,
+    participants: [],
+    notes: null,
+    occurredAt: "2026-09-10T10:00:00.000Z",
+    createdAt: "2026-09-10T10:00:00.000Z",
+    updatedAt: "2026-09-10T10:00:00.000Z",
+    ...overrides,
   };
 }

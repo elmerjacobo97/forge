@@ -15,9 +15,17 @@ export {
   parseNoteCreateInput,
   parseNoteUpdateInput,
 } from "./note-schema.js";
+export {
+  workLogKindSchema,
+  workLogCreateSchema,
+  workLogUpdateSchema,
+  parseWorkLogCreateInput,
+  parseWorkLogUpdateInput,
+} from "./work-log-schema.js";
 export * from "./ticket-schema.js";
 export * from "./resources-service.js";
 export * from "./notes-service.js";
+export * from "./work-logs-service.js";
 export * from "./projects-service.js";
 export * from "./dev-board-service.js";
 export * from "./activity-service.js";

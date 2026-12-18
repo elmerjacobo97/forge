@@ -1,4 +1,5 @@
 import type { ActivityReport, TicketEvent } from "@forge/core";
+import { formatMinutesLabel } from "./format.js";
 
 export function formatEventText(event: TicketEvent): string {
   if (event.eventType === "moved") {
@@ -8,7 +9,8 @@ export function formatEventText(event: TicketEvent): string {
 }
 
 export function formatReportText(report: ActivityReport): string {
-  if (report.tickets.length === 0) {
+  const workLogs = report.workLogs ?? [];
+  if (report.tickets.length === 0 && workLogs.length === 0) {
     return `No activity from ${report.from} to ${report.to}.`;
   }
   const lines: string[] = [`Window: ${report.from} -> ${report.to} (${report.days} day(s))`];
@@ -20,6 +22,17 @@ export function formatReportText(report: ActivityReport): string {
     }
     for (const comment of entry.comments) {
       lines.push(`  - ${comment.createdAt} [${comment.author}] ${comment.body}`);
+    }
+  }
+  if (workLogs.length > 0) {
+    lines.push("", "Work Logs:");
+    for (const log of workLogs) {
+      const projectLabel = log.project?.name ?? "General";
+      const duration = log.durationMinutes !== null ? ` (${formatMinutesLabel(log.durationMinutes)})` : "";
+      const participants = log.participants.length > 0 ? ` — ${log.participants.join(", ")}` : "";
+      lines.push(
+        `  - ${log.occurredAt} [${log.kind}] ${projectLabel}: ${log.summary}${duration}${participants}`,
+      );
     }
   }
   return lines.join("\n");

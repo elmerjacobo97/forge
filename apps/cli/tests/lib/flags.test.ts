@@ -5,6 +5,7 @@ import {
   getFlagValues,
   getPositionals,
   hasFlag,
+  parseDurationMinutes,
   parseListOptions,
   parseTagsFlag,
 } from "../../src/flags.js";
@@ -120,5 +121,22 @@ describe("parseListOptions", () => {
     expect(parseListOptions(["--limit", "10", "--offset"])).toEqual({
       error: expect.stringContaining("--offset"),
     });
+  });
+});
+
+describe("parseDurationMinutes", () => {
+  it("parses integer minutes and human-readable durations", () => {
+    expect(parseDurationMinutes("15m")).toBe(15);
+    expect(parseDurationMinutes("1h")).toBe(60);
+    expect(parseDurationMinutes("1h30m")).toBe(90);
+    expect(parseDurationMinutes("45")).toBe(45);
+  });
+
+  it("rejects invalid formats or durations outside 1..1440", () => {
+    for (const raw of ["", "0", "0m", "1441", "25h", "1.5h", "abc"]) {
+      expect(parseDurationMinutes(raw)).toEqual({
+        error: expect.stringContaining("Duration"),
+      });
+    }
   });
 });

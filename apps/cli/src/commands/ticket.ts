@@ -15,9 +15,11 @@ import {
   COLUMNS,
   COMPLEXITY_LEVELS,
   PRIORITIES,
+  buildActivityReport,
   createActivityService,
   createDevBoardService,
   createProjectsService,
+  enrichWorkLogs,
   groupActivity,
   parseColumnId,
   parseTicketCommentInput,
@@ -438,15 +440,21 @@ async function runReport(args: string[]): Promise<void> {
   }
 
   const activity = createActivityService({ client });
-  const [events, comments] = await Promise.all([
+  const [events, comments, rawWorkLogs] = await Promise.all([
     activity.listEvents(window.from, window.to),
     activity.listCommentsInRange(window.from, window.to),
+    activity.listWorkLogsInRange(window.from, window.to, input.projectId),
   ]);
 
-  const report: ActivityReport = {
-    ...window,
+  const report: ActivityReport = buildActivityReport({
+    window,
     tickets: groupActivity({ tickets, projects, events, comments, columns: input.columns }),
-  };
+    workLogs: enrichWorkLogs({
+      workLogs: rawWorkLogs,
+      projects,
+      projectId: input.projectId,
+    }),
+  });
   writeReportOutput(report, json);
 }
 

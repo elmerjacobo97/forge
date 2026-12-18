@@ -1,4 +1,14 @@
-import type { ActivityTicket, ColumnId, Ticket, TicketComment, TicketEvent } from "./types.js";
+import type {
+  ActivityReport,
+  ActivityReportSummary,
+  ActivityTicket,
+  ActivityWorkLog,
+  ColumnId,
+  Ticket,
+  TicketComment,
+  TicketEvent,
+  WorkLog,
+} from "./types.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -93,4 +103,68 @@ export function groupActivity(input: GroupActivityInput): ActivityTicket[] {
     if (byActivity !== 0) return byActivity;
     return a.ticket.id.localeCompare(b.ticket.id);
   });
+}
+
+export type EnrichWorkLogsInput = {
+  workLogs: WorkLog[];
+  projects: Array<{ id: string; name: string }>;
+  projectId?: string;
+};
+
+export function enrichWorkLogs(input: EnrichWorkLogsInput): ActivityWorkLog[] {
+  const projectsById = new Map(input.projects.map((project) => [project.id, project]));
+  const filtered =
+    input.projectId !== undefined
+      ? input.workLogs.filter((log) => log.projectId === input.projectId)
+      : input.workLogs;
+
+  return filtered
+    .map((log) => {
+      const project = log.projectId ? projectsById.get(log.projectId) : undefined;
+      return {
+        ...log,
+        project: project ? { id: project.id, name: project.name } : null,
+      };
+    })
+    .sort((a, b) => {
+      const byDate = b.occurredAt.localeCompare(a.occurredAt);
+      if (byDate !== 0) return byDate;
+      return a.id.localeCompare(b.id);
+    });
+}
+
+export function summarizeActivityReport(input: {
+  tickets: ActivityTicket[];
+  workLogs: WorkLog[];
+}): ActivityReportSummary {
+  const workLogMinutes = input.workLogs.reduce(
+    (sum, log) => sum + (log.durationMinutes ?? 0),
+    0,
+  );
+  return {
+    ticketCount: input.tickets.length,
+    workLogCount: input.workLogs.length,
+    workLogMinutes,
+  };
+}
+
+export function buildActivityReport(input: {
+  window: ReportWindow;
+  tickets: ActivityTicket[];
+  workLogs: ActivityWorkLog[];
+}): ActivityReport & {
+  window: ReportWindow;
+  summary: ActivityReportSummary;
+  workLogs: ActivityWorkLog[];
+} {
+  return {
+    ...input.window,
+    window: input.window,
+    summary: summarizeActivityReport({
+      tickets: input.tickets,
+      workLogs: input.workLogs,
+    }),
+    tickets: input.tickets,
+    workLogs: input.workLogs,
+  };
 }

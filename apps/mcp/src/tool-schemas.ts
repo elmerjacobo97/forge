@@ -8,6 +8,9 @@ import {
   resourceCreateSchema,
   ticketCreateSchema,
   ticketUpdateSchema,
+  workLogCreateSchema,
+  workLogKindSchema,
+  workLogUpdateSchema,
 } from "@forge/core";
 import { z } from "zod";
 
@@ -328,4 +331,66 @@ export const updateNoteInput = z
     (value) =>
       value.tags === undefined || (value.addTags === undefined && value.removeTags === undefined),
     { message: "Use tags alone, or addTags and removeTags, not both.", path: ["tags"] },
+  );
+
+const workLogCreateShape = workLogCreateSchema.shape;
+const workLogUpdateShape = workLogUpdateSchema.shape;
+const workLogIdSchema = z.string().trim().min(1, "Work log id is required.");
+
+export const listWorkLogsInput = z
+  .object({
+    from: isoDateTimeSchema.optional(),
+    to: isoDateTimeSchema.optional(),
+    kind: workLogKindSchema.optional(),
+    projectId: z.uuid("Project id must be a valid UUID.").optional(),
+    participant: z.string().trim().min(1, "Participant must not be empty.").optional(),
+    q: z.string().trim().min(1, "Search text must not be empty.").optional(),
+    limit: z.number().int().min(1).optional(),
+    offset: z.number().int().min(0).optional(),
+  })
+  .refine((value) => value.offset === undefined || value.limit !== undefined, {
+    message: "Offset requires limit.",
+    path: ["offset"],
+  });
+
+export const workLogIdInput = {
+  workLogId: workLogIdSchema,
+};
+
+export const createWorkLogInput = {
+  summary: workLogCreateShape.summary,
+  kind: workLogCreateShape.kind,
+  projectId: workLogCreateShape.projectId,
+  durationMinutes: workLogCreateShape.durationMinutes,
+  participants: workLogCreateShape.participants,
+  notes: workLogCreateShape.notes,
+  occurredAt: workLogCreateShape.occurredAt,
+};
+
+export const updateWorkLogInput = z
+  .strictObject({
+    workLogId: workLogIdSchema,
+    summary: workLogUpdateShape.summary,
+    kind: workLogUpdateShape.kind,
+    projectId: workLogUpdateShape.projectId,
+    durationMinutes: workLogUpdateShape.durationMinutes,
+    participants: workLogUpdateShape.participants,
+    addParticipants: workLogUpdateShape.addParticipants,
+    removeParticipants: workLogUpdateShape.removeParticipants,
+    notes: workLogUpdateShape.notes,
+    occurredAt: workLogUpdateShape.occurredAt,
+  })
+  .refine(
+    (value) =>
+      Object.entries(value).some(([key, field]) => key !== "workLogId" && field !== undefined),
+    { message: "Provide at least one field to update." },
+  )
+  .refine(
+    (value) =>
+      value.participants === undefined ||
+      (value.addParticipants === undefined && value.removeParticipants === undefined),
+    {
+      message: "Cannot combine participants with addParticipants or removeParticipants.",
+      path: ["participants"],
+    },
   );

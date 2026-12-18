@@ -1,6 +1,7 @@
 import type { IconSvgElement } from "@hugeicons/react";
 import {
   Bookmark01Icon,
+  Clock01Icon,
   LayoutThreeColumnIcon,
   Note01Icon,
 } from "@hugeicons/core-free-icons";
@@ -22,6 +23,14 @@ export const tools: ToolDef[] = [
     name: "Dev Board",
     description: "Kanban board with auto time tracking for dev tasks",
     icon: LayoutThreeColumnIcon,
+    category: "Productivity",
+  },
+  {
+    id: "work-log",
+    path: "/work-log",
+    name: "Work Log",
+    description: "Log off-ticket work and build your weekly summary",
+    icon: Clock01Icon,
     category: "Productivity",
   },
   {

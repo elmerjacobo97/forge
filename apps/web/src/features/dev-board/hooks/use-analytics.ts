@@ -10,7 +10,7 @@ interface AnalyticsState {
   error: string | null;
 }
 
-const EMPTY_ANALYTICS: AnalyticsData = { tickets: [], events: [], timeEntries: [] };
+const EMPTY_ANALYTICS: AnalyticsData = { tickets: [], events: [], timeEntries: [], workLogs: [] };
 
 function rangeKey(range: AnalyticsRange): string {
   return `${range.from}|${range.to}`;

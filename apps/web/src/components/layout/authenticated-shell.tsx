@@ -12,33 +12,53 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthUserProvider } from "@/features/auth/components/auth-user-provider";
 import type { AuthUser } from "@/features/auth/types";
+import { QuickLogDialog } from "@/features/work-log/components/quick-log-dialog";
+import type { WorkLogProjectOption } from "@/features/work-log/types";
 import { getToolByPath, tools } from "@/lib/tools";
+
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName.toLowerCase();
+  return tag === "input" || tag === "textarea" || tag === "select" || target.isContentEditable;
+}
 
 export function AuthenticatedShell({
   children,
   user,
   version,
+  projects = [],
 }: {
   children: React.ReactNode;
   user: AuthUser;
   version: string;
+  projects?: WorkLogProjectOption[];
 }) {
   const pathname = usePathname();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [quickLogOpen, setQuickLogOpen] = useState(false);
   const tool = getToolByPath(pathname) ?? tools[0];
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (!event.metaKey && !event.ctrlKey) return;
-      if (event.key.toLowerCase() === "k") {
+      const key = event.key.toLowerCase();
+      if (key === "k" && !event.shiftKey) {
         event.preventDefault();
         setPaletteOpen((open) => !open);
         setShortcutsOpen(false);
+        setQuickLogOpen(false);
       } else if (event.key === "/") {
         event.preventDefault();
         setShortcutsOpen((open) => !open);
         setPaletteOpen(false);
+        setQuickLogOpen(false);
+      } else if (key === "l" && event.shiftKey) {
+        if (isEditableElement(event.target)) return;
+        event.preventDefault();
+        setQuickLogOpen((open) => !open);
+        setPaletteOpen(false);
+        setShortcutsOpen(false);
       }
     }
 
@@ -59,16 +79,23 @@ export function AuthenticatedShell({
               tool={tool}
               user={user}
               onOpenPalette={() => setPaletteOpen(true)}
+              onOpenQuickLog={() => setQuickLogOpen(true)}
             />
             <main className="flex min-h-0 flex-1 flex-col gap-4 p-4">{children}</main>
           </SidebarInset>
           <CommandPalette
             open={paletteOpen}
             onOpenChange={setPaletteOpen}
+            onOpenQuickLog={() => setQuickLogOpen(true)}
           />
           <KeyboardShortcuts
             open={shortcutsOpen}
             onOpenChange={setShortcutsOpen}
+          />
+          <QuickLogDialog
+            open={quickLogOpen}
+            onOpenChange={setQuickLogOpen}
+            projects={projects}
           />
         </SidebarProvider>
         <Toaster

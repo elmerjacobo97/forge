@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { groupActivity, resolveReportWindow } from "../../src/report-helpers.js";
-import type { Ticket, TicketComment, TicketEvent } from "../../src/types.js";
+import {
+  buildActivityReport,
+  enrichWorkLogs,
+  groupActivity,
+  resolveReportWindow,
+} from "../../src/report-helpers.js";
+import type { Ticket, TicketComment, TicketEvent, WorkLog } from "../../src/types.js";
 
 function ticket(overrides: Partial<Ticket> = {}): Ticket {
   return {
@@ -170,5 +175,53 @@ describe("groupActivity", () => {
 
     expect(groups[0].events.map((item) => item.id)).toEqual(["early", "late"]);
     expect(groups[0].comments.map((item) => item.id)).toEqual(["c1", "c2"]);
+  });
+});
+
+function workLog(overrides: Partial<WorkLog> = {}): WorkLog {
+  return {
+    id: "wl-1",
+    projectId: "p1",
+    summary: "Sprint planning",
+    kind: "meeting",
+    durationMinutes: 45,
+    participants: ["alice"],
+    notes: null,
+    occurredAt: "2026-09-08T14:00:00.000Z",
+    createdAt: "2026-09-08T14:00:00.000Z",
+    updatedAt: "2026-09-08T14:00:00.000Z",
+    ...overrides,
+  };
+}
+
+describe("enrichWorkLogs & buildActivityReport", () => {
+  it("enriches work logs with project info, sorts occurredAt DESC, and summarizes totals", () => {
+    const window = resolveReportWindow({
+      days: 7,
+      now: new Date("2026-09-11T21:00:00.000Z"),
+    });
+
+    const enriched = enrichWorkLogs({
+      projects,
+      workLogs: [
+        workLog({ id: "wl-old", projectId: "p1", durationMinutes: 30, occurredAt: "2026-09-07T10:00:00.000Z" }),
+        workLog({ id: "wl-new", projectId: null, durationMinutes: null, occurredAt: "2026-09-10T10:00:00.000Z" }),
+        workLog({ id: "wl-mid", projectId: "p2", durationMinutes: 15, occurredAt: "2026-09-08T10:00:00.000Z" }),
+      ],
+    });
+
+    expect(enriched.map((item) => item.id)).toEqual(["wl-new", "wl-mid", "wl-old"]);
+    expect(enriched[0].project).toBeNull();
+    expect(enriched[1].project).toEqual({ id: "p2", name: "Other" });
+    expect(enriched[2].project).toEqual({ id: "p1", name: "Forge" });
+
+    const report = buildActivityReport({ window, tickets: [], workLogs: enriched });
+    expect(report.window).toEqual(window);
+    expect(report.summary).toEqual({
+      ticketCount: 0,
+      workLogCount: 3,
+      workLogMinutes: 45,
+    });
+    expect(report.workLogs).toEqual(enriched);
   });
 });

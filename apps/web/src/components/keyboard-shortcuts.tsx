@@ -25,6 +25,7 @@ function isMac() {
 
 const shortcuts: ShortcutDef[] = [
   { description: "Open command palette", keys: ["Cmd", "K"] },
+  { description: "Quick log work", keys: ["Cmd", "Shift", "L"] },
   { description: "Open keyboard shortcuts", keys: ["Cmd", "/"] },
   { description: "Close dialogs and menus", keys: ["Esc"] },
 ];

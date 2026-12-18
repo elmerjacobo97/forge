@@ -1,4 +1,5 @@
 import { runInit } from "./commands/init.js";
+import { runLog } from "./commands/log.js";
 import { runLogin } from "./commands/login.js";
 import { runLogout } from "./commands/logout.js";
 import { runNote } from "./commands/note.js";
@@ -24,6 +25,7 @@ Commands:
   resource  Manage developer resources (create|list|get|update|delete)
   bookmark  Alias for resource
   note      Manage notes (add|list|get|update|delete)
+  log       Manage work logs (add|list|get|update|delete)
   project   Manage Dev Board projects (create|list|get|update|delete)
   ticket    Manage Dev Board tickets (create|list|get|update|delete|move|next|comment|comments|report)
 
@@ -68,6 +70,9 @@ async function main(argv: string[]): Promise<void> {
       return;
     case "note":
       await runNote(rest);
+      return;
+    case "log":
+      await runLog(rest);
       return;
     case "project":
       await runProject(rest);

@@ -6,11 +6,17 @@ const mocks = vi.hoisted(() => ({
   createAuthedDevBoardService: vi.fn(),
   createDevBoardService: vi.fn(),
   createProjectsService: vi.fn(),
+  createActivityService: vi.fn(),
   createTicket: vi.fn(),
+  listTickets: vi.fn(),
   updateTicket: vi.fn(),
   adjustTicketTime: vi.fn(),
   listTimeEntries: vi.fn(),
   getProject: vi.fn(),
+  listProjects: vi.fn(),
+  listEvents: vi.fn(),
+  listCommentsInRange: vi.fn(),
+  listWorkLogsInRange: vi.fn(),
 }));
 
 vi.mock("../../src/supabase.js", () => ({
@@ -24,6 +30,7 @@ vi.mock("@forge/core", async () => {
     ...actual,
     createDevBoardService: mocks.createDevBoardService,
     createProjectsService: mocks.createProjectsService,
+    createActivityService: mocks.createActivityService,
   };
 });
 
@@ -60,13 +67,29 @@ beforeEach(() => {
     adjustTime: mocks.adjustTicketTime,
     listTimeEntries: mocks.listTimeEntries,
   });
-  mocks.createDevBoardService.mockReturnValue({ create: mocks.createTicket });
-  mocks.createProjectsService.mockReturnValue({ get: mocks.getProject });
+  mocks.createDevBoardService.mockReturnValue({
+    create: mocks.createTicket,
+    list: mocks.listTickets,
+  });
+  mocks.createProjectsService.mockReturnValue({
+    get: mocks.getProject,
+    list: mocks.listProjects,
+  });
+  mocks.createActivityService.mockReturnValue({
+    listEvents: mocks.listEvents,
+    listCommentsInRange: mocks.listCommentsInRange,
+    listWorkLogsInRange: mocks.listWorkLogsInRange,
+  });
   mocks.createTicket.mockResolvedValue(sampleTicket);
+  mocks.listTickets.mockResolvedValue([sampleTicket]);
   mocks.updateTicket.mockResolvedValue(sampleTicket);
   mocks.adjustTicketTime.mockResolvedValue(sampleTicket);
   mocks.listTimeEntries.mockResolvedValue([]);
-  mocks.getProject.mockResolvedValue({ id: "p1" });
+  mocks.getProject.mockResolvedValue({ id: "p1", name: "Forge" });
+  mocks.listProjects.mockResolvedValue([{ id: "p1", name: "Forge" }]);
+  mocks.listEvents.mockResolvedValue([]);
+  mocks.listCommentsInRange.mockResolvedValue([]);
+  mocks.listWorkLogsInRange.mockResolvedValue([]);
 
   vi.spyOn(process.stdout, "write").mockImplementation(() => true);
   vi.spyOn(process.stderr, "write").mockImplementation(() => true);
@@ -280,5 +303,38 @@ describe("ticket planning flags", () => {
     await runTicket(["update", "t1", "--title", "Renamed"]);
 
     expect(mocks.updateTicket).toHaveBeenCalledWith("t1", { title: "Renamed" });
+  });
+});
+
+describe("ticket report", () => {
+  it("emits { window, summary, tickets, workLogs } in JSON and respects projectId", async () => {
+    mocks.listWorkLogsInRange.mockResolvedValue([
+      {
+        id: "wl-1",
+        projectId: "p1",
+        summary: "Weekly sync",
+        kind: "meeting",
+        durationMinutes: 30,
+        participants: ["alice"],
+        notes: null,
+        occurredAt: "2026-09-10T15:00:00.000Z",
+        createdAt: "2026-09-10T15:00:00.000Z",
+        updatedAt: "2026-09-10T15:00:00.000Z",
+      },
+    ]);
+
+    await runTicket(["report", "--days", "7", "--project-id", "p1", "--json"]);
+
+    expect(mocks.listWorkLogsInRange).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.any(String),
+      "p1",
+    );
+    const written = (process.stdout.write as ReturnType<typeof vi.fn>).mock.calls[0]?.[0] as string;
+    const parsed = JSON.parse(written);
+    expect(parsed.window).toEqual({ from: parsed.from, to: parsed.to, days: 7 });
+    expect(parsed.summary).toEqual({ ticketCount: 0, workLogCount: 1, workLogMinutes: 30 });
+    expect(parsed.workLogs).toHaveLength(1);
+    expect(parsed.workLogs[0].project).toEqual({ id: "p1", name: "Forge" });
   });
 });

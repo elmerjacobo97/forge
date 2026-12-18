@@ -139,4 +139,51 @@ describe("createActivityService", () => {
       hasCall(calls, "dev_board_ticket_comments", "order", ["created_at", { ascending: true }]),
     ).toBe(true);
   });
+
+  it("queries work logs inside the range ordered descending and respects optional projectId", async () => {
+    const { client, calls } = createDevBoardMockClient({
+      workLogs: [
+        {
+          id: "wl-1",
+          project_id: "p1",
+          summary: "Weekly sync",
+          kind: "meeting",
+          duration_minutes: 30,
+          participants: ["alice"],
+          notes: null,
+          occurred_at: "2026-09-08T10:00:00.000Z",
+          created_at: "2026-09-08T10:00:00.000Z",
+          updated_at: "2026-09-08T10:00:00.000Z",
+        },
+        {
+          id: "wl-2",
+          project_id: "p2",
+          summary: "Other project",
+          kind: "review",
+          duration_minutes: 15,
+          participants: [],
+          notes: null,
+          occurred_at: "2026-09-09T10:00:00.000Z",
+          created_at: "2026-09-09T10:00:00.000Z",
+          updated_at: "2026-09-09T10:00:00.000Z",
+        },
+      ],
+    });
+
+    const logs = await createActivityService({ client }).listWorkLogsInRange(
+      "2026-09-04T00:00:00.000Z",
+      "2026-09-11T00:00:00.000Z",
+      "p1",
+    );
+
+    expect(logs.map((item) => item.id)).toEqual(["wl-1"]);
+    expect(
+      hasCall(calls, "work_logs", "gte", ["occurred_at", "2026-09-04T00:00:00.000Z"]),
+    ).toBe(true);
+    expect(
+      hasCall(calls, "work_logs", "lte", ["occurred_at", "2026-09-11T00:00:00.000Z"]),
+    ).toBe(true);
+    expect(hasCall(calls, "work_logs", "eq", ["project_id", "p1"])).toBe(true);
+    expect(hasCall(calls, "work_logs", "order", ["occurred_at", { ascending: false }])).toBe(true);
+  });
 });

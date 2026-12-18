@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { AuthenticatedShell } from "@/components/layout/authenticated-shell";
 import { getCurrentUser } from "@/features/auth/server";
+import { workLogService } from "@/features/work-log/services/work-log-service";
 import { appVersion } from "@/lib/app-version";
 
 export const metadata: Metadata = {
@@ -17,10 +18,12 @@ export const metadata: Metadata = {
 async function AuthenticatedContent({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  const projects = await workLogService.listProjectOptions().catch(() => []);
   return (
     <AuthenticatedShell
       user={user}
       version={appVersion}
+      projects={projects}
     >
       {children}
     </AuthenticatedShell>

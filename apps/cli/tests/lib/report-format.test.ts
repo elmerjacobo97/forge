@@ -104,6 +104,33 @@ describe("formatReportText", () => {
     expect(text).toContain("(unknown project) - Ship CLI tickets");
     expect(text).toContain("moved ? -> in_progress");
   });
+
+  it("renders work logs section even when there are no tickets", () => {
+    const text = formatReportText({
+      ...sampleReport,
+      tickets: [],
+      workLogs: [
+        {
+          id: "wl-1",
+          projectId: "p1",
+          project: { id: "p1", name: "Forge" },
+          summary: "Architecture sync",
+          kind: "meeting",
+          durationMinutes: 45,
+          participants: ["alice", "bob"],
+          notes: null,
+          occurredAt: "2026-09-10T15:00:00.000Z",
+          createdAt: "2026-09-10T15:05:00.000Z",
+          updatedAt: "2026-09-10T15:05:00.000Z",
+        },
+      ],
+    });
+    expect(text).toContain("Work Logs:");
+    expect(text).toContain("Forge");
+    expect(text).toContain("[meeting]");
+    expect(text).toContain("Architecture sync");
+    expect(text).toContain("45m");
+  });
 });
 
 describe("formatReportJson", () => {

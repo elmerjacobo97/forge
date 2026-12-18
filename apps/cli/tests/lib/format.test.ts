@@ -25,6 +25,10 @@ import {
   formatTicketText,
   formatTimeEntryListJson,
   formatTimeEntryListText,
+  formatWorkLogJson,
+  formatWorkLogListJson,
+  formatWorkLogListText,
+  formatWorkLogText,
   writeDeletedOutput,
   writeErrorOutput,
 } from "../../src/format.js";
@@ -428,5 +432,36 @@ describe("note JSON formatters", () => {
 
   it("emits a parseable note array", () => {
     expect(JSON.parse(formatNoteListJson([sampleNote])) as Note[]).toEqual([sampleNote]);
+  });
+});
+
+const sampleWorkLog = {
+  id: "wl-1",
+  projectId: "p1",
+  summary: "Weekly sync",
+  kind: "meeting" as const,
+  durationMinutes: 45,
+  participants: ["alice", "bob"],
+  notes: "Agreed on next milestones.",
+  occurredAt: "2026-12-16T15:00:00.000Z",
+  createdAt: "2026-12-16T15:05:00.000Z",
+  updatedAt: "2026-12-16T15:05:00.000Z",
+};
+
+describe("formatWorkLogText / JSON", () => {
+  it("renders a readable work log block", () => {
+    const text = formatWorkLogText(sampleWorkLog);
+    expect(text).toContain("id:           wl-1");
+    expect(text).toContain("kind:         meeting");
+    expect(text).toContain("summary:      Weekly sync");
+    expect(text).toContain("duration:     45m");
+    expect(text).toContain("participants: alice, bob");
+    expect(text).toContain("notes:\nAgreed on next milestones.");
+  });
+
+  it("handles empty list and JSON output", () => {
+    expect(formatWorkLogListText([])).toBe("No work logs.");
+    expect(JSON.parse(formatWorkLogJson(sampleWorkLog))).toEqual(sampleWorkLog);
+    expect(JSON.parse(formatWorkLogListJson([sampleWorkLog]))).toEqual([sampleWorkLog]);
   });
 });

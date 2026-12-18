@@ -8,6 +8,7 @@ import {
   Activity01Icon,
   ArrowLeft01Icon,
   Calendar03Icon,
+  Clock01Icon,
   Download01Icon,
   GaugeIcon,
   ListChecksIcon,
@@ -177,7 +178,7 @@ export function AnalyticsRangeControls({
 export function AnalyticsStatsCard({ summary }: { summary: AnalyticsSummary }) {
   return (
     <Card>
-      <CardContent className="grid divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0 xl:grid-cols-5">
+      <CardContent className="grid divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0 xl:grid-cols-6">
         <StatItem
           icon={
             <HugeiconsIcon
@@ -197,8 +198,19 @@ export function AnalyticsStatsCard({ summary }: { summary: AnalyticsSummary }) {
               className="size-4"
             />
           }
-          label="Time logged"
+          label="Dev time"
           value={formatDuration(summary.loggedMs)}
+        />
+        <StatItem
+          icon={
+            <HugeiconsIcon
+              icon={Clock01Icon}
+              strokeWidth={2}
+              className="size-4"
+            />
+          }
+          label="Work Log"
+          value={formatDuration(summary.workLogMs)}
         />
         <StatItem
           icon={

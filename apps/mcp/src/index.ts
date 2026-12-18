@@ -13,12 +13,14 @@ import {
   createNoteInput,
   createResourceInput,
   createTicketInput,
+  createWorkLogInput,
   getProjectInput,
   getTicketInput,
   listNotesInput,
   listResourcesInput,
   listTicketTimeEntriesInput,
   listTicketsInput,
+  listWorkLogsInput,
   moveTicketInput,
   nextTicketInput,
   noteIdInput,
@@ -27,6 +29,8 @@ import {
   updateNoteInput,
   updateResourceInput,
   updateTicketInput,
+  updateWorkLogInput,
+  workLogIdInput,
 } from "./tool-schemas.js";
 import { toToolError, toToolResult } from "./tool-result.js";
 import { createToolHandlers, type ToolHandlers } from "./tools.js";
@@ -128,7 +132,7 @@ export class ForgeMcp extends McpAgent<Env> {
       "forge_activity_report",
       {
         description:
-          "Summarize ticket activity in a rolling window (default 7 days) with optional project and column filters.",
+          "Summarize ticket activity and work logs in a rolling window (default 7 days) with optional project and column filters. Returns { from, to, days, window, summary, tickets, workLogs }.",
         inputSchema: activityReportInput,
       },
       (args) => run((handlers) => handlers.activityReport(args)),
@@ -315,6 +319,45 @@ export class ForgeMcp extends McpAgent<Env> {
         inputSchema: noteIdInput,
       },
       (args) => run((handlers) => handlers.deleteNote(args)),
+    );
+
+    this.server.registerTool(
+      "forge_list_work_logs",
+      {
+        description:
+          "List Forge work log entries (off-ticket activities like meetings, reviews, support, milestones), newest first. Optional filters: from, to, kind, projectId, participant, q, limit, offset (offset requires limit).",
+        inputSchema: listWorkLogsInput,
+      },
+      (args) => run((handlers) => handlers.listWorkLogs(args)),
+    );
+
+    this.server.registerTool(
+      "forge_create_work_log",
+      {
+        description:
+          "Create a Forge work log entry for off-ticket work (meetings, reviews, support, milestones, other). Requires summary (2-240 chars). Optional: kind (default other), projectId, durationMinutes (1-1440), participants (normalized lowercase), notes (markdown, max 20000), occurredAt (ISO 8601, not in the future).",
+        inputSchema: createWorkLogInput,
+      },
+      (args) => run((handlers) => handlers.createWorkLog(args)),
+    );
+
+    this.server.registerTool(
+      "forge_update_work_log",
+      {
+        description:
+          "Update a Forge work log entry by workLogId. Supported fields: summary, kind, projectId (null unlinks), durationMinutes (null clears), participants (replaces all), addParticipants, removeParticipants, notes (null clears), occurredAt (not in the future). Do not combine participants with addParticipants or removeParticipants. At least one field is required.",
+        inputSchema: updateWorkLogInput,
+      },
+      (args) => run((handlers) => handlers.updateWorkLog(args)),
+    );
+
+    this.server.registerTool(
+      "forge_delete_work_log",
+      {
+        description: "Delete a Forge work log entry by workLogId. Returns the deleted id. Cannot be undone.",
+        inputSchema: workLogIdInput,
+      },
+      (args) => run((handlers) => handlers.deleteWorkLog(args)),
     );
   }
 }

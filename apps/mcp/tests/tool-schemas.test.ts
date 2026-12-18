@@ -8,12 +8,14 @@ import {
   createProjectInput,
   createResourceInput,
   createTicketInput,
+  createWorkLogInput,
   getProjectInput,
   getTicketInput,
   listNotesInput,
   listResourcesInput,
   listTicketTimeEntriesInput,
   listTicketsInput,
+  listWorkLogsInput,
   moveTicketInput,
   nextTicketInput,
   noteIdInput,
@@ -22,6 +24,8 @@ import {
   updateNoteInput,
   updateResourceInput,
   updateTicketInput,
+  updateWorkLogInput,
+  workLogIdInput,
 } from "../src/tool-schemas.js";
 
 describe("activityReportInput", () => {
@@ -399,5 +403,72 @@ describe("createProjectInput", () => {
   it("rejects an empty or overlong name", () => {
     expect(schema.safeParse({ name: "   " }).success).toBe(false);
     expect(schema.safeParse({ name: "x".repeat(81) }).success).toBe(false);
+  });
+});
+
+describe("work log inputs", () => {
+  const projectId = "92acfbba-6bc4-456a-96eb-965ce5b090fd";
+
+  it("applies defaults and normalizes participants on create", () => {
+    const parsed = z.object(createWorkLogInput).safeParse({
+      summary: "Weekly sync",
+      participants: [" Alice ", "alice", "", "Bob"],
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.kind).toBe("other");
+      expect(parsed.data.participants).toEqual(["alice", "bob"]);
+    }
+  });
+
+  it("rejects out-of-range durationMinutes and future occurredAt", () => {
+    const schema = z.object(createWorkLogInput);
+    expect(schema.safeParse({ summary: "Sync", durationMinutes: 0 }).success).toBe(false);
+    expect(schema.safeParse({ summary: "Sync", durationMinutes: 1441 }).success).toBe(false);
+    expect(
+      schema.safeParse({
+        summary: "Sync",
+        occurredAt: new Date(Date.now() + 10 * 60_000).toISOString(),
+      }).success,
+    ).toBe(false);
+  });
+
+  it("validates list filters and rejects offset without limit", () => {
+    expect(listWorkLogsInput.safeParse({}).success).toBe(true);
+    expect(
+      listWorkLogsInput.safeParse({
+        from: "2026-12-14T00:00:00.000Z",
+        to: "2026-12-20T23:59:59.000Z",
+        kind: "meeting",
+        projectId,
+        participant: "alice",
+        q: "sync",
+        limit: 10,
+        offset: 0,
+      }).success,
+    ).toBe(true);
+    expect(listWorkLogsInput.safeParse({ offset: 5 }).success).toBe(false);
+  });
+
+  it("validates updateWorkLogInput and rejects conflicting participants fields", () => {
+    expect(updateWorkLogInput.safeParse({ workLogId: "wl-1" }).success).toBe(false);
+    expect(updateWorkLogInput.safeParse({ workLogId: "wl-1", durationMinutes: null }).success).toBe(
+      true,
+    );
+    expect(
+      updateWorkLogInput.safeParse({
+        workLogId: "wl-1",
+        participants: ["alice"],
+        addParticipants: ["bob"],
+      }).success,
+    ).toBe(false);
+    expect(
+      updateWorkLogInput.safeParse({
+        workLogId: "wl-1",
+        addParticipants: ["bob"],
+        removeParticipants: ["alice"],
+      }).success,
+    ).toBe(true);
+    expect(z.object(workLogIdInput).safeParse({ workLogId: "wl-1" }).success).toBe(true);
   });
 });

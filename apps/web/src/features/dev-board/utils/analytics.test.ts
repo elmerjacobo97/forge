@@ -58,6 +58,7 @@ const data: AnalyticsData = {
       durationMs: 3_600_000,
     },
   ],
+  workLogs: [],
 };
 
 describe("buildAnalytics", () => {
@@ -68,6 +69,64 @@ describe("buildAnalytics", () => {
     expect(summary.loggedMs).toBe(3_600_000);
     expect(summary.averageCycleMs).toBe(26 * 60 * 60 * 1000);
     expect(summary.longestTicket?.title).toBe("Ship analytics");
+    expect(summary.workLogMs).toBe(0);
+  });
+
+  it("breaks down Dev vs. Work Log time and by kind without altering cycle time or throughput", () => {
+    const summary = buildAnalytics(
+      {
+        ...data,
+        workLogs: [
+          {
+            id: "wl-1",
+            kind: "meeting",
+            durationMinutes: 45,
+            occurredAt: "2026-07-02T14:00:00.000Z",
+            summary: "Sprint planning",
+          },
+          {
+            id: "wl-2",
+            kind: "review",
+            durationMinutes: 30,
+            occurredAt: "2026-07-03T15:00:00.000Z",
+            summary: "PR review",
+          },
+          {
+            id: "wl-zero",
+            kind: "other",
+            durationMinutes: 0,
+            occurredAt: "2026-07-03T16:00:00.000Z",
+            summary: "No duration",
+          },
+        ],
+      },
+      range,
+    );
+
+    expect(summary.completed).toBe(1);
+    expect(summary.loggedMs).toBe(3_600_000);
+    expect(summary.averageCycleMs).toBe(26 * 60 * 60 * 1000);
+    expect(summary.throughput).toEqual([{ date: "2026-07-03", completed: 1 }]);
+    expect(summary.workLogMs).toBe(75 * 60_000);
+    expect(summary.loggedTime).toEqual([
+      { date: "2026-07-02", durationMs: 3_600_000, workLogMs: 45 * 60_000 },
+      { date: "2026-07-03", durationMs: 0, workLogMs: 30 * 60_000 },
+    ]);
+    expect(summary.workLogByKind.find((item) => item.kind === "meeting")).toEqual({
+      kind: "meeting",
+      durationMs: 45 * 60_000,
+      count: 1,
+    });
+    expect(summary.workLogByKind.find((item) => item.kind === "review")).toEqual({
+      kind: "review",
+      durationMs: 30 * 60_000,
+      count: 1,
+    });
+    expect(summary.workLogByKind.find((item) => item.kind === "other")).toEqual({
+      kind: "other",
+      durationMs: 0,
+      count: 0,
+    });
   });
 
   it("exports top tickets as CSV", () => {

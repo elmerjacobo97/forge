@@ -654,3 +654,83 @@ describe("resource handlers", () => {
     expect(services.board.delete).toHaveBeenCalledWith("t1");
   });
 });
+
+describe("work log handlers and activityReport workLogs", () => {
+  it("includes enriched workLogs and summary in activityReport", async () => {
+    const services = createMockServices();
+    services.projects.get.mockResolvedValue(project("p1", "Forge"));
+    services.board.list.mockResolvedValue([]);
+    services.activity.listEvents.mockResolvedValue([]);
+    services.activity.listCommentsInRange.mockResolvedValue([]);
+    services.activity.listWorkLogsInRange.mockResolvedValue([
+      {
+        id: "wl-1",
+        projectId: "p1",
+        summary: "Weekly sync",
+        kind: "meeting",
+        durationMinutes: 45,
+        participants: ["alice"],
+        notes: null,
+        occurredAt: "2026-09-10T15:00:00.000Z",
+        createdAt: "2026-09-10T15:00:00.000Z",
+        updatedAt: "2026-09-10T15:00:00.000Z",
+      },
+    ]);
+    const handlers = createToolHandlers(asForgeServices(services));
+
+    const report = await handlers.activityReport({ days: 7, projectId: "p1" });
+
+    expect(services.activity.listWorkLogsInRange).toHaveBeenCalledWith(
+      report.from,
+      report.to,
+      "p1",
+    );
+    expect(report.window).toEqual({ from: report.from, to: report.to, days: 7 });
+    expect(report.summary).toEqual({ ticketCount: 0, workLogCount: 1, workLogMinutes: 45 });
+    expect(report.workLogs).toHaveLength(1);
+    expect(report.workLogs?.[0]?.project).toEqual({ id: "p1", name: "Forge" });
+  });
+
+  it("lists, creates, updates, and deletes work logs through the workLogs service", async () => {
+    const services = createMockServices();
+    const entry = {
+      id: "wl-1",
+      projectId: null,
+      summary: "Design review",
+      kind: "review" as const,
+      durationMinutes: 30,
+      participants: ["alice"],
+      notes: null,
+      occurredAt: "2026-09-10T15:00:00.000Z",
+      createdAt: "2026-09-10T15:00:00.000Z",
+      updatedAt: "2026-09-10T15:00:00.000Z",
+    };
+    services.workLogs.list.mockResolvedValue([entry]);
+    services.workLogs.create.mockResolvedValue(entry);
+    services.workLogs.update.mockResolvedValue(entry);
+    services.workLogs.delete.mockResolvedValue(undefined);
+    const handlers = createToolHandlers(asForgeServices(services));
+
+    await expect(handlers.listWorkLogs({ kind: "review", participant: "alice" })).resolves.toEqual([
+      entry,
+    ]);
+    expect(services.workLogs.list).toHaveBeenCalledWith({ kind: "review", participant: "alice" });
+
+    await expect(
+      handlers.createWorkLog({ summary: "Design review", kind: "review", participants: ["alice"] }),
+    ).resolves.toEqual(entry);
+    expect(services.workLogs.create).toHaveBeenCalledWith({
+      summary: "Design review",
+      kind: "review",
+      participants: ["alice"],
+    });
+
+    await expect(
+      handlers.updateWorkLog({ workLogId: "wl-1", addParticipants: ["bob"] }),
+    ).resolves.toEqual(entry);
+    expect(services.workLogs.update).toHaveBeenCalledWith("wl-1", { addParticipants: ["bob"] });
+
+    await expect(handlers.deleteWorkLog({ workLogId: "wl-1" })).resolves.toEqual({ id: "wl-1" });
+    expect(services.workLogs.delete).toHaveBeenCalledWith("wl-1");
+  });
+});

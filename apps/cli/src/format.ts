@@ -7,6 +7,7 @@ import type {
   Ticket,
   TicketComment,
   TicketTimeEntry,
+  WorkLog,
 } from "@forge/core";
 
 function formatDuration(ms: number): string {
@@ -326,4 +327,60 @@ export function writeNoteOutput(note: Note, json: boolean): void {
 
 export function writeNoteListOutput(notes: Note[], json: boolean): void {
   process.stdout.write(json ? formatNoteListJson(notes) : `${formatNoteListText(notes)}\n`);
+}
+
+export function formatMinutesLabel(minutes: number | null): string {
+  if (minutes === null) return "(none)";
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  if (hours > 0 && mins > 0) return `${hours}h${mins}m`;
+  if (hours > 0) return `${hours}h`;
+  return `${mins}m`;
+}
+
+export function formatWorkLogText(workLog: WorkLog): string {
+  const participants =
+    workLog.participants.length > 0 ? workLog.participants.join(", ") : "(none)";
+  const lines = [
+    `id:           ${workLog.id}`,
+    `kind:         ${workLog.kind}`,
+    `summary:      ${workLog.summary}`,
+    `projectId:    ${workLog.projectId ?? "(none)"}`,
+    `duration:     ${formatMinutesLabel(workLog.durationMinutes)}`,
+    `participants: ${participants}`,
+    `occurredAt:   ${workLog.occurredAt}`,
+    `createdAt:    ${workLog.createdAt}`,
+    `updatedAt:    ${workLog.updatedAt}`,
+  ];
+  if (workLog.notes) {
+    lines.push(`notes:\n${workLog.notes}`);
+  }
+  return lines.join("\n");
+}
+
+export function formatWorkLogListText(workLogs: WorkLog[]): string {
+  if (workLogs.length === 0) {
+    return "No work logs.";
+  }
+  return workLogs.map(formatWorkLogText).join("\n\n");
+}
+
+export function formatWorkLogJson(workLog: WorkLog): string {
+  return `${JSON.stringify(workLog, null, 2)}\n`;
+}
+
+export function formatWorkLogListJson(workLogs: WorkLog[]): string {
+  return `${JSON.stringify(workLogs, null, 2)}\n`;
+}
+
+export function writeWorkLogOutput(workLog: WorkLog, json: boolean): void {
+  process.stdout.write(
+    json ? formatWorkLogJson(workLog) : `${formatWorkLogText(workLog)}\n`,
+  );
+}
+
+export function writeWorkLogListOutput(workLogs: WorkLog[], json: boolean): void {
+  process.stdout.write(
+    json ? formatWorkLogListJson(workLogs) : `${formatWorkLogListText(workLogs)}\n`,
+  );
 }

@@ -48,6 +48,8 @@ export const BOOLEAN_FLAGS = new Set([
   "--clear-complexity",
   "--remove-last",
   "--clear-project",
+  "--clear-duration",
+  "--clear-notes",
 ]);
 
 export function getPositionals(args: string[]): string[] {
@@ -77,6 +79,36 @@ export function parseTagsFlag(raw: string | undefined): string[] {
     .split(",")
     .map((tag) => tag.trim())
     .filter((tag) => tag.length > 0);
+}
+
+const MINUTES_DURATION_PATTERN = /^(?:(\d+)h)?(?:(\d+)m)?$/i;
+const INTEGER_MINUTES_PATTERN = /^\d+$/;
+
+/** Parse duration minutes from `15m`, `1h`, `1h30m`, or integer minutes (`1..1440`). */
+export function parseDurationMinutes(raw: string): number | { error: string } {
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) {
+    return { error: "Duration must be between 1 and 1440 minutes (e.g. 15m, 1h, 1h30m, or 45)." };
+  }
+
+  let minutes: number;
+  if (INTEGER_MINUTES_PATTERN.test(trimmed)) {
+    minutes = Number(trimmed);
+  } else {
+    const match = trimmed.match(MINUTES_DURATION_PATTERN);
+    if (!match || (match[1] === undefined && match[2] === undefined)) {
+      return {
+        error: "Duration must be between 1 and 1440 minutes (e.g. 15m, 1h, 1h30m, or 45).",
+      };
+    }
+    minutes = Number(match[1] ?? 0) * 60 + Number(match[2] ?? 0);
+  }
+
+  if (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440) {
+    return { error: "Duration must be between 1 and 1440 minutes (e.g. 15m, 1h, 1h30m, or 45)." };
+  }
+
+  return minutes;
 }
 
 export function parseListOptions(args: string[]): { options: ListOptions } | { error: string } {

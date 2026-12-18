@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/chart";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 
+import { WORK_LOG_KIND_LABELS, type WorkLogKind } from "@/features/work-log/types";
 import type { AnalyticsSummary } from "../types/analytics";
 import { COLUMN_LABELS, COLUMNS, PRIORITY_LABELS, type Priority } from "../types/board";
 import { formatDuration } from "../utils/timer";
@@ -38,7 +39,12 @@ const throughputConfig = {
 } satisfies ChartConfig;
 
 const loggedTimeConfig = {
-  durationMs: { label: "Time logged", color: "var(--chart-1)" },
+  durationMs: { label: "Dev (tickets)", color: "var(--chart-1)" },
+  workLogMs: { label: "Work Log", color: "var(--chart-2)" },
+} satisfies ChartConfig;
+
+const workLogKindConfig = {
+  durationMs: { label: "Work Log", color: "var(--chart-2)" },
 } satisfies ChartConfig;
 
 const statusConfig = Object.fromEntries(
@@ -137,10 +143,10 @@ export function AnalyticsCharts({ summary }: { summary: AnalyticsSummary }) {
 
       <ChartCard
         swatch="var(--chart-1)"
-        title="Time logged"
-        description="Recorded focus time by day"
+        title="Dev vs. Work Log"
+        description="Daily ticket development time vs. project work logs"
         isEmpty={summary.loggedTime.length === 0}
-        emptyLabel="No focus time recorded in this range yet."
+        emptyLabel="No focus or work log time recorded in this range yet."
       >
         <ChartContainer config={loggedTimeConfig}>
           <AreaChart
@@ -163,6 +169,24 @@ export function AnalyticsCharts({ summary }: { summary: AnalyticsSummary }) {
                 <stop
                   offset="95%"
                   stopColor="var(--color-durationMs)"
+                  stopOpacity={0}
+                />
+              </linearGradient>
+              <linearGradient
+                id="fillWorkLogTime"
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="1"
+              >
+                <stop
+                  offset="5%"
+                  stopColor="var(--color-workLogMs)"
+                  stopOpacity={0.35}
+                />
+                <stop
+                  offset="95%"
+                  stopColor="var(--color-workLogMs)"
                   stopOpacity={0}
                 />
               </linearGradient>
@@ -190,17 +214,30 @@ export function AnalyticsCharts({ summary }: { summary: AnalyticsSummary }) {
                 <ChartTooltipContent
                   indicator="line"
                   labelFormatter={(value) => shortDate(String(value))}
-                  formatter={(value) => [formatDuration(Number(value)), " logged"]}
+                  formatter={(value, name) => [
+                    formatDuration(Number(value)),
+                    name === "workLogMs" ? " Work Log" : " Dev (tickets)",
+                  ]}
                 />
               }
             />
             <Area
               type="monotone"
               dataKey="durationMs"
+              stackId="time"
               stroke="var(--color-durationMs)"
               strokeWidth={2}
               fill="url(#fillLoggedTime)"
             />
+            <Area
+              type="monotone"
+              dataKey="workLogMs"
+              stackId="time"
+              stroke="var(--color-workLogMs)"
+              strokeWidth={2}
+              fill="url(#fillWorkLogTime)"
+            />
+            <ChartLegend content={<ChartLegendContent />} />
           </AreaChart>
         </ChartContainer>
       </ChartCard>
@@ -300,6 +337,60 @@ export function AnalyticsCharts({ summary }: { summary: AnalyticsSummary }) {
               radius={[0, 6, 6, 0]}
               maxBarSize={22}
               shape={PriorityBarShape}
+            />
+          </BarChart>
+        </ChartContainer>
+      </ChartCard>
+
+      <ChartCard
+        swatch="var(--chart-2)"
+        title="Work Log by kind"
+        description="Project off-ticket time broken down by activity kind"
+        isEmpty={summary.workLogMs === 0}
+        emptyLabel="No project work logs with duration in this range yet."
+      >
+        <ChartContainer config={workLogKindConfig}>
+          <BarChart
+            data={summary.workLogByKind}
+            layout="vertical"
+            margin={{ left: 0, right: 8 }}
+          >
+            <CartesianGrid
+              horizontal={false}
+              strokeDasharray="3 3"
+            />
+            <XAxis
+              type="number"
+              tickFormatter={minutesTick}
+              tickLine={false}
+              axisLine={false}
+            />
+            <YAxis
+              type="category"
+              dataKey="kind"
+              tickFormatter={(value: WorkLogKind) => WORK_LOG_KIND_LABELS[value]}
+              tickLine={false}
+              axisLine={false}
+              width={80}
+              tickMargin={4}
+            />
+            <ChartTooltip
+              cursor={{ fill: "var(--muted)" }}
+              content={
+                <ChartTooltipContent
+                  hideLabel
+                  formatter={(value, _name, item) => [
+                    formatDuration(Number(value)),
+                    ` ${WORK_LOG_KIND_LABELS[item.payload.kind as WorkLogKind]} (${item.payload.count})`,
+                  ]}
+                />
+              }
+            />
+            <Bar
+              dataKey="durationMs"
+              fill="var(--color-durationMs)"
+              radius={[0, 6, 6, 0]}
+              maxBarSize={22}
             />
           </BarChart>
         </ChartContainer>

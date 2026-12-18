@@ -2,7 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { mapRowToTicketComment } from "./dev-board-service.js";
 import { asRecord, asRows, stringField, throwIfError } from "./supabase-data.js";
 import { COLUMNS, EVENT_TYPES } from "./types.js";
-import type { ColumnId, TicketComment, TicketEvent, TicketEventType } from "./types.js";
+import type { ColumnId, TicketComment, TicketEvent, TicketEventType, WorkLog } from "./types.js";
+import { mapRowToWorkLog, WORK_LOG_COLUMNS } from "./work-logs-service.js";
 
 const PAGE_SIZE = 100;
 const EVENT_FIELDS = "id,ticket_id,event_type,from_column,to_column,occurred_at";
@@ -72,7 +73,32 @@ export function createActivityService({ client }: ActivityServiceDeps) {
     }
   }
 
-  return { listEvents, listCommentsInRange };
+  async function listWorkLogsInRange(
+    from: string,
+    to: string,
+    projectId?: string,
+  ): Promise<WorkLog[]> {
+    const logs: WorkLog[] = [];
+    for (let offset = 0; ; offset += PAGE_SIZE) {
+      let query = client
+        .from("work_logs")
+        .select(WORK_LOG_COLUMNS)
+        .gte("occurred_at", from)
+        .lte("occurred_at", to);
+      if (projectId !== undefined) {
+        query = query.eq("project_id", projectId);
+      }
+      const response = await query
+        .order("occurred_at", { ascending: false })
+        .range(offset, offset + PAGE_SIZE - 1);
+      throwIfError(response.error, "Failed to list work logs.");
+      const rows = asRows(response.data, "work log list");
+      logs.push(...rows.map(mapRowToWorkLog));
+      if (rows.length < PAGE_SIZE) return logs;
+    }
+  }
+
+  return { listEvents, listCommentsInRange, listWorkLogsInRange };
 }
 
 export type ActivityService = ReturnType<typeof createActivityService>;

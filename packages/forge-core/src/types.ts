@@ -194,11 +194,20 @@ export type ActivityTicket = {
   comments: TicketComment[];
 };
 
+export type ActivityReportSummary = {
+  ticketCount: number;
+  workLogCount: number;
+  workLogMinutes: number;
+};
+
 export type ActivityReport = {
   from: string;
   to: string;
   days: number;
+  window?: { from: string; to: string; days: number };
+  summary?: ActivityReportSummary;
   tickets: ActivityTicket[];
+  workLogs?: ActivityWorkLog[];
 };
 
 export type TicketReportInput = {
@@ -257,6 +266,57 @@ export type NoteListOptions = ListOptions & {
   tag?: string;
   projectId?: string;
 };
+
+export const WORK_LOG_KINDS = ["meeting", "review", "support", "milestone", "other"] as const;
+export type WorkLogKind = (typeof WORK_LOG_KINDS)[number];
+
+export interface WorkLog {
+  id: string;
+  projectId: string | null;
+  summary: string;
+  kind: WorkLogKind;
+  durationMinutes: number | null;
+  participants: string[];
+  notes: string | null;
+  occurredAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ActivityWorkLog extends WorkLog {
+  project: { id: string; name: string } | null;
+}
+
+export interface WorkLogCreateInput {
+  summary: string;
+  kind?: WorkLogKind;
+  projectId?: string | null;
+  durationMinutes?: number | null;
+  participants?: string[];
+  notes?: string | null;
+  occurredAt?: string;
+}
+
+export interface WorkLogUpdateInput {
+  summary?: string;
+  kind?: WorkLogKind;
+  projectId?: string | null;
+  durationMinutes?: number | null;
+  participants?: string[];
+  addParticipants?: string[];
+  removeParticipants?: string[];
+  notes?: string | null;
+  occurredAt?: string;
+}
+
+export interface WorkLogListOptions extends ListOptions {
+  from?: string;
+  to?: string;
+  kind?: WorkLogKind;
+  projectId?: string;
+  participant?: string;
+  q?: string;
+}
 
 export type ListOptions = {
   limit?: number;

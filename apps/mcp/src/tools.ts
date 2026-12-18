@@ -1,4 +1,6 @@
 import {
+  buildActivityReport,
+  enrichWorkLogs,
   groupActivity,
   parseTicketTimeAdjustInput,
   projectForgeUrl,
@@ -26,6 +28,10 @@ import type {
   TicketCreateInput,
   TicketTimeEntry,
   TicketUpdateInput,
+  WorkLog,
+  WorkLogCreateInput,
+  WorkLogListOptions,
+  WorkLogUpdateInput,
 } from "@forge/core";
 import type { ForgeServices } from "./services.js";
 
@@ -151,15 +157,21 @@ export function createToolHandlers(services: ForgeServices) {
       tickets.push(...(await services.board.list(project.id)));
     }
 
-    const [events, comments] = await Promise.all([
+    const [events, comments, rawWorkLogs] = await Promise.all([
       services.activity.listEvents(window.from, window.to),
       services.activity.listCommentsInRange(window.from, window.to),
+      services.activity.listWorkLogsInRange(window.from, window.to, input.projectId),
     ]);
 
-    return {
-      ...window,
+    return buildActivityReport({
+      window,
       tickets: groupActivity({ tickets, projects, events, comments, columns: input.columns }),
-    };
+      workLogs: enrichWorkLogs({
+        workLogs: rawWorkLogs,
+        projects,
+        projectId: input.projectId,
+      }),
+    });
   }
 
   return {
@@ -291,6 +303,22 @@ export function createToolHandlers(services: ForgeServices) {
       });
       if ("error" in input) throw new Error(input.error);
       return services.board.adjustTime(input);
+    },
+
+    listWorkLogs: (input: WorkLogListOptions): Promise<WorkLog[]> => services.workLogs.list(input),
+
+    createWorkLog: (input: WorkLogCreateInput): Promise<WorkLog> =>
+      services.workLogs.create(input),
+
+    updateWorkLog: ({
+      workLogId,
+      ...input
+    }: { workLogId: string } & WorkLogUpdateInput): Promise<WorkLog> =>
+      services.workLogs.update(workLogId, input),
+
+    deleteWorkLog: async ({ workLogId }: { workLogId: string }): Promise<{ id: string }> => {
+      await services.workLogs.delete(workLogId);
+      return { id: workLogId };
     },
   };
 }

@@ -5,6 +5,7 @@ import {
   createNotesService,
   createProjectsService,
   createResourcesService,
+  createWorkLogsService,
 } from "@forge/core";
 import type { ForgeConfig, ForgeSession } from "@forge/core";
 import { readConfig } from "./config.js";
@@ -87,6 +88,11 @@ export async function createAuthedResourcesService() {
 export async function createAuthedNotesService() {
   const { client } = await createAuthedClient();
   return createNotesService({ client });
+}
+
+export async function createAuthedWorkLogsService() {
+  const { client } = await createAuthedClient();
+  return createWorkLogsService({ client });
 }
 
 export async function createAuthedDevBoardService() {

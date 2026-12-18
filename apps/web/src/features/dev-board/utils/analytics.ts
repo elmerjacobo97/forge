@@ -1,3 +1,4 @@
+import { WORK_LOG_KINDS } from "@/features/work-log/types";
 import { COLUMNS, isTimerColumn, PRIORITIES, type Ticket } from "../types/board";
 import type {
   AnalyticsData,
@@ -65,6 +66,32 @@ export function buildAnalytics(data: AnalyticsData, range: AnalyticsRange): Anal
     const key = dayKey(entry.endedAt);
     loggedTimeMap.set(key, (loggedTimeMap.get(key) ?? 0) + clipDuration(entry, range));
   });
+
+  const rangeFromMs = Date.parse(range.from);
+  const rangeToMs = Date.parse(range.to);
+  const workLogTimeMap = new Map<string, number>();
+  const validWorkLogs = (data.workLogs ?? []).filter((entry) => {
+    if (entry.durationMinutes <= 0) return false;
+    const occurredMs = Date.parse(entry.occurredAt);
+    return occurredMs >= rangeFromMs && occurredMs <= rangeToMs;
+  });
+  let workLogMs = 0;
+  for (const entry of validWorkLogs) {
+    const durationMs = entry.durationMinutes * 60_000;
+    workLogMs += durationMs;
+    const key = dayKey(entry.occurredAt);
+    workLogTimeMap.set(key, (workLogTimeMap.get(key) ?? 0) + durationMs);
+  }
+  const allLoggedDates = new Set([...loggedTimeMap.keys(), ...workLogTimeMap.keys()]);
+  const workLogByKind = WORK_LOG_KINDS.map((kind) => {
+    const matching = validWorkLogs.filter((entry) => entry.kind === kind);
+    return {
+      kind,
+      durationMs: matching.reduce((sum, entry) => sum + entry.durationMinutes * 60_000, 0),
+      count: matching.length,
+    };
+  });
+
   const cycles = completedEvents.flatMap((event) => {
     const started = data.events.find(
       (candidate) => candidate.ticketId === event.ticketId && candidate.eventType === "started",
@@ -83,6 +110,7 @@ export function buildAnalytics(data: AnalyticsData, range: AnalyticsRange): Anal
   return {
     completed: completedEvents.length,
     loggedMs,
+    workLogMs,
     averageCycleMs: cycles.length
       ? cycles.reduce((total, value) => total + value, 0) / cycles.length
       : null,
@@ -95,9 +123,14 @@ export function buildAnalytics(data: AnalyticsData, range: AnalyticsRange): Anal
     throughput: [...throughputMap.entries()]
       .map(([date, completed]) => ({ date, completed }))
       .sort((a, b) => a.date.localeCompare(b.date)),
-    loggedTime: [...loggedTimeMap.entries()]
-      .map(([date, durationMs]) => ({ date, durationMs }))
-      .sort((a, b) => a.date.localeCompare(b.date)),
+    loggedTime: [...allLoggedDates]
+      .sort((a, b) => a.localeCompare(b))
+      .map((date) => ({
+        date,
+        durationMs: loggedTimeMap.get(date) ?? 0,
+        workLogMs: workLogTimeMap.get(date) ?? 0,
+      })),
+    workLogByKind,
     status: COLUMNS.map((column) => ({
       column,
       count: data.tickets.filter((ticket) => ticket.column === column).length,
