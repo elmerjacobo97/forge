@@ -255,7 +255,7 @@ describe("createToolHandlers", () => {
     const handlers = createToolHandlers(asForgeServices(services));
 
     await expect(handlers.getTicket({ ticketId: "t1" })).resolves.toMatchObject({
-      ticket: { forgeUrl: "https://forge.elmerjacobo.dev/dev-board/p1?ticket=t1" },
+      ticket: { forgeUrl: "https://forge.elmerjacobo.dev/dev-board/p1" },
     });
   });
 

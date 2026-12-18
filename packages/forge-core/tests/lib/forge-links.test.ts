@@ -11,8 +11,8 @@ import {
 describe("forge-links", () => {
   it("builds direct URLs for projects, tickets, resources, docs, and work logs", () => {
     expect(projectForgeUrl({ id: "p1" })).toBe("https://forge.elmerjacobo.dev/dev-board/p1");
-    expect(ticketForgeUrl({ id: "t1", projectId: "p1" })).toBe(
-      "https://forge.elmerjacobo.dev/dev-board/p1?ticket=t1",
+    expect(ticketForgeUrl({ projectId: "p1" })).toBe(
+      "https://forge.elmerjacobo.dev/dev-board/p1",
     );
     expect(resourceForgeUrl({ title: "React docs" })).toBe(
       "https://forge.elmerjacobo.dev/resources?q=React%20docs",
