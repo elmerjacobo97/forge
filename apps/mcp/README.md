@@ -60,10 +60,10 @@ Business errors come back as `isError: true` with the exact core message (for ex
 
 ## Authentication
 
-Two independent layers:
+Single unified OAuth flow via **Supabase Auth (GitHub provider)** + `@cloudflare/workers-oauth-provider`:
 
-1. **MCP client → Worker.** The Worker is wrapped in `OAuthProvider`, so `/mcp` requires a bearer token. `GET /authorize` redirects to GitHub; `/callback` validates a random state stored in KV bound to a `__Host-CONSENTED_STATE` cookie, checks the login allowlist, and calls `completeAuthorization`. Dynamic client registration (`/register`), PKCE, and the discovery documents are provided by `@cloudflare/workers-oauth-provider`.
-2. **Worker → Supabase.** Single-user session. `FORGE_REFRESH_TOKEN` (from `~/.forge/session.json`) seeds the Durable Object; every tool call refreshes the access token and persists the rotated refresh token in DO storage. The stored token wins; if it fails, the server falls back to the seed.
+1. **Browser OAuth (`/authorize` → Supabase GitHub OAuth → `/callback`):** The Worker starts a PKCE (`S256`) flow against `${SUPABASE_URL}/auth/v1/authorize?provider=github`, validates the state cookie (`__Host-CONSENTED_STATE`), exchanges the PKCE code for a Supabase session, checks that the GitHub username matches `ALLOWED_GITHUB_LOGIN`, and stores that client's independent Supabase session (`access_token`, `refresh_token`, `expires_at`) in `OAuthProvider` props.
+2. **Per-client cached session:** Each MCP client (Claude, Cursor, OpenCode, Antigravity) holds its own independent Supabase session, so clients never collide with each other or with `forge-cli`. The Worker caches the JWT until 60 seconds before expiry and deduplicates concurrent refreshes with an in-flight lock. No `FORGE_REFRESH_TOKEN` or `GITHUB_CLIENT_SECRET` secret is required in Cloudflare.
 
 ## Local development
 
@@ -97,17 +97,8 @@ Non-secret values (GitHub client id, allowed login, Supabase URL and publishable
 
 1. `pnpm --filter @forge/mcp exec wrangler login`
 2. KV namespace: `pnpm --filter @forge/mcp exec wrangler kv namespace create OAUTH_KV` and copy the id into `wrangler.jsonc`.
-3. Secrets (the **name** is the command argument; the value is pasted at the prompt or piped):
-
-```bash
-pnpm --filter @forge/mcp exec wrangler secret put GITHUB_CLIENT_SECRET
-node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(process.env.HOME+'/.forge/session.json','utf8')).refreshToken)" | pnpm --filter @forge/mcp exec wrangler secret put FORGE_REFRESH_TOKEN
-```
-
-> **Important (refresh-token rotation):** Supabase rotates refresh tokens on every use and revokes the entire token family if two clients reuse the same token. Immediately after uploading `FORGE_REFRESH_TOKEN`, run `forge-cli login` a second time locally so your CLI and the Worker each hold an independent session.
-
+3. Supabase Dashboard → **Authentication → URL Configuration → Redirect URLs**: add `https://forge-mcp.<account>.workers.dev/callback` (and `http://localhost:8787/callback` for local dev).
 4. `pnpm --filter @forge/mcp exec wrangler deploy`
-5. GitHub OAuth App redirect URIs: keep `http://localhost:8787/callback` and add `https://forge-mcp.<account>.workers.dev/callback`.
 
 ## Connecting clients
 
@@ -182,7 +173,7 @@ npx @modelcontextprotocol/inspector@latest
 | `GitHub token exchange failed: The client_id and/or client_secret passed are incorrect` | The `GITHUB_CLIENT_SECRET` value is stale or was uploaded under the wrong name. Check names with `wrangler secret list`, regenerate the secret in GitHub, and upload it again (name as argument, value at the prompt). |
 | `This GitHub account is not allowed to use this server`                                 | The GitHub login must match `ALLOWED_GITHUB_LOGIN` in `wrangler.jsonc`.                                                                                                                                                |
 | `OAuth state does not match this session`                                               | Cookies were blocked or the flow was finished in another browser. Retry the authorization from the same browser.                                                                                                       |
-| Tools respond `Forge session refresh failed: ...`                                       | The Forge refresh token expired or was revoked. Run `forge-cli login` and update `FORGE_REFRESH_TOKEN`; new sessions seed from the secret and stale DOs fall back to it.                                               |
+| Tools respond `Forge session refresh failed: ...`                                       | Re-authenticate the Forge MCP server in your client (`/mcp` → login in browser). Each client gets its own independent Supabase session.                                                                                |
 | Nothing in the logs                                                                     | `pnpm --filter @forge/mcp exec wrangler tail`; tokens and board content are never logged.                                                                                                                              |
 
 ## Security notes

@@ -3,7 +3,7 @@ import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { McpAgent } from "agents/mcp";
 import type { Env } from "./env.js";
 import { createForgeSession } from "./forge-session.js";
-import githubHandler from "./github-handler.js";
+import supabaseAuthHandler, { type ForgeMcpProps } from "./supabase-auth-handler.js";
 import { createForgeServices } from "./services.js";
 import {
   activityReportInput,
@@ -42,13 +42,16 @@ import {
 import { toToolError, toToolResult } from "./tool-result.js";
 import { createToolHandlers, type ToolHandlers } from "./tools.js";
 
-export class ForgeMcp extends McpAgent<Env> {
+export class ForgeMcp extends McpAgent<Env, Record<string, never>, ForgeMcpProps> {
   server = new McpServer({ name: "forge-mcp", version: "0.1.0" });
 
   async init() {
+    const props = this.props;
     const session = createForgeSession({
       config: { url: this.env.SUPABASE_URL, anonKey: this.env.SUPABASE_PUBLISHABLE_KEY },
-      seedRefreshToken: this.env.FORGE_REFRESH_TOKEN,
+      seedRefreshToken: props?.supabaseRefreshToken ?? this.env.FORGE_REFRESH_TOKEN,
+      initialAccessToken: props?.supabaseAccessToken,
+      initialExpiresAt: props?.supabaseExpiresAt,
       store: {
         get: (key) => this.ctx.storage.get<string>(key),
         put: (key, value) => this.ctx.storage.put(key, value),
@@ -449,7 +452,7 @@ export class ForgeMcp extends McpAgent<Env> {
 export default new OAuthProvider({
   apiRoute: "/mcp",
   apiHandler: ForgeMcp.serve("/mcp"),
-  defaultHandler: githubHandler,
+  defaultHandler: supabaseAuthHandler,
   authorizeEndpoint: "/authorize",
   tokenEndpoint: "/token",
   clientRegistrationEndpoint: "/register",
