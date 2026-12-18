@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({
@@ -24,6 +24,11 @@ vi.mock("sonner", () => ({
   },
 }));
 
+vi.mock("@/features/work-log/hooks/use-work-log-realtime", () => ({
+  useWorkLogRealtime: vi.fn(),
+}));
+
+import { useWorkLogRealtime } from "@/features/work-log/hooks/use-work-log-realtime";
 import { buildWeeklyMarkdown } from "@/features/work-log/utils/weekly-markdown";
 import { TodayView } from "./today-view";
 import type { TodayData } from "./types";
@@ -152,6 +157,10 @@ const emptyData: TodayData = {
 };
 
 let writeText: ReturnType<typeof vi.fn>;
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -373,5 +382,33 @@ describe("TodayView", () => {
     await waitFor(() => {
       expect(toastError).toHaveBeenCalledWith("Could not copy to clipboard.");
     });
+  });
+
+  it("refreshes /today with debounce when realtime work log events arrive", () => {
+    vi.useFakeTimers();
+
+    render(
+      <TodayView
+        userId="user-1"
+        data={populatedData}
+      />,
+    );
+
+    const onRealtimeChange = vi.mocked(useWorkLogRealtime).mock.lastCall?.[1];
+    expect(vi.mocked(useWorkLogRealtime)).toHaveBeenCalledWith("user-1", expect.any(Function));
+    if (!onRealtimeChange) throw new Error("TodayView did not subscribe to work log realtime.");
+
+    act(() => {
+      onRealtimeChange({ action: "insert", workLog: populatedData.todayWorkLogs[0]! });
+      onRealtimeChange({ action: "update", workLog: populatedData.todayWorkLogs[0]! });
+    });
+
+    expect(refresh).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,11 +1,19 @@
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
+import { getCurrentUser } from "@/features/auth/server";
 import { todayService } from "@/features/today/services/today-service";
 import { TodayView } from "@/features/today/today-view";
 
 export default async function TodayPage() {
   await connection();
-  const data = await todayService.fetchTodayData();
+  const [user, data] = await Promise.all([getCurrentUser(), todayService.fetchTodayData()]);
+  if (!user) redirect("/login");
 
-  return <TodayView data={data} />;
+  return (
+    <TodayView
+      userId={user.id}
+      data={data}
+    />
+  );
 }

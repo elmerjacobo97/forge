@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const replace = vi.hoisted(() => vi.fn());
@@ -28,6 +28,11 @@ vi.mock("sonner", () => ({
   },
 }));
 
+vi.mock("./hooks/use-work-log-realtime", () => ({
+  useWorkLogRealtime: vi.fn(),
+}));
+
+import { useWorkLogRealtime } from "./hooks/use-work-log-realtime";
 import { WorkLogView } from "./work-log";
 import { getWeekBounds } from "./utils/week";
 
@@ -157,5 +162,71 @@ describe("WorkLogView", () => {
     );
 
     expect(screen.getByText(/No activity recorded for this week/i)).toBeTruthy();
+  });
+
+  it("applies realtime inserts, updates, and deletes in place and refreshes on unknown project", () => {
+    render(
+      <WorkLogView
+        userId="user-1"
+        bounds={getWeekBounds("2026-12-14")}
+        currentWeekStart="2026-12-14"
+        filters={{
+          week: "2026-12-14",
+          tab: "entries",
+          kind: "all",
+          projectId: "all",
+          participant: "all",
+        }}
+        data={{
+          workLogs: [sampleEntry],
+          allWeekWorkLogs: [sampleEntry],
+          tickets: [sampleTicket],
+          projects: [{ id: projectId, name: "Forge" }],
+          participants: ["alice", "bob"],
+        }}
+      />,
+    );
+
+    const onRealtimeChange = vi.mocked(useWorkLogRealtime).mock.lastCall?.[1];
+    expect(vi.mocked(useWorkLogRealtime)).toHaveBeenCalledWith("user-1", expect.any(Function));
+    if (!onRealtimeChange) throw new Error("WorkLogView did not subscribe to realtime.");
+
+    const cliEntry = {
+      id: "d7f1ce67-cf72-4f8e-8545-f0d2fb4ec502",
+      projectId,
+      summary: "Logged from CLI agent",
+      kind: "milestone" as const,
+      durationMinutes: 20,
+      participants: ["carol"],
+      notes: null,
+      occurredAt: "2026-12-18T16:00:00+00:00",
+      createdAt: "2026-12-18T16:00:00+00:00",
+      updatedAt: "2026-12-18T16:00:00+00:00",
+    };
+
+    act(() => {
+      onRealtimeChange({ action: "insert", workLog: cliEntry });
+    });
+
+    expect(screen.getByText("Logged from CLI agent")).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Entries (2)" })).toBeTruthy();
+    expect(refresh).not.toHaveBeenCalled();
+
+    act(() => {
+      onRealtimeChange({
+        action: "update",
+        workLog: { ...cliEntry, summary: "Updated from MCP", projectId: "unknown-project-id" },
+      });
+    });
+
+    expect(screen.getByText("Updated from MCP")).toBeTruthy();
+    expect(refresh).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      onRealtimeChange({ action: "delete", workLog: cliEntry });
+    });
+
+    expect(screen.queryByText("Updated from MCP")).toBeNull();
+    expect(screen.getByRole("tab", { name: "Entries (1)" })).toBeTruthy();
   });
 });
