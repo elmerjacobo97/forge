@@ -19,3 +19,9 @@
 - Local secrets: ignored `apps/web/.env.local`, `supabase/.temp`, and `apps/mcp/.dev.vars`; MCP production secrets use Wrangler. Keep CLI files under `~/.forge` mode `0600`.
 - CLI release workflow (`.github/workflows/publish-cli.yml`) triggers on `v*` tags; run `pnpm check-cli-release-tag -- vX.Y.Z`. Tag must match CLI package version and point to commit already on `main`.
 - `graphify-out/graph.json` is generated and ignored. If present, query graph before browsing code; run `graphify update .` after code changes.
+
+## Git
+
+Git workflow: direct
+Git host: github
+Base branch: main
