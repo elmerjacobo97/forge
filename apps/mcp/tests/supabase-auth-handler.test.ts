@@ -69,12 +69,14 @@ describe("supabaseAuthHandler", () => {
     expect(location.searchParams.get("code_challenge_method")).toBe("s256");
     expect(location.searchParams.get("code_challenge")).toBeTruthy();
 
-    const redirectTo = new URL(location.searchParams.get("redirect_to")!);
-    const state = redirectTo.searchParams.get("state")!;
-    expect(state).toHaveLength(64);
+    expect(location.searchParams.get("redirect_to")).toBe(
+      "https://forge-mcp.example.workers.dev/callback",
+    );
 
     const cookie = authResponse.headers.get("set-cookie")!;
-    expect(cookie).toContain(`__Host-CONSENTED_STATE=${state}`);
+    const match = cookie.match(/__Host-CONSENTED_STATE=([0-9a-f]{64})/);
+    expect(match).not.toBeNull();
+    const state = match![1]!;
 
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       new Response(
@@ -93,7 +95,7 @@ describe("supabaseAuthHandler", () => {
 
     const callbackResponse = await supabaseAuthHandler.fetch(
       new Request(
-        `https://forge-mcp.example.workers.dev/callback?state=${state}&code=supabase-pkce-code`,
+        "https://forge-mcp.example.workers.dev/callback?code=supabase-pkce-code",
         { headers: { cookie: `__Host-CONSENTED_STATE=${state}` } },
       ),
       env,
@@ -125,10 +127,8 @@ describe("supabaseAuthHandler", () => {
       new Request("https://forge-mcp.example.workers.dev/authorize?client_id=client-1"),
       env,
     );
-    const redirectTo = new URL(
-      new URL(authResponse.headers.get("location")!).searchParams.get("redirect_to")!,
-    );
-    const state = redirectTo.searchParams.get("state")!;
+    const cookie = authResponse.headers.get("set-cookie")!;
+    const state = cookie.match(/__Host-CONSENTED_STATE=([0-9a-f]{64})/)![1]!;
 
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       new Response(
@@ -147,7 +147,7 @@ describe("supabaseAuthHandler", () => {
 
     const callbackResponse = await supabaseAuthHandler.fetch(
       new Request(
-        `https://forge-mcp.example.workers.dev/callback?state=${state}&code=supabase-pkce-code`,
+        "https://forge-mcp.example.workers.dev/callback?code=supabase-pkce-code",
         { headers: { cookie: `__Host-CONSENTED_STATE=${state}` } },
       ),
       env,
@@ -157,16 +157,21 @@ describe("supabaseAuthHandler", () => {
     expect(oauthProvider.completeAuthorization).not.toHaveBeenCalled();
   });
 
-  it("rejects callback when state cookie does not match", async () => {
+  it("rejects callback when state cookie is missing or unknown", async () => {
     const { env } = createEnv();
 
-    const response = await supabaseAuthHandler.fetch(
-      new Request("https://forge-mcp.example.workers.dev/callback?state=abc&code=123", {
-        headers: { cookie: "__Host-CONSENTED_STATE=wrong" },
+    const missingCookie = await supabaseAuthHandler.fetch(
+      new Request("https://forge-mcp.example.workers.dev/callback?code=123"),
+      env,
+    );
+    expect(missingCookie.status).toBe(400);
+
+    const unknownState = await supabaseAuthHandler.fetch(
+      new Request("https://forge-mcp.example.workers.dev/callback?code=123", {
+        headers: { cookie: "__Host-CONSENTED_STATE=unknown" },
       }),
       env,
     );
-
-    expect(response.status).toBe(400);
+    expect(unknownState.status).toBe(400);
   });
 });

@@ -205,7 +205,6 @@ async function handleAuthorize(request: Request, env: OAuthEnv): Promise<Respons
   });
 
   const callbackUrl = new URL("/callback", request.url);
-  callbackUrl.searchParams.set("state", state);
 
   const redirect = new URL("/auth/v1/authorize", env.SUPABASE_URL);
   redirect.searchParams.set("provider", "github");
@@ -229,17 +228,16 @@ async function handleCallback(request: Request, env: OAuthEnv, url: URL): Promis
     );
   }
 
-  const state = url.searchParams.get("state");
   const code = url.searchParams.get("code");
   const cookieState = parseCookies(request.headers.get("cookie")).get(STATE_COOKIE);
 
-  if (!state || !code) return textResponse("Missing state or code.", 400);
-  if (!cookieState || cookieState !== state) {
-    return textResponse("OAuth state does not match this session.", 400);
+  if (!code) return textResponse("Missing authorization code.", 400);
+  if (!cookieState) {
+    return textResponse("OAuth session cookie is missing or expired.", 400);
   }
 
-  const stored = await env.OAUTH_KV.get<StoredState>(stateKey(state), "json");
-  await env.OAUTH_KV.delete(stateKey(state));
+  const stored = await env.OAUTH_KV.get<StoredState>(stateKey(cookieState), "json");
+  await env.OAUTH_KV.delete(stateKey(cookieState));
   if (!stored?.oauthReqInfo?.clientId || !stored.codeVerifier) {
     return textResponse("OAuth state is missing or expired.", 400);
   }
