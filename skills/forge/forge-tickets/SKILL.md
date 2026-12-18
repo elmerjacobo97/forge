@@ -27,7 +27,7 @@ Tickets sync to the same Supabase tables and transactional RPCs as the web app. 
 
 With the Forge MCP connector, use the `forge_*` tools (no `init`/`login`). Without it, use `forge-cli`. The workflow rules are the same.
 
-MCP `create`/`get`/`update`/`move` and CLI (`--json` `forgeUrl` or `forge:` line) results include the direct ticket URL (`https://forge.elmerjacobo.dev/dev-board/<projectId>?ticket=<id>`). Always show it to the user.
+MCP `create`/`get`/`update`/`move` and CLI (`--json` `forgeUrl` or `forge:` line) results include the project board URL (`https://forge.elmerjacobo.dev/dev-board/<projectId>`). Always show it to the user.
 
 | Action         | CLI                                                     | MCP                                                                                                           |
 | -------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |

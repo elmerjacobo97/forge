@@ -216,7 +216,7 @@ describe("ticket JSON formatters", () => {
     const parsed = JSON.parse(formatTicketJson(sampleTicket)) as Ticket;
     expect(parsed).toEqual({
       ...sampleTicket,
-      forgeUrl: "https://forge.elmerjacobo.dev/dev-board/p1?ticket=t1",
+      forgeUrl: "https://forge.elmerjacobo.dev/dev-board/p1",
     });
   });
 
@@ -225,7 +225,7 @@ describe("ticket JSON formatters", () => {
     expect(parsed).toEqual([
       {
         ...sampleTicket,
-        forgeUrl: "https://forge.elmerjacobo.dev/dev-board/p1?ticket=t1",
+        forgeUrl: "https://forge.elmerjacobo.dev/dev-board/p1",
       },
     ]);
   });

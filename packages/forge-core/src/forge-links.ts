@@ -6,8 +6,8 @@ export function projectForgeUrl(project: Pick<Project, "id">): string {
   return `${FORGE_WEB_URL}/dev-board/${project.id}`;
 }
 
-export function ticketForgeUrl(ticket: Pick<Ticket, "id" | "projectId">): string {
-  return `${FORGE_WEB_URL}/dev-board/${ticket.projectId}?ticket=${ticket.id}`;
+export function ticketForgeUrl(ticket: Pick<Ticket, "projectId">): string {
+  return `${FORGE_WEB_URL}/dev-board/${ticket.projectId}`;
 }
 
 export function resourceForgeUrl(resource: Pick<Resource, "title">): string {
