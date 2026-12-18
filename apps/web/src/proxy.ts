@@ -9,6 +9,8 @@ const protectedPathPrefixes = [
   "/docs",
   "/notes",
   "/resources",
+  "/today",
+  "/work-log",
 ] as const;
 
 function isProtectedPath(pathname: string): boolean {
@@ -38,7 +40,7 @@ export async function proxy(request: NextRequest) {
   const hasSession = Boolean(data?.claims);
 
   if (request.nextUrl.pathname === "/") {
-    return NextResponse.redirect(new URL(hasSession ? "/dev-board" : "/login", request.url));
+    return NextResponse.redirect(new URL(hasSession ? "/today" : "/login", request.url));
   }
 
   if (!hasSession && isProtectedPath(request.nextUrl.pathname)) {

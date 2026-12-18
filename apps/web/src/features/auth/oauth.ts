@@ -5,7 +5,7 @@ export function safeRedirectPath(value: string | undefined): string {
     value.startsWith("/\\") ||
     /[\\\u0000-\u001f]/.test(value)
   ) {
-    return "/dev-board";
+    return "/today";
   }
 
   return value;

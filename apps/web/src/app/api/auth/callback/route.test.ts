@@ -43,12 +43,12 @@ describe("OAuth callback", () => {
     expect(response.headers.get("set-cookie")).toContain("forge_oauth_redirect=");
   });
 
-  it("falls back to the board when the redirect cookie is external", async () => {
+  it("falls back to today when the redirect cookie is external", async () => {
     const request = callbackRequest("?code=oauth-code", "forge_oauth_redirect=%2F%2Fevil.example");
 
     const response = await GET(request);
 
-    expect(response.headers.get("location")).toBe("http://localhost:3000/dev-board");
+    expect(response.headers.get("location")).toBe("http://localhost:3000/today");
   });
 
   it("returns to login without exchanging when the code is missing", async () => {

@@ -88,7 +88,7 @@ export default function NotFound() {
               Return home
             </LinkButton>
             <LinkButton
-              href="/dev-board"
+              href="/today"
               variant="outline"
               size="lg"
               className="h-10 px-5"

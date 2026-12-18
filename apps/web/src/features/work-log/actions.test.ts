@@ -69,6 +69,7 @@ describe("work-log Server Actions", () => {
         notes: "Discussed rollout.",
       }),
     );
+    expect(revalidatePath).toHaveBeenCalledWith("/today");
     expect(revalidatePath).toHaveBeenCalledWith("/work-log");
   });
 
@@ -111,10 +112,12 @@ describe("work-log Server Actions", () => {
     await expect(
       updateWorkLogAction(workLogId, { summary: "Updated", durationMinutes: 45 }),
     ).resolves.toEqual({ ok: true });
+    expect(revalidatePath).toHaveBeenCalledWith("/today");
     expect(revalidatePath).toHaveBeenCalledWith("/work-log");
 
     deleteWorkLog.mockResolvedValue(undefined);
     await expect(deleteWorkLogAction(workLogId)).resolves.toEqual({ ok: true });
     expect(deleteWorkLog).toHaveBeenCalledWith(workLogId);
+    expect(revalidatePath).toHaveBeenCalledWith("/today");
   });
 });

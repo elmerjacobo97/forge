@@ -24,16 +24,13 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { createWorkLogAction, updateWorkLogAction } from "../actions";
 import { parseParticipantsInput } from "../schemas/work-log";
-import { WORK_LOG_KINDS, WORK_LOG_KIND_LABELS } from "../types";
+import {
+  WORK_LOG_DURATION_PRESETS,
+  WORK_LOG_KINDS,
+  WORK_LOG_KIND_LABELS,
+  WORK_LOG_NO_PROJECT_VALUE,
+} from "../types";
 import type { WorkLog, WorkLogKind, WorkLogProjectOption } from "../types";
-
-const DURATION_PRESETS = [
-  { label: "15m", minutes: 15 },
-  { label: "30m", minutes: 30 },
-  { label: "1h", minutes: 60 },
-] as const;
-
-const NO_PROJECT_VALUE = "__none__";
 
 function toLocalDateTimeValue(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, "0");
@@ -57,7 +54,7 @@ export function QuickLogDialog({
 }: QuickLogDialogProps) {
   const [summary, setSummary] = useState("");
   const [kind, setKind] = useState<WorkLogKind>("other");
-  const [projectId, setProjectId] = useState<string>(NO_PROJECT_VALUE);
+  const [projectId, setProjectId] = useState<string>(WORK_LOG_NO_PROJECT_VALUE);
   const [durationText, setDurationText] = useState("");
   const [participantsText, setParticipantsText] = useState("");
   const [notes, setNotes] = useState("");
@@ -74,7 +71,7 @@ export function QuickLogDialog({
       if (editEntry) {
         setSummary(editEntry.summary);
         setKind(editEntry.kind);
-        setProjectId(editEntry.projectId ?? NO_PROJECT_VALUE);
+        setProjectId(editEntry.projectId ?? WORK_LOG_NO_PROJECT_VALUE);
         setDurationText(editEntry.durationMinutes !== null ? String(editEntry.durationMinutes) : "");
         setParticipantsText(editEntry.participants.join(", "));
         setNotes(editEntry.notes ?? "");
@@ -82,7 +79,7 @@ export function QuickLogDialog({
       } else {
         setSummary("");
         setKind("other");
-        setProjectId(NO_PROJECT_VALUE);
+        setProjectId(WORK_LOG_NO_PROJECT_VALUE);
         setDurationText("");
         setParticipantsText("");
         setNotes("");
@@ -126,7 +123,7 @@ export function QuickLogDialog({
     const payload = {
       summary: summary.trim(),
       kind,
-      projectId: projectId === NO_PROJECT_VALUE ? null : projectId,
+      projectId: projectId === WORK_LOG_NO_PROJECT_VALUE ? null : projectId,
       durationMinutes,
       participants: parseParticipantsInput(participantsText),
       notes: notes.trim() === "" ? null : notes.trim(),
@@ -221,7 +218,7 @@ export function QuickLogDialog({
               <Select
                 value={projectId}
                 items={[
-                  { value: NO_PROJECT_VALUE, label: "No project (General)" },
+                  { value: WORK_LOG_NO_PROJECT_VALUE, label: "No project (General)" },
                   ...projects.map((project) => ({ value: project.id, label: project.name })),
                 ]}
                 onValueChange={(value) => {
@@ -235,7 +232,7 @@ export function QuickLogDialog({
                   <SelectValue placeholder="No project (General)" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NO_PROJECT_VALUE}>No project (General)</SelectItem>
+                  <SelectItem value={WORK_LOG_NO_PROJECT_VALUE}>No project (General)</SelectItem>
                   {projects.map((project) => (
                     <SelectItem
                       key={project.id}
@@ -264,7 +261,7 @@ export function QuickLogDialog({
                   placeholder="Optional"
                   className="w-24"
                 />
-                {DURATION_PRESETS.map((preset) => (
+                {WORK_LOG_DURATION_PRESETS.map((preset) => (
                   <Button
                     key={preset.label}
                     type="button"

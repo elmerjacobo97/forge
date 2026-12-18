@@ -9,23 +9,26 @@ vi.mock("next/cache", () => ({ revalidatePath }));
 const createComment = vi.hoisted(() => vi.fn());
 const createTicket = vi.hoisted(() => vi.fn());
 const updateTicket = vi.hoisted(() => vi.fn());
+const deleteTicket = vi.hoisted(() => vi.fn());
 const adjustTicketTime = vi.hoisted(() => vi.fn());
 const lastTimeEntry = vi.hoisted(() => vi.fn());
 const listTimeEntries = vi.hoisted(() => vi.fn());
 const createProject = vi.hoisted(() => vi.fn());
 const updateProject = vi.hoisted(() => vi.fn());
+const deleteProject = vi.hoisted(() => vi.fn());
 vi.mock("./services/dev-board-service", () => ({
   devBoardService: {
     createComment,
     createTicket,
     updateTicket,
+    deleteTicket,
     adjustTicketTime,
     lastTimeEntry,
     listTimeEntries,
   },
 }));
 vi.mock("./services/projects-service", () => ({
-  projectsService: { createProject, updateProject },
+  projectsService: { createProject, updateProject, deleteProject },
 }));
 
 import {
@@ -33,6 +36,8 @@ import {
   createProjectAction,
   createTicketAction,
   createTicketCommentAction,
+  deleteProjectAction,
+  deleteTicketAction,
   getLastTimeEntryAction,
   getTimeEntriesAction,
   updateProjectAction,
@@ -100,8 +105,23 @@ describe("project actions", () => {
     });
     expect(createProject).toHaveBeenCalledWith(input);
     expect(updateProject).toHaveBeenCalledWith(projectId, input);
-    expect(revalidatePath).toHaveBeenNthCalledWith(1, "/dev-board", "layout");
-    expect(revalidatePath).toHaveBeenNthCalledWith(2, "/dev-board", "layout");
+    expect(revalidatePath).toHaveBeenCalledWith("/dev-board", "layout");
+    expect(revalidatePath).toHaveBeenCalledWith("/today");
+  });
+
+  it("revalidates /today when deleting a project or ticket", async () => {
+    getCurrentUser.mockResolvedValue({ id: "user-1" });
+    deleteProject.mockResolvedValue(undefined);
+    deleteTicket.mockResolvedValue(undefined);
+
+    await expect(deleteProjectAction(projectId)).resolves.toEqual({ ok: true });
+    expect(deleteProject).toHaveBeenCalledWith(projectId);
+    expect(revalidatePath).toHaveBeenCalledWith("/today");
+
+    revalidatePath.mockClear();
+    await expect(deleteTicketAction(ticketId)).resolves.toEqual({ ok: true });
+    expect(deleteTicket).toHaveBeenCalledWith(ticketId);
+    expect(revalidatePath).toHaveBeenCalledWith("/today");
   });
 });
 
@@ -139,6 +159,7 @@ describe("createTicketCommentAction", () => {
       data: comment,
     });
     expect(createComment).toHaveBeenCalledWith(ticketId, "Handoff notes");
+    expect(revalidatePath).toHaveBeenCalledWith("/today");
   });
 
   it("surfaces service failures", async () => {
@@ -220,6 +241,7 @@ describe("ticket planning actions", () => {
         complexity: "high",
       }),
     );
+    expect(revalidatePath).toHaveBeenCalledWith("/today");
   });
 
   it("rejects invalid planning date order before persistence", async () => {
@@ -274,6 +296,7 @@ describe("adjustTicketTimeAction", () => {
       action: "set_last_duration",
       durationMs: 3_600_000,
     });
+    expect(revalidatePath).toHaveBeenCalledWith("/today");
   });
 
   it("surfaces service failures", async () => {

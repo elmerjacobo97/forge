@@ -9,6 +9,14 @@ export const WORK_LOG_KIND_LABELS: Record<WorkLogKind, string> = {
   other: "Other",
 };
 
+export const WORK_LOG_DURATION_PRESETS = [
+  { label: "15m", minutes: 15 },
+  { label: "30m", minutes: 30 },
+  { label: "1h", minutes: 60 },
+] as const;
+
+export const WORK_LOG_NO_PROJECT_VALUE = "__none__";
+
 export interface WorkLog {
   id: string;
   projectId: string | null;

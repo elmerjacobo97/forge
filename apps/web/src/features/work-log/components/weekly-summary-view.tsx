@@ -17,6 +17,7 @@ import {
   buildWeeklyMarkdown,
   formatMinutesShort,
   formatMsShort,
+  sumWeeklyTicketElapsedMs,
 } from "../utils/weekly-markdown";
 
 interface WeeklySummaryViewProps {
@@ -40,10 +41,7 @@ export function WeeklySummaryView({
   );
 
   const totalWorkLogMinutes = workLogs.reduce((sum, log) => sum + (log.durationMinutes ?? 0), 0);
-  const totalTicketMs = tickets.reduce(
-    (sum, ticket) => sum + (ticket.weekElapsedMs > 0 ? ticket.weekElapsedMs : ticket.totalElapsedMs),
-    0,
-  );
+  const totalTicketMs = sumWeeklyTicketElapsedMs(tickets);
 
   async function handleCopyMarkdown() {
     try {

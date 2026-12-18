@@ -32,6 +32,7 @@ export async function createWorkLogAction(input: unknown): Promise<WorkLogAction
 
   try {
     await workLogService.createWorkLog(parsed.data);
+    revalidatePath("/today");
     revalidatePath("/work-log");
     revalidatePath("/dev-board", "layout");
     return { ok: true };
@@ -60,6 +61,7 @@ export async function updateWorkLogAction(
 
   try {
     await workLogService.updateWorkLog(parsedId.data, parsed.data);
+    revalidatePath("/today");
     revalidatePath("/work-log");
     revalidatePath("/dev-board", "layout");
     return { ok: true };
@@ -80,6 +82,7 @@ export async function deleteWorkLogAction(workLogId: unknown): Promise<WorkLogAc
 
   try {
     await workLogService.deleteWorkLog(parsedId.data);
+    revalidatePath("/today");
     revalidatePath("/work-log");
     revalidatePath("/dev-board", "layout");
     return { ok: true };

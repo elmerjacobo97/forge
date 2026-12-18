@@ -97,7 +97,7 @@ describe("signInWithGitHubAction", () => {
     await expect(signInWithGitHubAction("//evil.example")).rejects.toThrow();
     expect(cookieStore.set).toHaveBeenCalledWith(
       "forge_oauth_redirect",
-      "/dev-board",
+      "/today",
       expect.any(Object),
     );
   });

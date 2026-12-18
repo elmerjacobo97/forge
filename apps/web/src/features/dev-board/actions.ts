@@ -41,6 +41,7 @@ export async function createProjectAction(input: unknown): Promise<DevBoardActio
   try {
     const project = await projectsService.createProject(parsed.data);
     revalidatePath("/dev-board", "layout");
+    revalidatePath("/today");
     return { ok: true, data: project };
   } catch (error) {
     return failure(error, "Failed to create project.");
@@ -68,6 +69,7 @@ export async function updateProjectAction(
   try {
     const project = await projectsService.updateProject(parsedId.data, parsed.data);
     revalidatePath("/dev-board", "layout");
+    revalidatePath("/today");
     return { ok: true, data: project };
   } catch (error) {
     return failure(error, "Failed to update project.");
@@ -87,6 +89,7 @@ export async function deleteProjectAction(projectId: unknown): Promise<DevBoardA
   try {
     await projectsService.deleteProject(parsedId.data);
     revalidatePath("/dev-board", "layout");
+    revalidatePath("/today");
     return { ok: true, data: undefined };
   } catch (error) {
     return failure(error, "Failed to delete project.");
@@ -105,6 +108,7 @@ export async function createTicketAction(input: unknown): Promise<DevBoardAction
 
   try {
     const ticket = await devBoardService.createTicket(parsed.data);
+    revalidatePath("/today");
     return { ok: true, data: ticket };
   } catch (error) {
     return failure(error, "Failed to create ticket.");
@@ -142,6 +146,7 @@ export async function updateTicketAction(input: unknown): Promise<DevBoardAction
 
   try {
     const ticket = await devBoardService.updateTicket(parsed.data);
+    revalidatePath("/today");
     return { ok: true, data: ticket };
   } catch (error) {
     return failure(error, "Failed to update ticket.");
@@ -162,6 +167,7 @@ export async function adjustTicketTimeAction(
 
   try {
     const ticket = await devBoardService.adjustTicketTime(parsed.data);
+    revalidatePath("/today");
     return { ok: true, data: ticket };
   } catch (error) {
     return failure(error, "Failed to adjust ticket time.");
@@ -220,6 +226,7 @@ export async function deleteTicketAction(ticketId: unknown): Promise<DevBoardAct
 
   try {
     await devBoardService.deleteTicket(parsedId.data);
+    revalidatePath("/today");
     return { ok: true, data: undefined };
   } catch (error) {
     return failure(error, "Failed to delete ticket.");
@@ -246,6 +253,7 @@ export async function createTicketCommentAction(
 
   try {
     const comment = await devBoardService.createComment(parsedId.data, parsed.data.body);
+    revalidatePath("/today");
     return { ok: true, data: comment };
   } catch (error) {
     return failure(error, "Failed to create comment.");

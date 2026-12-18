@@ -37,7 +37,7 @@ describe("proxy", () => {
     );
   });
 
-  it.each(["/resources", "/bookmarks", "/notes", "/docs"])(
+  it.each(["/resources", "/bookmarks", "/notes", "/docs", "/today", "/work-log"])(
     "protects retained routes: %s",
     async (pathname) => {
     getClaims.mockResolvedValue({ data: null, error: null });
@@ -61,7 +61,7 @@ describe("proxy", () => {
 
   it("sends signed-in and signed-out root requests to their destination", async () => {
     const signedIn = await proxy(new NextRequest("http://localhost/"));
-    expect(signedIn.headers.get("location")).toBe("http://localhost/dev-board");
+    expect(signedIn.headers.get("location")).toBe("http://localhost/today");
 
     getClaims.mockResolvedValue({ data: null, error: null });
     const signedOut = await proxy(new NextRequest("http://localhost/"));

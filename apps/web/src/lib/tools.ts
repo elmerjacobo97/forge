@@ -4,6 +4,7 @@ import {
   Clock01Icon,
   LayoutThreeColumnIcon,
   Note01Icon,
+  Sun01Icon,
 } from "@hugeicons/core-free-icons";
 
 export interface ToolDef {
@@ -17,6 +18,14 @@ export interface ToolDef {
 
 // Sidebar groups by first category appearance; keep high-value tools first.
 export const tools: ToolDef[] = [
+  {
+    id: "today",
+    path: "/today",
+    name: "Today",
+    description: "Daily home with focus tickets, quick work log, and weekly summary",
+    icon: Sun01Icon,
+    category: "Productivity",
+  },
   {
     id: "dev-board",
     path: "/dev-board",
