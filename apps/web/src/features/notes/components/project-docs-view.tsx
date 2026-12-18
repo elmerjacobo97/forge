@@ -11,6 +11,7 @@ import type { NoteFilters } from "../schemas/note-filters";
 import type { DocComment, Note, NoteProject } from "../types";
 
 interface ProjectDocsViewProps {
+  userId?: string;
   project: NoteProject;
   notes: Note[];
   selectedDoc: Note | null;
@@ -21,6 +22,7 @@ interface ProjectDocsViewProps {
 }
 
 export function ProjectDocsView({
+  userId,
   project,
   notes,
   selectedDoc,
@@ -84,6 +86,7 @@ export function ProjectDocsView({
 
       <div className="min-h-0 flex-1">
         <Notes
+          userId={userId}
           notes={notes}
           selectedDoc={selectedDoc}
           comments={comments}

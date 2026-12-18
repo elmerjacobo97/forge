@@ -51,6 +51,7 @@ export function DocWorkspace({
   lockedProjectId,
   onBackToList,
 }: DocWorkspaceProps) {
+  const [prevDoc, setPrevDoc] = useState(doc);
   const [mode, setMode] = useState<DocEditorMode>("view");
   const [title, setTitle] = useState(doc.title);
   const [content, setContent] = useState(doc.content);
@@ -60,6 +61,26 @@ export function DocWorkspace({
   const [tagsString, setTagsString] = useState(doc.tags.join(", "));
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isSaving, startSaving] = useTransition();
+
+  if (doc !== prevDoc) {
+    const wasDirty =
+      title.trim() !== prevDoc.title ||
+      content !== prevDoc.content ||
+      kind !== prevDoc.kind ||
+      (status === NO_STATUS ? null : status) !== prevDoc.status ||
+      projectIdFromValue(projectId) !== prevDoc.projectId ||
+      tagsFromString(tagsString).join(", ") !== prevDoc.tags.join(", ");
+
+    setPrevDoc(doc);
+    if (!wasDirty) {
+      setTitle(doc.title);
+      setContent(doc.content);
+      setKind(doc.kind);
+      setStatus(doc.status ?? NO_STATUS);
+      setProjectId(doc.projectId ?? NO_PROJECT);
+      setTagsString(doc.tags.join(", "));
+    }
+  }
 
   const normalizedTitle = title.trim();
   const normalizedTags = tagsFromString(tagsString);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Note01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
@@ -11,11 +11,16 @@ import { cn } from "@/lib/utils";
 import { AddNoteDialog } from "./components/add-note-dialog";
 import { DocWorkspace } from "./components/doc-workspace";
 import { DocsSidebar } from "./components/docs-sidebar";
+import { useDocsRealtime } from "./hooks/use-docs-realtime";
 import type { NoteFilters } from "./schemas/note-filters";
 import type { DocComment, Note, NoteProject } from "./types";
 import { buildDocsQuery } from "./utils/doc-meta";
+import type { DocChange, DocCommentChange } from "./utils/docs-realtime";
+
+const REALTIME_REFRESH_DEBOUNCE_MS = 150;
 
 interface NotesProps {
+  userId?: string;
   notes: Note[];
   selectedDoc?: Note | null;
   comments?: DocComment[];
@@ -28,6 +33,7 @@ interface NotesProps {
 }
 
 export function Notes({
+  userId,
   notes,
   selectedDoc,
   comments = [],
@@ -42,12 +48,61 @@ export function Notes({
   const pathname = usePathname();
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [mobileView, setMobileView] = useState<"list" | "doc">("list");
+  const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const activeDoc =
     selectedDoc ??
     (filters.doc ? notes.find((n) => n.id === filters.doc) : undefined) ??
     notes[0] ??
     null;
+
+  const activeDocId = activeDoc?.id ?? null;
+  const loadedDocIds = useMemo(() => new Set(notes.map((n) => n.id)), [notes]);
+
+  useEffect(() => {
+    return () => {
+      if (refreshTimerRef.current) {
+        clearTimeout(refreshTimerRef.current);
+        refreshTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const scheduleRefresh = useCallback(() => {
+    if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
+    refreshTimerRef.current = setTimeout(() => {
+      refreshTimerRef.current = null;
+      router.refresh();
+    }, REALTIME_REFRESH_DEBOUNCE_MS);
+  }, [router]);
+
+  const handleRealtimeDoc = useCallback(
+    (change: DocChange) => {
+      if (
+        lockedProjectId &&
+        change.doc.projectId !== lockedProjectId &&
+        !loadedDocIds.has(change.doc.id) &&
+        change.doc.id !== activeDocId
+      ) {
+        return;
+      }
+      scheduleRefresh();
+    },
+    [lockedProjectId, loadedDocIds, activeDocId, scheduleRefresh],
+  );
+
+  const handleRealtimeComment = useCallback(
+    (change: DocCommentChange) => {
+      if (!activeDocId || change.comment.noteId !== activeDocId) return;
+      scheduleRefresh();
+    },
+    [activeDocId, scheduleRefresh],
+  );
+
+  useDocsRealtime(userId, {
+    onDocChange: handleRealtimeDoc,
+    onCommentChange: handleRealtimeComment,
+  });
 
   function handleCreated(id: string) {
     const query = buildDocsQuery(filters, { doc: id });

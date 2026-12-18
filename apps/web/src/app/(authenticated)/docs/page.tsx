@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation";
+
+import { getCurrentUser } from "@/features/auth/server";
 import { projectsService } from "@/features/dev-board/services/projects-service";
 import { Notes } from "@/features/notes/notes";
 import { parseNoteFilters } from "@/features/notes/schemas/note-filters";
@@ -9,7 +12,9 @@ export default async function DocsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const params = await searchParams;
+  const [params, user] = await Promise.all([searchParams, getCurrentUser()]);
+  if (!user) redirect("/login");
+
   const filters = parseNoteFilters(params);
   const visible = parseVisibleParam(params.visible);
   const [{ notes, tags, total }, projects] = await Promise.all([
@@ -23,6 +28,7 @@ export default async function DocsPage({
 
   return (
     <Notes
+      userId={user.id}
       notes={notes}
       selectedDoc={selectedDoc}
       comments={comments}

@@ -280,3 +280,56 @@ describe("DocCommentsPanel", () => {
     });
   });
 });
+
+describe("DocWorkspace realtime prop sync", () => {
+  it("syncs updated doc props when clean and preserves unsaved local edits when dirty", () => {
+    const { rerender } = render(
+      <DocWorkspace
+        doc={projectSpec}
+        comments={[]}
+        projects={projects}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Spec 34 Docs" })).toBeTruthy();
+
+    const remotelyUpdated: Note = {
+      ...projectSpec,
+      title: "Spec 34 Docs (MCP Updated)",
+      content: "# Updated remotely\n\nFresh content from MCP.",
+      updatedAt: "2026-12-18T20:10:00.000Z",
+    };
+
+    rerender(
+      <DocWorkspace
+        doc={remotelyUpdated}
+        comments={[]}
+        projects={projects}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Spec 34 Docs (MCP Updated)" })).toBeTruthy();
+    expect(screen.getByText("Fresh content from MCP.")).toBeTruthy();
+
+    // Switch to edit mode and introduce unsaved local edits
+    fireEvent.click(screen.getByRole("button", { name: "edit" }));
+    const titleInput = screen.getByLabelText("Document title") as HTMLInputElement;
+    fireEvent.change(titleInput, { target: { value: "My Unsaved Draft" } });
+
+    const secondRemoteUpdate: Note = {
+      ...remotelyUpdated,
+      title: "Another remote update",
+      updatedAt: "2026-12-18T20:12:00.000Z",
+    };
+
+    rerender(
+      <DocWorkspace
+        doc={secondRemoteUpdate}
+        comments={[]}
+        projects={projects}
+      />,
+    );
+
+    expect(titleInput.value).toBe("My Unsaved Draft");
+  });
+});
