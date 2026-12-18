@@ -1,5 +1,7 @@
 import {
   buildActivityReport,
+  docForgeUrl,
+  docShareUrl,
   enrichWorkLogs,
   groupActivity,
   parseTicketTimeAdjustInput,
@@ -8,6 +10,7 @@ import {
   resourceForgeUrl,
   ticketForgeUrl,
   toTicketSummary,
+  workLogForgeUrl,
 } from "@forge/core";
 import type {
   ActivityReport,
@@ -51,6 +54,22 @@ const withTicketUrl = (ticket: Ticket): WithForgeUrl<Ticket> => ({
 const withResourceUrl = (resource: Resource): WithForgeUrl<Resource> => ({
   ...resource,
   forgeUrl: resourceForgeUrl(resource),
+});
+
+type WithDocUrls = WithForgeUrl<Note> & { shareUrl?: string };
+
+const withDocUrl = (note: Note): WithDocUrls => {
+  const shareUrl = docShareUrl(note);
+  return {
+    ...note,
+    forgeUrl: docForgeUrl(note),
+    ...(shareUrl ? { shareUrl } : {}),
+  };
+};
+
+const withWorkLogUrl = (workLog: WorkLog): WithForgeUrl<WorkLog> => ({
+  ...workLog,
+  forgeUrl: workLogForgeUrl(workLog),
 });
 
 export interface TicketReportArgs {
@@ -112,15 +131,15 @@ export function createToolHandlers(services: ForgeServices) {
     addTags,
     removeTags,
     ...fields
-  }: NoteUpdateArgs): Promise<Note> {
+  }: NoteUpdateArgs): Promise<WithDocUrls> {
     if (addTags === undefined && removeTags === undefined) {
-      return services.notes.update(noteId, fields);
+      return withDocUrl(await services.notes.update(noteId, fields));
     }
 
     const current = await services.notes.get(noteId);
     const tags = new Set([...current.tags, ...(addTags ?? [])]);
     for (const tag of removeTags ?? []) tags.delete(tag);
-    return services.notes.update(noteId, { ...fields, tags: [...tags] });
+    return withDocUrl(await services.notes.update(noteId, { ...fields, tags: [...tags] }));
   }
 
   async function updateResource({
@@ -223,9 +242,11 @@ export function createToolHandlers(services: ForgeServices) {
 
     listNotes: (args: NoteListOptions): Promise<Note[]> => services.notes.list(args),
 
-    getNote: ({ noteId }: { noteId: string }): Promise<Note> => services.notes.get(noteId),
+    getNote: async ({ noteId }: { noteId: string }): Promise<WithDocUrls> =>
+      withDocUrl(await services.notes.get(noteId)),
 
-    createNote: (input: NoteCreateInput): Promise<Note> => services.notes.create(input),
+    createNote: async (input: NoteCreateInput): Promise<WithDocUrls> =>
+      withDocUrl(await services.notes.create(input)),
 
     updateNote,
 
@@ -236,9 +257,11 @@ export function createToolHandlers(services: ForgeServices) {
 
     listDocs: (args: NoteListOptions): Promise<Note[]> => services.notes.list(args),
 
-    getDoc: ({ noteId }: { noteId: string }): Promise<Note> => services.notes.get(noteId),
+    getDoc: async ({ noteId }: { noteId: string }): Promise<WithDocUrls> =>
+      withDocUrl(await services.notes.get(noteId)),
 
-    createDoc: (input: NoteCreateInput): Promise<Note> => services.notes.create(input),
+    createDoc: async (input: NoteCreateInput): Promise<WithDocUrls> =>
+      withDocUrl(await services.notes.create(input)),
 
     updateDoc: updateNote,
 
@@ -247,7 +270,7 @@ export function createToolHandlers(services: ForgeServices) {
       return { id: noteId };
     },
 
-    shareDoc: ({
+    shareDoc: async ({
       noteId,
       enabled,
       regenerate,
@@ -255,10 +278,12 @@ export function createToolHandlers(services: ForgeServices) {
       noteId: string;
       enabled: boolean;
       regenerate?: boolean;
-    }): Promise<Note> =>
-      enabled
-        ? services.notes.enableShare(noteId, { regenerate })
-        : services.notes.disableShare(noteId),
+    }): Promise<WithDocUrls> =>
+      withDocUrl(
+        enabled
+          ? await services.notes.enableShare(noteId, { regenerate })
+          : await services.notes.disableShare(noteId),
+      ),
 
     listDocComments: ({ noteId }: { noteId: string }): Promise<DocComment[]> =>
       services.notes.listComments(noteId),
@@ -345,14 +370,14 @@ export function createToolHandlers(services: ForgeServices) {
 
     listWorkLogs: (input: WorkLogListOptions): Promise<WorkLog[]> => services.workLogs.list(input),
 
-    createWorkLog: (input: WorkLogCreateInput): Promise<WorkLog> =>
-      services.workLogs.create(input),
+    createWorkLog: async (input: WorkLogCreateInput): Promise<WithForgeUrl<WorkLog>> =>
+      withWorkLogUrl(await services.workLogs.create(input)),
 
-    updateWorkLog: ({
+    updateWorkLog: async ({
       workLogId,
       ...input
-    }: { workLogId: string } & WorkLogUpdateInput): Promise<WorkLog> =>
-      services.workLogs.update(workLogId, input),
+    }: { workLogId: string } & WorkLogUpdateInput): Promise<WithForgeUrl<WorkLog>> =>
+      withWorkLogUrl(await services.workLogs.update(workLogId, input)),
 
     deleteWorkLog: async ({ workLogId }: { workLogId: string }): Promise<{ id: string }> => {
       await services.workLogs.delete(workLogId);

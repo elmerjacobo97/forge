@@ -1,4 +1,11 @@
-import { resourceForgeUrl } from "@forge/core";
+import {
+  docForgeUrl,
+  docShareUrl,
+  projectForgeUrl,
+  resourceForgeUrl,
+  ticketForgeUrl,
+  workLogForgeUrl,
+} from "@forge/core";
 import type {
   DocComment,
   NextTicketContext,
@@ -39,6 +46,7 @@ export function formatTicketText(ticket: Ticket): string {
     `id:          ${ticket.id}\n` +
     `projectId:   ${ticket.projectId}\n` +
     `title:       ${ticket.title}\n` +
+    `forge:       ${ticketForgeUrl(ticket)}\n` +
     `column:      ${ticket.column}\n` +
     `priority:    ${ticket.priority}\n` +
     `branch:      ${formatNullable(ticket.branch)}\n` +
@@ -61,12 +69,16 @@ export function formatTicketListText(tickets: Ticket[]): string {
   return tickets.map(formatTicketText).join("\n\n");
 }
 
+function withTicketForgeUrl(ticket: Ticket) {
+  return { ...ticket, forgeUrl: ticketForgeUrl(ticket) };
+}
+
 export function formatTicketJson(ticket: Ticket): string {
-  return `${JSON.stringify(ticket, null, 2)}\n`;
+  return `${JSON.stringify(withTicketForgeUrl(ticket), null, 2)}\n`;
 }
 
 export function formatTicketListJson(tickets: Ticket[]): string {
-  return `${JSON.stringify(tickets, null, 2)}\n`;
+  return `${JSON.stringify(tickets.map(withTicketForgeUrl), null, 2)}\n`;
 }
 
 export function writeTicketOutput(ticket: Ticket, json: boolean): void {
@@ -217,6 +229,7 @@ export function formatProjectText(project: Project): string {
   return (
     `id:          ${project.id}\n` +
     `name:        ${project.name}\n` +
+    `forge:       ${projectForgeUrl(project)}\n` +
     `description: ${shortenDescription(project.description)}\n` +
     `createdAt:   ${project.createdAt}`
   );
@@ -229,12 +242,16 @@ export function formatProjectListText(projects: Project[]): string {
   return projects.map(formatProjectText).join("\n\n");
 }
 
+function withProjectForgeUrl(project: Project) {
+  return { ...project, forgeUrl: projectForgeUrl(project) };
+}
+
 export function formatProjectJson(project: Project): string {
-  return `${JSON.stringify(project, null, 2)}\n`;
+  return `${JSON.stringify(withProjectForgeUrl(project), null, 2)}\n`;
 }
 
 export function formatProjectListJson(projects: Project[]): string {
-  return `${JSON.stringify(projects, null, 2)}\n`;
+  return `${JSON.stringify(projects.map(withProjectForgeUrl), null, 2)}\n`;
 }
 
 export function writeProjectOutput(project: Project, json: boolean): void {
@@ -296,14 +313,16 @@ export function writeResourceListOutput(resources: Resource[], json: boolean): v
 
 export function formatNoteText(note: Note): string {
   const tags = note.tags.length > 0 ? note.tags.join(", ") : "(none)";
+  const shareUrl = docShareUrl(note);
   const lines = [
     `id:          ${note.id}`,
     `title:       ${note.title}`,
+    `forge:       ${docForgeUrl(note)}`,
     `kind:        ${note.kind}`,
     ...(note.status ? [`status:      ${note.status}`] : []),
     `projectId:   ${note.projectId ?? "(none)"}`,
     `tags:        ${tags}`,
-    ...(note.sharedAt && note.shareToken ? [`share:       /s/${note.shareToken}`] : []),
+    ...(shareUrl ? [`share:       ${shareUrl}`] : []),
     `createdAt:   ${note.createdAt}`,
     `updatedAt:   ${note.updatedAt}`,
     `content:\n${note.content}`,
@@ -318,12 +337,21 @@ export function formatNoteListText(notes: Note[]): string {
   return notes.map(formatNoteText).join("\n\n");
 }
 
+function withNoteForgeUrl(note: Note) {
+  const shareUrl = docShareUrl(note);
+  return {
+    ...note,
+    forgeUrl: docForgeUrl(note),
+    ...(shareUrl ? { shareUrl } : {}),
+  };
+}
+
 export function formatNoteJson(note: Note): string {
-  return `${JSON.stringify(note, null, 2)}\n`;
+  return `${JSON.stringify(withNoteForgeUrl(note), null, 2)}\n`;
 }
 
 export function formatNoteListJson(notes: Note[]): string {
-  return `${JSON.stringify(notes, null, 2)}\n`;
+  return `${JSON.stringify(notes.map(withNoteForgeUrl), null, 2)}\n`;
 }
 
 export function writeNoteOutput(note: Note, json: boolean): void {
@@ -380,6 +408,7 @@ export function formatWorkLogText(workLog: WorkLog): string {
     `id:           ${workLog.id}`,
     `kind:         ${workLog.kind}`,
     `summary:      ${workLog.summary}`,
+    `forge:        ${workLogForgeUrl(workLog)}`,
     `projectId:    ${workLog.projectId ?? "(none)"}`,
     `duration:     ${formatMinutesLabel(workLog.durationMinutes)}`,
     `participants: ${participants}`,
@@ -400,12 +429,16 @@ export function formatWorkLogListText(workLogs: WorkLog[]): string {
   return workLogs.map(formatWorkLogText).join("\n\n");
 }
 
+function withWorkLogForgeUrl(workLog: WorkLog) {
+  return { ...workLog, forgeUrl: workLogForgeUrl(workLog) };
+}
+
 export function formatWorkLogJson(workLog: WorkLog): string {
-  return `${JSON.stringify(workLog, null, 2)}\n`;
+  return `${JSON.stringify(withWorkLogForgeUrl(workLog), null, 2)}\n`;
 }
 
 export function formatWorkLogListJson(workLogs: WorkLog[]): string {
-  return `${JSON.stringify(workLogs, null, 2)}\n`;
+  return `${JSON.stringify(workLogs.map(withWorkLogForgeUrl), null, 2)}\n`;
 }
 
 export function writeWorkLogOutput(workLog: WorkLog, json: boolean): void {

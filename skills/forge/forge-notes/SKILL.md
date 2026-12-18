@@ -24,6 +24,8 @@ Docs sync to the Supabase `notes` and `note_comments` tables used by the web `/d
 
 With the Forge MCP connector, use the `forge_*_doc` tools (the legacy `forge_*_note` tools remain as aliases). Without it, use `forge-cli doc` (or its alias `forge-cli note`).
 
+MCP `create`/`get`/`update`/`share` and CLI (`--json` `forgeUrl` or `forge:` line) results include the direct Forge doc URL (`https://forge.elmerjacobo.dev/docs?doc=<id>`), plus `shareUrl` (`https://forge.elmerjacobo.dev/s/<token>`) when shared. Always show those links to the user.
+
 | Action           | CLI                                                         | MCP                          |
 | ---------------- | ----------------------------------------------------------- | ---------------------------- |
 | Search / list    | `doc list --q … --kind … --status … --tag … --project-id …` | `forge_list_docs`            |
@@ -96,6 +98,7 @@ MCP `forge_update_doc` also accepts `addTags` / `removeTags` for incremental tag
 
 ## Agent checklist
 
+- Always show the Forge doc URL (`forgeUrl` from MCP/CLI JSON, or `forge:` line from CLI text) after create/get/update/share — plus `shareUrl` when sharing is enabled.
 - Use **`forge-cli`**, never bare `forge`.
 - Prefer `doc` / `forge_*_doc` (`note` / `forge_*_note` remain valid aliases).
 - Search docs before answering from memory about the user's own setups or specs.

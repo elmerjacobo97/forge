@@ -1,8 +1,10 @@
 import {
   PROJECT_HAS_TICKETS_MESSAGE,
+  docForgeUrl,
   projectForgeUrl,
   resourceForgeUrl,
   ticketForgeUrl,
+  workLogForgeUrl,
 } from "@forge/core";
 import { describe, expect, it } from "vitest";
 import { createToolHandlers } from "../src/tools.js";
@@ -444,7 +446,10 @@ describe("note handlers", () => {
     services.notes.get.mockResolvedValue(note("n1"));
     const handlers = createToolHandlers(asForgeServices(services));
 
-    await expect(handlers.getNote({ noteId: "n1" })).resolves.toEqual(note("n1"));
+    await expect(handlers.getNote({ noteId: "n1" })).resolves.toEqual({
+      ...note("n1"),
+      forgeUrl: docForgeUrl(note("n1")),
+    });
 
     services.notes.get.mockRejectedValue(new Error("Note not found."));
     await expect(handlers.getNote({ noteId: "missing" })).rejects.toThrow("Note not found.");
@@ -456,7 +461,10 @@ describe("note handlers", () => {
     services.notes.create.mockResolvedValue(note("n1", input));
     const handlers = createToolHandlers(asForgeServices(services));
 
-    await expect(handlers.createNote(input)).resolves.toEqual(note("n1", input));
+    await expect(handlers.createNote(input)).resolves.toEqual({
+      ...note("n1", input),
+      forgeUrl: docForgeUrl(note("n1", input)),
+    });
     expect(services.notes.create).toHaveBeenCalledWith(input);
   });
 
@@ -716,9 +724,11 @@ describe("work log handlers and activityReport workLogs", () => {
     ]);
     expect(services.workLogs.list).toHaveBeenCalledWith({ kind: "review", participant: "alice" });
 
+    const entryWithUrl = { ...entry, forgeUrl: workLogForgeUrl(entry) };
+
     await expect(
       handlers.createWorkLog({ summary: "Design review", kind: "review", participants: ["alice"] }),
-    ).resolves.toEqual(entry);
+    ).resolves.toEqual(entryWithUrl);
     expect(services.workLogs.create).toHaveBeenCalledWith({
       summary: "Design review",
       kind: "review",
@@ -727,7 +737,7 @@ describe("work log handlers and activityReport workLogs", () => {
 
     await expect(
       handlers.updateWorkLog({ workLogId: "wl-1", addParticipants: ["bob"] }),
-    ).resolves.toEqual(entry);
+    ).resolves.toEqual(entryWithUrl);
     expect(services.workLogs.update).toHaveBeenCalledWith("wl-1", { addParticipants: ["bob"] });
 
     await expect(handlers.deleteWorkLog({ workLogId: "wl-1" })).resolves.toEqual({ id: "wl-1" });

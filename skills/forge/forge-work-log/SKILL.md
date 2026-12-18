@@ -15,6 +15,8 @@ Record and manage off-ticket work entries (meetings, code/design reviews, suppor
 
 With the Forge MCP connector, prefer the `forge_*_work_log` tools. Without it, use `forge-cli log` (requires `forge-cli >= 0.17.0`).
 
+MCP `create`/`update` and CLI (`--json` `forgeUrl` or `forge:` line) results include the direct Forge Work Log URL (`https://forge.elmerjacobo.dev/work-log?week=YYYY-MM-DD`). Always show it to the user.
+
 | Action | MCP | CLI |
 | --- | --- | --- |
 | List / search | `forge_list_work_logs` | `forge-cli log list` |
@@ -64,6 +66,7 @@ forge-cli log delete <id> --json
 
 ## Agent checklist
 
+- Always show the Forge Work Log URL (`forgeUrl` from MCP/CLI JSON, or `forge:` line from CLI text) after create/update.
 - Use **`forge-cli`** (never bare `forge`) when using the CLI.
 - Prefer `--json` when parsing CLI output.
 - Do not invent `projectId` or `occurredAt`; omit them unless the user specifies a project or past timestamp.
