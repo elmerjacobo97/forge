@@ -22,7 +22,7 @@ Projects sync to the same Supabase table and RLS policies as the web app. Auth i
 
 With the Forge MCP connector, use the `forge_*` tools (no `init`/`login`). Without it, use `forge-cli`.
 
-MCP `create`/`get` results include `forgeUrl` (project board link). Always show it to the user.
+MCP `create`/`get` and CLI (`--json` `forgeUrl` or `forge:` line) results include the project board URL (`https://forge.elmerjacobo.dev/dev-board/<id>`). Always show it to the user.
 
 | Action | CLI | MCP |
 | --- | --- | --- |
@@ -116,7 +116,7 @@ forge-cli ticket create --project-id <projectId> --title "Ship feature" --json
 
 ## Agent checklist
 
-- Show `forgeUrl` (MCP results) to the user after create.
+- Show the Forge link (`forgeUrl` from MCP/CLI JSON, or `forge:` line from CLI text) to the user after create/update.
 - Use **`forge-cli`**, never bare `forge` (conflicts with Laravel Forge CLI).
 - Ensure `init` + `login` before project mutations. Re-run `init --from-web-env` if `devBoardProjectsTableId` is missing.
 - Prefer `--json` when parsing results in automation.

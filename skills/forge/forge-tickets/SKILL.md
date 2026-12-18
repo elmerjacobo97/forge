@@ -27,7 +27,7 @@ Tickets sync to the same Supabase tables and transactional RPCs as the web app. 
 
 With the Forge MCP connector, use the `forge_*` tools (no `init`/`login`). Without it, use `forge-cli`. The workflow rules are the same.
 
-MCP `create`/`get`/`update`/`move` results include `forgeUrl` (opens the ticket on its board). Always show it to the user.
+MCP `create`/`get`/`update`/`move` and CLI (`--json` `forgeUrl` or `forge:` line) results include the direct ticket URL (`https://forge.elmerjacobo.dev/dev-board/<projectId>?ticket=<id>`). Always show it to the user.
 
 | Action         | CLI                                                     | MCP                                                                                                           |
 | -------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -449,7 +449,7 @@ With `--json`, any error prints `{"error":{"message":"..."}}` to stderr and exit
 
 ## Agent checklist
 
-- Show `forgeUrl` (MCP results) to the user after create/update/move.
+- Show the Forge link (`forgeUrl` from MCP/CLI JSON, or `forge:` line from CLI text) to the user after create/update/move.
 - Use **`forge-cli`**, never bare `forge` (conflicts with Laravel Forge CLI).
 - Ensure `init` + `login` before ticket mutations. Re-run `init --from-web-env` if Dev Board table IDs are missing from config.
 - Start agent work from `ticket next`; it is read-only.

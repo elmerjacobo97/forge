@@ -214,12 +214,20 @@ describe("formatTicketListText", () => {
 describe("ticket JSON formatters", () => {
   it("emits parseable ticket JSON", () => {
     const parsed = JSON.parse(formatTicketJson(sampleTicket)) as Ticket;
-    expect(parsed).toEqual(sampleTicket);
+    expect(parsed).toEqual({
+      ...sampleTicket,
+      forgeUrl: "https://forge.elmerjacobo.dev/dev-board/p1?ticket=t1",
+    });
   });
 
   it("emits a parseable ticket array (list --json)", () => {
     const parsed = JSON.parse(formatTicketListJson([sampleTicket])) as Ticket[];
-    expect(parsed).toEqual([sampleTicket]);
+    expect(parsed).toEqual([
+      {
+        ...sampleTicket,
+        forgeUrl: "https://forge.elmerjacobo.dev/dev-board/p1?ticket=t1",
+      },
+    ]);
   });
 });
 
@@ -367,12 +375,20 @@ describe("formatProjectListText", () => {
 describe("project JSON formatters", () => {
   it("emits parseable project JSON", () => {
     const parsed = JSON.parse(formatProjectJson(sampleProject)) as Project;
-    expect(parsed).toEqual(sampleProject);
+    expect(parsed).toEqual({
+      ...sampleProject,
+      forgeUrl: "https://forge.elmerjacobo.dev/dev-board/p1",
+    });
   });
 
   it("emits a parseable project array (list --json)", () => {
     const parsed = JSON.parse(formatProjectListJson([sampleProject])) as Project[];
-    expect(parsed).toEqual([sampleProject]);
+    expect(parsed).toEqual([
+      {
+        ...sampleProject,
+        forgeUrl: "https://forge.elmerjacobo.dev/dev-board/p1",
+      },
+    ]);
   });
 });
 
@@ -411,6 +427,7 @@ describe("formatNoteText", () => {
     const text = formatNoteText(sampleNote);
     expect(text).toContain("id:          n1");
     expect(text).toContain("title:       Expo SDK 52 router");
+    expect(text).toContain("forge:       https://forge.elmerjacobo.dev/docs?doc=n1");
     expect(text).toContain("projectId:   p1");
     expect(text).toContain("tags:        expo, rn-0.76");
     expect(text.endsWith("content:\nUse expo-router v4 layout.")).toBe(true);
@@ -431,11 +448,19 @@ describe("formatNoteListText", () => {
 
 describe("note JSON formatters", () => {
   it("emits parseable note JSON", () => {
-    expect(JSON.parse(formatNoteJson(sampleNote)) as Note).toEqual(sampleNote);
+    expect(JSON.parse(formatNoteJson(sampleNote)) as Note).toEqual({
+      ...sampleNote,
+      forgeUrl: "https://forge.elmerjacobo.dev/docs?doc=n1",
+    });
   });
 
   it("emits a parseable note array", () => {
-    expect(JSON.parse(formatNoteListJson([sampleNote])) as Note[]).toEqual([sampleNote]);
+    expect(JSON.parse(formatNoteListJson([sampleNote])) as Note[]).toEqual([
+      {
+        ...sampleNote,
+        forgeUrl: "https://forge.elmerjacobo.dev/docs?doc=n1",
+      },
+    ]);
   });
 });
 
@@ -458,6 +483,7 @@ describe("formatWorkLogText / JSON", () => {
     expect(text).toContain("id:           wl-1");
     expect(text).toContain("kind:         meeting");
     expect(text).toContain("summary:      Weekly sync");
+    expect(text).toContain("forge:        https://forge.elmerjacobo.dev/work-log?week=2026-12-16");
     expect(text).toContain("duration:     45m");
     expect(text).toContain("participants: alice, bob");
     expect(text).toContain("notes:\nAgreed on next milestones.");
@@ -465,7 +491,11 @@ describe("formatWorkLogText / JSON", () => {
 
   it("handles empty list and JSON output", () => {
     expect(formatWorkLogListText([])).toBe("No work logs.");
-    expect(JSON.parse(formatWorkLogJson(sampleWorkLog))).toEqual(sampleWorkLog);
-    expect(JSON.parse(formatWorkLogListJson([sampleWorkLog]))).toEqual([sampleWorkLog]);
+    const expected = {
+      ...sampleWorkLog,
+      forgeUrl: "https://forge.elmerjacobo.dev/work-log?week=2026-12-16",
+    };
+    expect(JSON.parse(formatWorkLogJson(sampleWorkLog))).toEqual(expected);
+    expect(JSON.parse(formatWorkLogListJson([sampleWorkLog]))).toEqual([expected]);
   });
 });

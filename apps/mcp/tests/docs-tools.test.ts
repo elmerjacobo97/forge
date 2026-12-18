@@ -1,3 +1,4 @@
+import { docForgeUrl, docShareUrl } from "@forge/core";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
@@ -67,8 +68,9 @@ describe("doc tool handlers", () => {
     await expect(handlers.listNotes({ kind: "spec", status: "draft" })).resolves.toEqual([spec]);
     expect(services.notes.list).toHaveBeenCalledTimes(2);
 
-    await expect(handlers.getDoc({ noteId: "n1" })).resolves.toEqual(spec);
-    await expect(handlers.getNote({ noteId: "n1" })).resolves.toEqual(spec);
+    const specWithUrl = { ...spec, forgeUrl: docForgeUrl(spec) };
+    await expect(handlers.getDoc({ noteId: "n1" })).resolves.toEqual(specWithUrl);
+    await expect(handlers.getNote({ noteId: "n1" })).resolves.toEqual(specWithUrl);
 
     const createPayload = {
       title: "Spec 34",
@@ -78,11 +80,15 @@ describe("doc tool handlers", () => {
       status: "draft" as const,
       projectId,
     };
-    await expect(handlers.createDoc(createPayload)).resolves.toEqual(spec);
-    await expect(handlers.createNote(createPayload)).resolves.toEqual(spec);
+    await expect(handlers.createDoc(createPayload)).resolves.toEqual(specWithUrl);
+    await expect(handlers.createNote(createPayload)).resolves.toEqual(specWithUrl);
 
-    await expect(handlers.updateDoc({ noteId: "n1", status: "approved" })).resolves.toEqual(spec);
-    await expect(handlers.updateNote({ noteId: "n1", status: "approved" })).resolves.toEqual(spec);
+    await expect(handlers.updateDoc({ noteId: "n1", status: "approved" })).resolves.toEqual(
+      specWithUrl,
+    );
+    await expect(handlers.updateNote({ noteId: "n1", status: "approved" })).resolves.toEqual(
+      specWithUrl,
+    );
 
     await expect(handlers.deleteDoc({ noteId: "n1" })).resolves.toEqual({ id: "n1" });
     await expect(handlers.deleteNote({ noteId: "n1" })).resolves.toEqual({ id: "n1" });
@@ -99,15 +105,26 @@ describe("doc tool handlers", () => {
     services.notes.disableShare.mockResolvedValue(unshared);
     const handlers = createToolHandlers(asForgeServices(services));
 
-    await expect(handlers.shareDoc({ noteId: "n1", enabled: true })).resolves.toEqual(shared);
+    const sharedWithUrls = {
+      ...shared,
+      forgeUrl: docForgeUrl(shared),
+      shareUrl: docShareUrl(shared),
+    };
+    const unsharedWithUrl = { ...unshared, forgeUrl: docForgeUrl(unshared) };
+
+    await expect(handlers.shareDoc({ noteId: "n1", enabled: true })).resolves.toEqual(
+      sharedWithUrls,
+    );
     expect(services.notes.enableShare).toHaveBeenCalledWith("n1", { regenerate: undefined });
 
     await expect(
       handlers.shareDoc({ noteId: "n1", enabled: true, regenerate: true }),
-    ).resolves.toEqual(shared);
+    ).resolves.toEqual(sharedWithUrls);
     expect(services.notes.enableShare).toHaveBeenLastCalledWith("n1", { regenerate: true });
 
-    await expect(handlers.shareDoc({ noteId: "n1", enabled: false })).resolves.toEqual(unshared);
+    await expect(handlers.shareDoc({ noteId: "n1", enabled: false })).resolves.toEqual(
+      unsharedWithUrl,
+    );
     expect(services.notes.disableShare).toHaveBeenCalledWith("n1");
   });
 

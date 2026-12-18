@@ -1,4 +1,4 @@
-import type { Project, Resource, Ticket } from "./types.js";
+import type { Note, Project, Resource, Ticket, WorkLog } from "./types.js";
 
 export const FORGE_WEB_URL = "https://forge.elmerjacobo.dev";
 
@@ -12,4 +12,21 @@ export function ticketForgeUrl(ticket: Pick<Ticket, "id" | "projectId">): string
 
 export function resourceForgeUrl(resource: Pick<Resource, "title">): string {
   return `${FORGE_WEB_URL}/resources?q=${encodeURIComponent(resource.title)}`;
+}
+
+export function docForgeUrl(doc: Pick<Note, "id">): string {
+  return `${FORGE_WEB_URL}/docs?doc=${encodeURIComponent(doc.id)}`;
+}
+
+export function docShareUrl(doc: Pick<Note, "shareToken" | "sharedAt">): string | null {
+  if (!doc.sharedAt || !doc.shareToken) return null;
+  return `${FORGE_WEB_URL}/s/${encodeURIComponent(doc.shareToken)}`;
+}
+
+const ISO_DATE_PREFIX = /^(\d{4}-\d{2}-\d{2})/;
+
+export function workLogForgeUrl(workLog: Pick<WorkLog, "occurredAt">): string {
+  const match = workLog.occurredAt.match(ISO_DATE_PREFIX);
+  if (!match) return `${FORGE_WEB_URL}/work-log`;
+  return `${FORGE_WEB_URL}/work-log?week=${match[1]}`;
 }

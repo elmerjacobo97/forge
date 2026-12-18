@@ -306,7 +306,7 @@ export class ForgeMcp extends McpAgent<Env, Record<string, never>, ForgeMcpProps
       "forge_create_doc",
       {
         description:
-          "Create a Forge doc (note, spec, meeting, or decision). Requires title (2 to 200 characters) and content (markdown, up to 100000 characters). kind defaults to note; status defaults to draft when kind is spec and null otherwise. tags defaults to empty and is stored lowercase. Never store secrets, tokens, or credentials.",
+          "Create a Forge doc (note, spec, meeting, or decision). Requires title (2 to 200 characters) and content (markdown, up to 100000 characters). kind defaults to note; status defaults to draft when kind is spec and null otherwise. tags defaults to empty and is stored lowercase. Never store secrets, tokens, or credentials. Result includes forgeUrl: give it to the user as the Forge link.",
         inputSchema: createDocInput,
       },
       (args) => run((handlers) => handlers.createDoc(args)),
@@ -316,7 +316,7 @@ export class ForgeMcp extends McpAgent<Env, Record<string, never>, ForgeMcpProps
       "forge_update_doc",
       {
         description:
-          "Update a Forge doc. Supported fields: title, content, kind (note|spec|meeting|decision), status (draft|in_review|approved|null), tags (replaces all tags), addTags, removeTags, and projectId (null unlinks). Do not combine tags with addTags or removeTags. At least one field is required.",
+          "Update a Forge doc. Supported fields: title, content, kind (note|spec|meeting|decision), status (draft|in_review|approved|null), tags (replaces all tags), addTags, removeTags, and projectId (null unlinks). Do not combine tags with addTags or removeTags. At least one field is required. Result includes forgeUrl: give it to the user as the Forge link.",
         inputSchema: updateDocInput,
       },
       (args) => run((handlers) => handlers.updateDoc(args)),
@@ -335,7 +335,7 @@ export class ForgeMcp extends McpAgent<Env, Record<string, never>, ForgeMcpProps
       "forge_share_doc",
       {
         description:
-          "Enable, disable, or regenerate the public read-only share link (/s/[token]) for a Forge doc. Setting enabled=true generates a 48-char hex token if needed (or rotates it when regenerate=true). Setting enabled=false invalidates the public link immediately.",
+          "Enable, disable, or regenerate the public read-only share link (/s/[token]) for a Forge doc. Setting enabled=true generates a 48-char hex token if needed (or rotates it when regenerate=true). Setting enabled=false invalidates the public link immediately. Result includes forgeUrl (and shareUrl when enabled): give them to the user.",
         inputSchema: shareDocInput,
       },
       (args) => run((handlers) => handlers.shareDoc(args)),
@@ -383,7 +383,7 @@ export class ForgeMcp extends McpAgent<Env, Record<string, never>, ForgeMcpProps
       "forge_create_note",
       {
         description:
-          "Save a Forge note. Requires title (2 to 200 characters) and content (markdown, up to 100000 characters). tags defaults to empty and is stored lowercase; put library versions in tags (for example rn-0.76). projectId is optional: omit it for global knowledge, set it only when the user names the project. Never store secrets, tokens, or credentials. Use only what the user asked for: polish the wording, do not invent extra details.",
+          "Save a Forge note. Requires title (2 to 200 characters) and content (markdown, up to 100000 characters). tags defaults to empty and is stored lowercase; put library versions in tags (for example rn-0.76). projectId is optional: omit it for global knowledge, set it only when the user names the project. Never store secrets, tokens, or credentials. Use only what the user asked for: polish the wording, do not invent extra details. Result includes forgeUrl: give it to the user as the Forge link.",
         inputSchema: createNoteInput,
       },
       (args) => run((handlers) => handlers.createNote(args)),
@@ -393,7 +393,7 @@ export class ForgeMcp extends McpAgent<Env, Record<string, never>, ForgeMcpProps
       "forge_update_note",
       {
         description:
-          "Update a Forge note. Supported fields are title, content, tags (replaces all tags), addTags (added to current tags, no duplicates), removeTags (removed after addTags), and projectId (null unlinks the project). Do not combine tags with addTags or removeTags. At least one field is required. Use only what the user asked for: polish the wording, do not invent extra details.",
+          "Update a Forge note. Supported fields are title, content, tags (replaces all tags), addTags (added to current tags, no duplicates), removeTags (removed after addTags), and projectId (null unlinks the project). Do not combine tags with addTags or removeTags. At least one field is required. Use only what the user asked for: polish the wording, do not invent extra details. Result includes forgeUrl: give it to the user as the Forge link.",
         inputSchema: updateNoteInput,
       },
       (args) => run((handlers) => handlers.updateNote(args)),
@@ -422,7 +422,7 @@ export class ForgeMcp extends McpAgent<Env, Record<string, never>, ForgeMcpProps
       "forge_create_work_log",
       {
         description:
-          "Create a Forge work log entry for off-ticket work (meetings, reviews, support, milestones, other). Requires summary (2-240 chars). Optional: kind (default other), projectId, durationMinutes (1-1440), participants (normalized lowercase), notes (markdown, max 20000), occurredAt (ISO 8601, not in the future).",
+          "Create a Forge work log entry for off-ticket work (meetings, reviews, support, milestones, other). Requires summary (2-240 chars). Optional: kind (default other), projectId, durationMinutes (1-1440), participants (normalized lowercase), notes (markdown, max 20000), occurredAt (ISO 8601, not in the future). Result includes forgeUrl: give it to the user as the Forge link.",
         inputSchema: createWorkLogInput,
       },
       (args) => run((handlers) => handlers.createWorkLog(args)),
@@ -432,7 +432,7 @@ export class ForgeMcp extends McpAgent<Env, Record<string, never>, ForgeMcpProps
       "forge_update_work_log",
       {
         description:
-          "Update a Forge work log entry by workLogId. Supported fields: summary, kind, projectId (null unlinks), durationMinutes (null clears), participants (replaces all), addParticipants, removeParticipants, notes (null clears), occurredAt (not in the future). Do not combine participants with addParticipants or removeParticipants. At least one field is required.",
+          "Update a Forge work log entry by workLogId. Supported fields: summary, kind, projectId (null unlinks), durationMinutes (null clears), participants (replaces all), addParticipants, removeParticipants, notes (null clears), occurredAt (not in the future). Do not combine participants with addParticipants or removeParticipants. At least one field is required. Result includes forgeUrl: give it to the user as the Forge link.",
         inputSchema: updateWorkLogInput,
       },
       (args) => run((handlers) => handlers.updateWorkLog(args)),
