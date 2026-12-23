@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   revalidatePath: vi.fn(),
   createNote: vi.fn(),
   updateNote: vi.fn(),
+  getNote: vi.fn(),
   deleteNote: vi.fn(),
   enableShare: vi.fn(),
   disableShare: vi.fn(),
@@ -24,6 +25,7 @@ vi.mock("./services/notes-service", () => ({
   notesService: {
     createNote: mocks.createNote,
     updateNote: mocks.updateNote,
+    getNote: mocks.getNote,
     deleteNote: mocks.deleteNote,
     enableShare: mocks.enableShare,
     disableShare: mocks.disableShare,
@@ -96,7 +98,11 @@ describe("notes actions", () => {
 
   it("updates a doc with kind and status and revalidates both previous and new project paths", async () => {
     const prevProjectId = "11111111-1111-4111-8111-111111111111";
-    mocks.updateNote.mockResolvedValue({ id: noteId, projectId });
+    mocks.updateNote.mockResolvedValue({
+      id: noteId,
+      projectId,
+      updatedAt: "2026-12-17T10:05:00+00:00",
+    });
 
     const res = await updateNoteAction(
       noteId,
@@ -109,20 +115,41 @@ describe("notes actions", () => {
         status: "approved",
       },
       prevProjectId,
+      "2026-12-17T10:00:00.123456+00:00",
     );
 
-    expect(res).toEqual({ ok: true, id: noteId });
-    expect(mocks.updateNote).toHaveBeenCalledWith(noteId, {
-      title: "Spec 34",
-      content: "# Updated",
-      tags: ["docs"],
-      projectId,
-      kind: "spec",
-      status: "approved",
-    });
+    expect(res).toEqual({ ok: true, updatedAt: "2026-12-17T10:05:00+00:00" });
+    expect(mocks.updateNote).toHaveBeenCalledWith(
+      noteId,
+      {
+        title: "Spec 34",
+        content: "# Updated",
+        tags: ["docs"],
+        projectId,
+        kind: "spec",
+        status: "approved",
+      },
+      "2026-12-17T10:00:00.123456+00:00",
+    );
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/docs");
     expect(mocks.revalidatePath).toHaveBeenCalledWith(`/dev-board/${projectId}/docs`);
     expect(mocks.revalidatePath).toHaveBeenCalledWith(`/dev-board/${prevProjectId}/docs`);
+  });
+
+  it("returns the latest doc when the update is based on an old version", async () => {
+    const latest = { id: noteId, content: "# From an agent" };
+    mocks.updateNote.mockResolvedValue(null);
+    mocks.getNote.mockResolvedValue(latest);
+
+    const res = await updateNoteAction(
+      noteId,
+      { title: "Spec 34", content: "# Mine", tags: [], projectId: null, kind: "note" },
+      null,
+      "2026-12-17T10:00:00+00:00",
+    );
+
+    expect(res).toMatchObject({ ok: false, conflict: { latest } });
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 
   it("deletes a doc and revalidates /docs and project docs", async () => {

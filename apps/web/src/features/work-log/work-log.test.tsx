@@ -99,8 +99,12 @@ describe("WorkLogView", () => {
     fireEvent.click(screen.getByRole("button", { name: "Previous week" }));
     expect(replace).toHaveBeenCalledWith(expect.stringContaining("week=2026-12-07"));
 
-    fireEvent.click(screen.getByRole("button", { name: "Delete entry" }));
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.mouseDown(screen.getByRole("button", { name: "Actions for Weekly sync with team" }), {
+      button: 0,
+      ctrlKey: false,
+    });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
 
     await waitFor(() => {
       expect(deleteWorkLogAction).toHaveBeenCalledWith(sampleEntry.id);

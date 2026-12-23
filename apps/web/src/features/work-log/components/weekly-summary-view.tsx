@@ -6,13 +6,9 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { WORK_LOG_KINDS, WORK_LOG_KIND_LABELS } from "../types";
-import type {
-  WeeklyTicketActivity,
-  WorkLog,
-  WorkLogKind,
-  WorkLogProjectOption,
-} from "../types";
+import type { WeeklyTicketActivity, WorkLog, WorkLogKind, WorkLogProjectOption } from "../types";
 import {
   buildWeeklyMarkdown,
   formatMinutesShort,
@@ -54,13 +50,15 @@ export function WeeklySummaryView({
 
   if (tickets.length === 0 && workLogs.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border px-6 py-12 text-center">
-        <p className="text-sm font-medium">No activity recorded for this week</p>
-        <p className="text-xs text-muted-foreground">
-          Tickets with activity and off-ticket work logs for {weekStart} – {weekEnd} will appear
-          here.
-        </p>
-      </div>
+      <Empty className="border border-dashed">
+        <EmptyHeader>
+          <EmptyTitle>No activity recorded for this week</EmptyTitle>
+          <EmptyDescription>
+            Tickets with activity and off-ticket work logs for {weekStart} – {weekEnd} will appear
+            here.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 

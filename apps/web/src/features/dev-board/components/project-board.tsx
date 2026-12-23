@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   DndContext,
   DragOverlay,
@@ -33,6 +34,7 @@ import { ColumnView } from "./column-view";
 import { ProjectBoardHeader } from "./project-board-header";
 import { StaleMovePrompt } from "./stale-move-prompt";
 import { TicketCommentsDialog } from "./ticket-comments-dialog";
+import { TicketDetailDialog } from "./ticket-detail-dialog";
 import { TicketDragOverlay } from "./ticket-drag-overlay";
 import { TicketForm } from "./ticket-form";
 import { TicketTimeDialog } from "./ticket-time-dialog";
@@ -65,11 +67,22 @@ export function ProjectBoard({
   const tickets = useMemo(() => columnTickets(columns), [columns]);
   useStaleTicketAlerts(tickets);
 
-  const [dialogOpen, setDialogOpen] = useState(initialTicket !== null);
-  const [editTicket, setEditTicket] = useState<Ticket | null>(initialTicket);
+  // The URL decides, because Next reuses the cached page when the same link is opened again.
+  const linkedTicketId = useSearchParams().get("ticket");
+  const linkedTicket = initialTicket?.id === linkedTicketId ? initialTicket : null;
+  const [prevLinkedTicketId, setPrevLinkedTicketId] = useState(linkedTicket?.id);
+  const [detailTicket, setDetailTicket] = useState<Ticket | null>(linkedTicket);
+  const [isDetailOpen, setIsDetailOpen] = useState(linkedTicket !== null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editTicket, setEditTicket] = useState<Ticket | null>(null);
   const [commentsTicket, setCommentsTicket] = useState<Ticket | null>(null);
   const [timeTicket, setTimeTicket] = useState<Ticket | null>(null);
   const [movePrompt, setMovePrompt] = useState<MovePrompt | null>(null);
+
+  if (linkedTicket?.id !== prevLinkedTicketId) {
+    setPrevLinkedTicketId(linkedTicket?.id);
+    if (linkedTicket) openTicketDetail(linkedTicket);
+  }
 
   const { handleUpdate, handleDelete, handleCreate, handleAdjusted, commitMove, moveToColumn } =
     useBoardMutations({ projectId: project.id, columns, setColumns, onStaleMove: setMovePrompt });
@@ -119,6 +132,16 @@ export function ProjectBoard({
     setDialogOpen(true);
   }
 
+  function openTicketDetail(ticket: Ticket) {
+    setDetailTicket(ticket);
+    setIsDetailOpen(true);
+  }
+
+  function closeTicketDetail() {
+    setIsDetailOpen(false);
+    if (window.location.search) window.history.replaceState(null, "", window.location.pathname);
+  }
+
   function openEditTicket(ticket: Ticket) {
     setEditTicket(ticket);
     setDialogOpen(true);
@@ -132,6 +155,8 @@ export function ProjectBoard({
     );
   }
 
+  const currentDetailTicket =
+    tickets.find((ticket) => ticket.id === detailTicket?.id) ?? detailTicket;
   const ticketCount = COLUMNS.reduce((total, column) => total + columns[column].total, 0);
 
   return (
@@ -160,6 +185,7 @@ export function ProjectBoard({
               columnId={columnId}
               tickets={visibleTickets}
               isHighlighted={overColumn === columnId}
+              onOpen={openTicketDetail}
               onEdit={openEditTicket}
               onComments={setCommentsTicket}
               onAdjust={setTimeTicket}
@@ -179,6 +205,19 @@ export function ProjectBoard({
           {activeTicket ? <TicketDragOverlay ticket={activeTicket} /> : null}
         </DragOverlay>
       </DndContext>
+
+      <TicketDetailDialog
+        ticket={currentDetailTicket}
+        projectName={project.name}
+        open={isDetailOpen}
+        onOpenChange={(open) => {
+          if (!open) closeTicketDetail();
+        }}
+        onEdit={() => {
+          closeTicketDetail();
+          if (currentDetailTicket) openEditTicket(currentDetailTicket);
+        }}
+      />
 
       <TicketForm
         open={dialogOpen}

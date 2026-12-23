@@ -10,8 +10,7 @@ import { cn } from "@/lib/utils";
 import type { TodayFocusTicket } from "../types";
 
 const REVIEW_COLUMN_BADGE: Record<ReviewInboxColumn, string> = {
-  validation:
-    "border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  validation: "border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
   review: "border border-primary/30 bg-primary/10 text-primary",
 };
 
@@ -26,10 +25,7 @@ interface TodayFocusSectionProps {
   reviewInbox: ReviewInboxItem[];
 }
 
-export function TodayFocusSection({
-  inProgressTickets,
-  reviewInbox,
-}: TodayFocusSectionProps) {
+export function TodayFocusSection({ inProgressTickets, reviewInbox }: TodayFocusSectionProps) {
   const previewInbox = reviewInbox.slice(0, MAX_INBOX_PREVIEW);
   const remainingInbox = reviewInbox.length - previewInbox.length;
 
@@ -59,7 +55,7 @@ export function TodayFocusSection({
               size="sm"
               variant="ghost"
             >
-              Dev Board
+              Projects
             </LinkButton>
           </CardHeader>
           <CardContent>
@@ -67,14 +63,14 @@ export function TodayFocusSection({
               <div className="flex flex-col items-start gap-2 rounded-lg border border-dashed border-border px-4 py-5">
                 <p className="text-sm font-medium">No tickets in progress</p>
                 <p className="text-xs text-muted-foreground">
-                  Move a ticket to In Progress on your Dev Board to track it here.
+                  Move a ticket to In Progress on a project board to track it here.
                 </p>
                 <LinkButton
                   href="/dev-board"
                   size="sm"
                   variant="outline"
                 >
-                  Open Dev Board
+                  Open Projects
                 </LinkButton>
               </div>
             ) : (
@@ -96,9 +92,9 @@ export function TodayFocusSection({
                           </Link>
                           <Badge
                             variant="outline"
-                            className="text-xs"
+                            className="max-w-full text-xs"
                           >
-                            {ticket.projectName}
+                            <span className="truncate">{ticket.projectName}</span>
                           </Badge>
                         </div>
                         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -126,14 +122,15 @@ export function TodayFocusSection({
 
                       <div className="flex shrink-0 items-center gap-1.5">
                         {isSafeHttpUrl(ticket.prUrl) ? (
-                          <a
+                          <LinkButton
                             href={ticket.prUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex h-7 items-center rounded-md border border-border px-2 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+                            size="sm"
+                            variant="outline"
                           >
                             PR
-                          </a>
+                          </LinkButton>
                         ) : null}
                         <LinkButton
                           href={`/dev-board/${ticket.projectId}`}
@@ -177,7 +174,7 @@ export function TodayFocusSection({
                   size="sm"
                   variant="outline"
                 >
-                  Open Dev Board
+                  Open Projects
                 </LinkButton>
               </div>
             ) : (
@@ -207,14 +204,15 @@ export function TodayFocusSection({
                       </div>
 
                       {isSafeHttpUrl(item.prUrl) ? (
-                        <a
+                        <LinkButton
                           href={item.prUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-7 shrink-0 items-center rounded-md border border-border px-2 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+                          size="sm"
+                          variant="outline"
                         >
                           PR
-                        </a>
+                        </LinkButton>
                       ) : null}
                     </li>
                   ))}

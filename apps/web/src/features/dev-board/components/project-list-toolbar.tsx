@@ -3,10 +3,10 @@
 import { useCallback, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Cancel01Icon, Search01Icon } from "@hugeicons/core-free-icons";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
 
+import { SearchInput } from "@/components/search-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -56,22 +56,14 @@ export function ProjectListToolbar({ filters }: { filters: ProjectFilters }) {
 
   return (
     <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
-      <div className="relative col-span-2 sm:col-span-1 sm:max-w-sm sm:min-w-48 sm:flex-1">
-        <HugeiconsIcon
-          icon={Search01Icon}
-          strokeWidth={2}
-          className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search projects…"
-          className="pl-8"
-          aria-label="Search projects"
-          aria-busy={isNavigating}
-        />
-      </div>
+      <SearchInput
+        className="col-span-2 sm:col-span-1 sm:max-w-sm sm:min-w-48 sm:flex-1"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        placeholder="Search projects…"
+        aria-label="Search projects"
+        aria-busy={isNavigating}
+      />
 
       <Select
         value={filters.status}
@@ -85,6 +77,7 @@ export function ProjectListToolbar({ filters }: { filters: ProjectFilters }) {
         onValueChange={(value) => applyFilters({ status: value as ProjectFilters["status"] })}
       >
         <SelectTrigger
+          size="sm"
           className="w-full sm:w-auto sm:min-w-36"
           aria-label="Filter by project status"
         >
@@ -109,6 +102,7 @@ export function ProjectListToolbar({ filters }: { filters: ProjectFilters }) {
         onValueChange={(value) => applyFilters({ sort: value as ProjectFilters["sort"] })}
       >
         <SelectTrigger
+          size="sm"
           className="w-full sm:w-auto sm:min-w-36"
           aria-label="Sort projects"
         >
@@ -130,13 +124,12 @@ export function ProjectListToolbar({ filters }: { filters: ProjectFilters }) {
         <Button
           size="sm"
           variant="ghost"
-          className="h-7 gap-1 px-2 text-xs text-muted-foreground"
+          className="text-muted-foreground"
           onClick={() => applyFilters({ q: "", status: "all", sort: "status" })}
         >
           <HugeiconsIcon
             icon={Cancel01Icon}
             strokeWidth={2}
-            className="size-3"
           />
           Clear filters
         </Button>

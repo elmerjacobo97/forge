@@ -1,7 +1,8 @@
+import { markdownToPlainText } from "@/lib/markdown-text";
 import { REVIEW_INBOX_EXCERPT_LENGTH, type ReviewInboxItem } from "../types/review-inbox";
 
 export function reviewInboxExcerpt(body: string): string {
-  const line = body.replace(/\s+/g, " ").trim();
+  const line = markdownToPlainText(body);
   if (line.length <= REVIEW_INBOX_EXCERPT_LENGTH) return line;
   return `${line.slice(0, REVIEW_INBOX_EXCERPT_LENGTH - 1)}…`;
 }

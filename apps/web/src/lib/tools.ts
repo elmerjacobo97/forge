@@ -2,7 +2,7 @@ import type { IconSvgElement } from "@hugeicons/react";
 import {
   Bookmark01Icon,
   Clock01Icon,
-  LayoutThreeColumnIcon,
+  Folder01Icon,
   Note01Icon,
   Sun01Icon,
 } from "@hugeicons/core-free-icons";
@@ -13,10 +13,10 @@ export interface ToolDef {
   name: string;
   description: string;
   icon: IconSvgElement;
-  category: string;
+  /** The page already offers "Log work", so the header hides its own button. */
+  hasOwnLogWork?: boolean;
 }
 
-// Sidebar groups by first category appearance; keep high-value tools first.
 export const tools: ToolDef[] = [
   {
     id: "today",
@@ -24,15 +24,14 @@ export const tools: ToolDef[] = [
     name: "Today",
     description: "Daily home with focus tickets, quick work log, and weekly summary",
     icon: Sun01Icon,
-    category: "Productivity",
+    hasOwnLogWork: true,
   },
   {
     id: "dev-board",
     path: "/dev-board",
-    name: "Dev Board",
-    description: "Kanban board with auto time tracking for dev tasks",
-    icon: LayoutThreeColumnIcon,
-    category: "Productivity",
+    name: "Projects",
+    description: "Kanban boards, docs, and analytics for each project",
+    icon: Folder01Icon,
   },
   {
     id: "work-log",
@@ -40,7 +39,7 @@ export const tools: ToolDef[] = [
     name: "Work Log",
     description: "Log off-ticket work and build your weekly summary",
     icon: Clock01Icon,
-    category: "Productivity",
+    hasOwnLogWork: true,
   },
   {
     id: "docs",
@@ -48,7 +47,6 @@ export const tools: ToolDef[] = [
     name: "Docs",
     description: "Specs, notes, meeting summaries, and decisions with shareable review",
     icon: Note01Icon,
-    category: "Productivity",
   },
   {
     id: "resources",
@@ -56,7 +54,6 @@ export const tools: ToolDef[] = [
     name: "Resources",
     description: "Save and organize developer links and references",
     icon: Bookmark01Icon,
-    category: "Resources",
   },
 ];
 

@@ -4,6 +4,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { GripVerticalIcon } from "@hugeicons/core-free-icons";
 
+import { markdownToPlainText } from "@/lib/markdown-text";
 import { cn } from "@/lib/utils";
 
 import { type ColumnId, type Ticket, PRIORITY_COLORS } from "../types/board";
@@ -18,6 +19,7 @@ import {
 
 interface TicketCardProps {
   ticket: Ticket;
+  onOpen: (ticket: Ticket) => void;
   onEdit: (ticket: Ticket) => void;
   onComments: (ticket: Ticket) => void;
   onAdjust: (ticket: Ticket) => void;
@@ -28,6 +30,7 @@ interface TicketCardProps {
 
 export function TicketCard({
   ticket,
+  onOpen,
   onEdit,
   onComments,
   onAdjust,
@@ -73,7 +76,7 @@ export function TicketCard({
       <div>
         <button
           type="button"
-          className="absolute top-2.5 left-1.5 touch-none cursor-grab p-0.5 text-muted-foreground/50 opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 active:cursor-grabbing"
+          className="absolute top-2.5 left-1.5 z-10 touch-none cursor-grab p-0.5 text-muted-foreground/50 opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 active:cursor-grabbing"
           aria-label="Drag"
           {...sortable.attributes}
           {...sortable.listeners}
@@ -86,10 +89,17 @@ export function TicketCard({
         </button>
 
         <div className="min-w-0 pr-6">
-          <p className="wrap-anywhere text-[13px] leading-snug font-medium">{ticket.title}</p>
+          {/* The ::after layer makes the whole card clickable without nesting buttons. */}
+          <button
+            type="button"
+            className="cursor-pointer text-left text-[13px] leading-snug font-medium wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-3 focus-visible:after:ring-ring/50 focus-visible:after:ring-inset"
+            onClick={() => onOpen(ticket)}
+          >
+            {ticket.title}
+          </button>
           {ticket.description && (
             <p className="mt-1 line-clamp-2 text-xs wrap-anywhere text-muted-foreground">
-              {ticket.description}
+              {markdownToPlainText(ticket.description)}
             </p>
           )}
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Note01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 
@@ -14,6 +14,7 @@ import { DocsSidebar } from "./components/docs-sidebar";
 import { useDocsRealtime } from "./hooks/use-docs-realtime";
 import type { NoteFilters } from "./schemas/note-filters";
 import type { DocComment, Note, NoteProject } from "./types";
+import { DOCS_VIEWPORT_HEIGHT_CLASS } from "./utils/docs-layout";
 import { buildDocsQuery } from "./utils/doc-meta";
 import type { DocChange, DocCommentChange } from "./utils/docs-realtime";
 
@@ -46,9 +47,16 @@ export function Notes({
 }: NotesProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const [mobileView, setMobileView] = useState<"list" | "doc">("list");
+  const [prevLinkedDocId, setPrevLinkedDocId] = useState(filters.doc);
+  const [mobileView, setMobileView] = useState<"list" | "doc">(filters.doc ? "doc" : "list");
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  if (filters.doc !== prevLinkedDocId) {
+    setPrevLinkedDocId(filters.doc);
+    if (filters.doc) setMobileView("doc");
+  }
 
   const activeDoc =
     selectedDoc ??
@@ -110,8 +118,21 @@ export function Notes({
     setMobileView("doc");
   }
 
+  /** Without a linked doc the newest one opens, so another update could replace the open doc. */
+  function linkActiveDoc() {
+    if (!activeDocId || filters.doc === activeDocId) return;
+    const params = new URLSearchParams(searchParams);
+    params.set("doc", activeDocId);
+    router.replace(`${pathname}?${params}`, { scroll: false });
+  }
+
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4">
+    <div
+      className={cn(
+        "flex h-full min-h-0 flex-col gap-4",
+        !hideHeader && DOCS_VIEWPORT_HEIGHT_CLASS,
+      )}
+    >
       {!hideHeader ? (
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -123,7 +144,7 @@ export function Notes({
         </div>
       ) : null}
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[290px_minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[290px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
         <div
           className={cn(
             "min-h-0 flex-col gap-2",
@@ -162,6 +183,7 @@ export function Notes({
               projects={projects}
               lockedProjectId={lockedProjectId}
               onBackToList={() => setMobileView("list")}
+              onEditStart={linkActiveDoc}
             />
           ) : (
             <div className="flex h-full min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card/40 p-8 text-center">

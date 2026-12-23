@@ -140,7 +140,7 @@ export function TodayQuickLog({ todayWorkLogs, projects }: TodayQuickLogProps) {
                 placeholder="Log a meeting, review, support, or milestone… (Enter to save)"
                 maxLength={240}
                 disabled={isPending}
-                className="min-w-[220px] flex-1"
+                className="h-8 min-w-[220px] flex-1"
               />
 
               <Select
@@ -154,6 +154,7 @@ export function TodayQuickLog({ todayWorkLogs, projects }: TodayQuickLogProps) {
                 }}
               >
                 <SelectTrigger
+                  size="sm"
                   aria-label="Work log kind"
                   className="w-32"
                 >
@@ -182,6 +183,7 @@ export function TodayQuickLog({ todayWorkLogs, projects }: TodayQuickLogProps) {
                 }}
               >
                 <SelectTrigger
+                  size="sm"
                   aria-label="Work log project"
                   className="w-40"
                 >
@@ -262,9 +264,9 @@ export function TodayQuickLog({ todayWorkLogs, projects }: TodayQuickLogProps) {
                       {projectName ? (
                         <Badge
                           variant="secondary"
-                          className="text-xs"
+                          className="max-w-full text-xs"
                         >
-                          {projectName}
+                          <span className="truncate">{projectName}</span>
                         </Badge>
                       ) : null}
                     </div>

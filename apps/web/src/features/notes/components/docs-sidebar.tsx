@@ -3,16 +3,11 @@
 import { useCallback, useMemo, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  Link01Icon,
-  Note01Icon,
-  PlusSignIcon,
-  Search01Icon,
-} from "@hugeicons/core-free-icons";
+import { Link01Icon, Note01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 
 import { Badge } from "@/components/ui/badge";
+import { SearchInput } from "@/components/search-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -79,8 +74,7 @@ export function DocsSidebar({
 
   const groups = useMemo<DocGroup[]>(() => {
     if (lockedProjectId) {
-      const projectName =
-        projects.find((p) => p.id === lockedProjectId)?.name ?? "Project docs";
+      const projectName = projects.find((p) => p.id === lockedProjectId)?.name ?? "Project docs";
       return docs.length > 0 ? [{ key: lockedProjectId, label: projectName, items: docs }] : [];
     }
 
@@ -123,25 +117,18 @@ export function DocsSidebar({
     <aside className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card">
       <div className="flex flex-col gap-2.5 border-b border-border p-3">
         <div className="flex items-center gap-2">
-          <div className="relative min-w-0 flex-1">
-            <HugeiconsIcon
-              icon={Search01Icon}
-              strokeWidth={2}
-              className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search docs…"
-              className="h-8 pl-8 text-xs"
-              type="search"
-              aria-busy={isNavigating}
-            />
-          </div>
+          <SearchInput
+            className="min-w-0 flex-1"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search docs…"
+            aria-label="Search docs"
+            aria-busy={isNavigating}
+          />
           <Button
             size="sm"
             onClick={onNewDoc}
-            className="h-8 shrink-0 px-2.5 text-xs"
+            className="shrink-0"
           >
             <HugeiconsIcon
               icon={PlusSignIcon}
@@ -164,7 +151,8 @@ export function DocsSidebar({
             }
           >
             <SelectTrigger
-              className="h-7 w-full text-xs"
+              size="sm"
+              className="w-full text-xs"
               aria-label="Filter by type"
             >
               <SelectValue placeholder="Type" />
@@ -193,7 +181,8 @@ export function DocsSidebar({
             }
           >
             <SelectTrigger
-              className="h-7 w-full text-xs"
+              size="sm"
+              className="w-full text-xs"
               aria-label="Filter by status"
             >
               <SelectValue placeholder="Status" />
@@ -221,7 +210,8 @@ export function DocsSidebar({
               onValueChange={(value) => applyFilters({ project: value ?? "all" })}
             >
               <SelectTrigger
-                className="h-7 w-full text-xs"
+                size="sm"
+                className="w-full text-xs"
                 aria-label="Filter by project"
               >
                 <SelectValue placeholder="Project" />
@@ -249,7 +239,8 @@ export function DocsSidebar({
             onValueChange={(value) => applyFilters({ tag: value ?? "all" })}
           >
             <SelectTrigger
-              className={cn("h-7 w-full text-xs", lockedProjectId && "col-span-2")}
+              size="sm"
+              className={cn("w-full text-xs", lockedProjectId && "col-span-2")}
               aria-label="Filter by tag"
             >
               <SelectValue placeholder="Tag" />
@@ -309,9 +300,7 @@ export function DocsSidebar({
                           aria-current={isSelected ? "true" : undefined}
                           className={cn(
                             "flex w-full flex-col gap-1 rounded-lg px-2.5 py-2 text-left transition-colors",
-                            isSelected
-                              ? "bg-accent text-accent-foreground"
-                              : "hover:bg-accent/50",
+                            isSelected ? "bg-accent text-accent-foreground" : "hover:bg-accent/50",
                           )}
                         >
                           <div className="flex items-center gap-1.5">
@@ -331,7 +320,7 @@ export function DocsSidebar({
                             <Badge
                               variant="outline"
                               className={cn(
-                                "h-4 rounded px-1.5 text-[10px]",
+                                "h-4 px-1.5 text-[10px]",
                                 DOC_KIND_BADGE_CLASSES[doc.kind],
                               )}
                             >
@@ -341,7 +330,7 @@ export function DocsSidebar({
                               <Badge
                                 variant="outline"
                                 className={cn(
-                                  "h-4 rounded px-1.5 text-[10px]",
+                                  "h-4 px-1.5 text-[10px]",
                                   DOC_STATUS_BADGE_CLASSES[doc.status],
                                 )}
                               >

@@ -4,7 +4,6 @@ import {
   Copy01Icon,
   Delete02Icon,
   Message01Icon,
-  MoreHorizontalIcon,
   PauseIcon,
   PencilEdit01Icon,
   PlayIcon,
@@ -12,7 +11,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
+import { ActionsMenuTrigger } from "@/components/actions-menu-trigger";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,7 +20,6 @@ import {
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useCopy } from "@/lib/hooks/use-copy";
@@ -63,22 +61,10 @@ export function TicketCardMenu({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="absolute top-1 right-1 opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 data-[state=open]:opacity-100"
-            aria-label="Ticket actions"
-          />
-        }
-      >
-        <HugeiconsIcon
-          icon={MoreHorizontalIcon}
-          strokeWidth={2}
-          className="size-3.5"
-        />
-      </DropdownMenuTrigger>
+      <ActionsMenuTrigger
+        label="Ticket actions"
+        className="absolute top-1.5 right-1.5 z-10"
+      />
       <DropdownMenuContent
         align="end"
         className="w-40"
@@ -87,7 +73,6 @@ export function TicketCardMenu({
           <HugeiconsIcon
             icon={PencilEdit01Icon}
             strokeWidth={2}
-            className="size-3"
           />
           Edit
         </DropdownMenuItem>
@@ -95,7 +80,6 @@ export function TicketCardMenu({
           <HugeiconsIcon
             icon={Message01Icon}
             strokeWidth={2}
-            className="size-3"
           />
           Comments
           {(ticket.commentCount ?? 0) > 0 && (
@@ -112,13 +96,11 @@ export function TicketCardMenu({
             <HugeiconsIcon
               icon={Tick02Icon}
               strokeWidth={2}
-              className="size-3"
             />
           ) : (
             <HugeiconsIcon
               icon={Copy01Icon}
               strokeWidth={2}
-              className="size-3"
             />
           )}
           Copy ID
@@ -138,7 +120,6 @@ export function TicketCardMenu({
                 <HugeiconsIcon
                   icon={PlayIcon}
                   strokeWidth={2}
-                  className="size-3"
                 />
                 Resume
               </>
@@ -147,7 +128,6 @@ export function TicketCardMenu({
                 <HugeiconsIcon
                   icon={PauseIcon}
                   strokeWidth={2}
-                  className="size-3"
                 />
                 Pause
               </>
@@ -158,7 +138,6 @@ export function TicketCardMenu({
           <HugeiconsIcon
             icon={Clock01Icon}
             strokeWidth={2}
-            className="size-3"
           />
           Adjust time
         </DropdownMenuItem>
@@ -187,7 +166,7 @@ export function TicketCardMenu({
                 key={p}
                 onClick={() => onUpdate({ ...ticket, priority: p })}
               >
-                <span className={cn("size-2", PRIORITY_COLORS[p])} />
+                <span className={cn("size-2 rounded-full", PRIORITY_COLORS[p])} />
                 {PRIORITY_LABELS[p]}
                 {ticket.priority === p && " ✓"}
               </DropdownMenuItem>
@@ -197,12 +176,11 @@ export function TicketCardMenu({
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={() => onDelete(ticket)}
-          className="text-destructive focus:text-destructive"
+          variant="destructive"
         >
           <HugeiconsIcon
             icon={Delete02Icon}
             strokeWidth={2}
-            className="size-3"
           />
           Delete
         </DropdownMenuItem>

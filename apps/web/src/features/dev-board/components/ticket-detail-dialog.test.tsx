@@ -3,6 +3,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("./ticket-comments", () => ({ TicketComments: () => null }));
+
 import type { Ticket } from "../types/board";
 import { formatLocalDateTime } from "../utils/planning-dates";
 import { TicketDetailDialog } from "./ticket-detail-dialog";
@@ -34,7 +36,6 @@ describe("TicketDetailDialog planning fields", () => {
       <TicketDetailDialog
         ticket={ticket}
         projectName="Forge"
-        comment={null}
         open
         onOpenChange={vi.fn()}
         onEdit={vi.fn()}
@@ -56,7 +57,6 @@ describe("TicketDetailDialog planning fields", () => {
       <TicketDetailDialog
         ticket={{ ...ticket, startDate: null, dueDate: null, complexity: null }}
         projectName="Forge"
-        comment={null}
         open
         onOpenChange={vi.fn()}
         onEdit={vi.fn()}

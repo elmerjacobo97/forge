@@ -273,7 +273,7 @@ describe("TodayView", () => {
 
     expect(screen.getByText("No tickets in progress")).toBeTruthy();
     expect(screen.getByText("Review Inbox is empty")).toBeTruthy();
-    expect(screen.getAllByRole("link", { name: "Open Dev Board" })).toHaveLength(2);
+    expect(screen.getAllByRole("link", { name: "Open Projects" })).toHaveLength(2);
 
     fireEvent.click(screen.getByRole("button", { name: /Copy Markdown|Copied/ }));
 

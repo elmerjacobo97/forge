@@ -15,6 +15,7 @@ vi.mock("./ticket-form", () => ({
   TicketForm: ({ open, editTicket }: { open: boolean; editTicket: { title: string } | null }) =>
     open && editTicket ? <div>{`Edit ${editTicket.title}`}</div> : null,
 }));
+vi.mock("./ticket-comments", () => ({ TicketComments: () => null }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 import type { Ticket } from "../types/board";
@@ -117,7 +118,7 @@ describe("ReviewInbox", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Ship inbox" }));
 
-    expect(await screen.findByRole("button", { name: "Cancel" })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "Ship inbox" })).toBeTruthy();
     expect(await screen.findByText("Open it here")).toBeTruthy();
     expect(screen.queryByText("Edit Ship inbox")).toBeNull();
     expect(mocks.getTicketAction).toHaveBeenCalledWith("ticket-1");

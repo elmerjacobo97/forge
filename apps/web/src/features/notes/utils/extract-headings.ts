@@ -1,27 +1,9 @@
+import { stripInlineMarkdown } from "@/lib/markdown-text";
+
 export interface TocHeading {
   id: string;
   text: string;
   level: 1 | 2 | 3;
-}
-
-function stripInlineMarkdown(raw: string): string {
-  const codeSpans: string[] = [];
-  const withPlaceholders = raw.replace(/`([^`]+)`/g, (_match, code: string) => {
-    const index = codeSpans.push(code) - 1;
-    return `\u0000CODE${index}\u0000`;
-  });
-
-  return withPlaceholders
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/\*\*(.*?)\*\*/g, "$1")
-    .replace(/(?<![\w])__(.*?)__(?![\w])/g, "$1")
-    .replace(/\*(.*?)\*/g, "$1")
-    .replace(/(?<![\w])_([^_]+)_(?![\w])/g, "$1")
-    .replace(/~~(.*?)~~/g, "$1")
-    .replace(/\u0000CODE(\d+)\u0000/g, (_match, index: string) => codeSpans[Number(index)] ?? "")
-    .replace(/\s+#+\s*$/, "")
-    .trim();
 }
 
 export function slugifyHeading(text: string): string {

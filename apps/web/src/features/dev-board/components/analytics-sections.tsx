@@ -6,7 +6,6 @@ import type { DateRange } from "react-day-picker";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Activity01Icon,
-  ArrowLeft01Icon,
   Calendar03Icon,
   Clock01Icon,
   Download01Icon,
@@ -38,8 +37,8 @@ import type { Project } from "../types/project";
 import { downloadCsv, formatRangeLabel } from "../utils/analytics-range";
 import { analyticsCsv } from "../utils/analytics";
 import { formatDuration } from "../utils/timer";
+import { ProjectHeader } from "./project-header";
 import { StatItem } from "./stat-item";
-import { LinkButton } from "@/components/link-button";
 
 function formatCustomRange(range: DateRange | undefined): string {
   if (!range?.from) return "Select date range";
@@ -55,26 +54,10 @@ export function AnalyticsHeader({
   summary: AnalyticsSummary | null;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex min-w-0 flex-col">
-        <h2 className="truncate font-pixel text-xl tracking-tight">{project.name} analytics</h2>
-        <p className="text-sm text-muted-foreground">
-          Work trends, cycle time, and time invested for this project.
-        </p>
-      </div>
-      <div className="flex items-center gap-2">
-        <LinkButton
-          href={`/dev-board/${project.id}`}
-          size="sm"
-          variant="outline"
-        >
-          <HugeiconsIcon
-            icon={ArrowLeft01Icon}
-            strokeWidth={2}
-            className="size-3.5"
-          />
-          Board
-        </LinkButton>
+    <ProjectHeader
+      project={project}
+      description="Work trends, cycle time, and time invested for this project."
+      actions={
         <Button
           size="sm"
           onClick={() => summary && downloadCsv(analyticsCsv(summary))}
@@ -87,8 +70,8 @@ export function AnalyticsHeader({
           />
           Export CSV
         </Button>
-      </div>
-    </div>
+      }
+    />
   );
 }
 

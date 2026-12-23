@@ -7,17 +7,20 @@ import { z } from "zod";
 import { getCurrentUser } from "@/features/auth/server";
 import { noteInputSchema } from "./schemas/note-schema";
 import { notesService } from "./services/notes-service";
+import type { Note } from "./types";
 
-export type NoteActionResult =
-  | { ok: true; id?: string }
-  | { ok: false; message: string };
+export type NoteActionResult = { ok: true; id?: string } | { ok: false; message: string };
+
+export type NoteUpdateResult =
+  | { ok: true; updatedAt: string }
+  | { ok: false; message: string; conflict?: { latest: Note | null } };
 
 export type ShareActionResult =
-  | { ok: true; shareToken: string; sharedAt: string }
-  | { ok: false; message: string };
+  { ok: true; shareToken: string; sharedAt: string } | { ok: false; message: string };
 
 const uuidSchema = z.uuid();
 const optionalProjectIdSchema = z.uuid().nullable().optional();
+const optionalVersionSchema = z.iso.datetime({ offset: true }).optional();
 const optionalShareTokenSchema = shareTokenSchema.nullable().optional();
 const shareOptionsSchema = z
   .object({
@@ -67,7 +70,8 @@ export async function updateNoteAction(
   noteId: unknown,
   input: unknown,
   previousProjectId?: unknown,
-): Promise<NoteActionResult> {
+  expectedUpdatedAt?: unknown,
+): Promise<NoteUpdateResult> {
   if (!(await isAuthenticated())) {
     return { ok: false, message: "Sign in to use Docs." };
   }
@@ -82,10 +86,23 @@ export async function updateNoteAction(
     return { ok: false, message: parsed.error.issues[0]?.message ?? "Invalid input." };
   }
 
+  const parsedVersion = optionalVersionSchema.safeParse(expectedUpdatedAt);
+  if (!parsedVersion.success) {
+    return { ok: false, message: "Invalid doc version." };
+  }
+
   const parsedPrevProjectId = optionalProjectIdSchema.safeParse(previousProjectId);
 
   try {
-    const updated = await notesService.updateNote(parsedId.data, parsed.data);
+    const updated = await notesService.updateNote(parsedId.data, parsed.data, parsedVersion.data);
+    if (!updated) {
+      const latest = await notesService.getNote(parsedId.data);
+      return {
+        ok: false,
+        message: latest ? "This doc changed somewhere else." : "This doc no longer exists.",
+        conflict: { latest },
+      };
+    }
     revalidateDocPaths(updated.projectId, updated.shareToken);
     if (
       parsedPrevProjectId.success &&
@@ -94,7 +111,7 @@ export async function updateNoteAction(
     ) {
       revalidatePath(`/dev-board/${parsedPrevProjectId.data}/docs`);
     }
-    return { ok: true, id: updated.id };
+    return { ok: true, updatedAt: updated.updatedAt };
   } catch (error) {
     return failure(error, "Failed to update doc.");
   }

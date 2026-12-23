@@ -11,11 +11,10 @@ export function ResourceListSkeleton() {
           <Skeleton className="h-6 w-32" />
           <Skeleton className="h-3 w-64 max-w-full" />
         </div>
-        <Skeleton className="h-9 w-28 shrink-0" />
       </div>
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Skeleton className="h-10 w-full sm:max-w-sm" />
-        <Skeleton className="h-10 w-full sm:ml-auto sm:w-44" />
+        <Skeleton className="h-8 w-full sm:w-64" />
+        <Skeleton className="h-8 w-full sm:w-80" />
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map((card) => (

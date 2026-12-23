@@ -5,6 +5,7 @@ import { projectsService } from "@/features/dev-board/services/projects-service"
 import { Notes } from "@/features/notes/notes";
 import { parseNoteFilters } from "@/features/notes/schemas/note-filters";
 import { notesService } from "@/features/notes/services/notes-service";
+import { selectDoc } from "@/features/notes/utils/select-doc";
 import { parseVisibleParam } from "@/lib/pagination";
 
 export default async function DocsPage({
@@ -22,8 +23,7 @@ export default async function DocsPage({
     projectsService.listProjects(),
   ]);
 
-  const selectedDoc =
-    (filters.doc ? notes.find((doc) => doc.id === filters.doc) : undefined) ?? notes[0] ?? null;
+  const selectedDoc = await selectDoc({ docId: filters.doc, notes });
   const comments = selectedDoc ? await notesService.listComments(selectedDoc.id) : [];
 
   return (

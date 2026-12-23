@@ -68,8 +68,7 @@ export function DocSharePopover({ doc }: DocSharePopoverProps) {
 
   async function handleCopy() {
     if (!sharePath) return;
-    const url =
-      typeof window !== "undefined" ? `${window.location.origin}${sharePath}` : sharePath;
+    const url = typeof window !== "undefined" ? `${window.location.origin}${sharePath}` : sharePath;
     try {
       await navigator.clipboard.writeText(url);
       toast.success("Share link copied.");
@@ -85,7 +84,7 @@ export function DocSharePopover({ doc }: DocSharePopoverProps) {
           <Button
             size="sm"
             variant={isShared ? "secondary" : "outline"}
-            className="h-8 gap-1.5 text-xs"
+            className="text-xs"
           />
         }
       >
@@ -128,7 +127,7 @@ export function DocSharePopover({ doc }: DocSharePopoverProps) {
                 type="button"
                 size="sm"
                 variant="outline"
-                className="h-8 shrink-0 px-2.5"
+                className="shrink-0"
                 onClick={handleCopy}
                 aria-label="Copy share link"
               >
@@ -151,7 +150,6 @@ export function DocSharePopover({ doc }: DocSharePopoverProps) {
                     type="button"
                     size="sm"
                     variant="ghost"
-                    className="h-7 text-xs"
                     disabled={isPending}
                     onClick={() => setConfirmRegenerate(false)}
                   >
@@ -161,7 +159,6 @@ export function DocSharePopover({ doc }: DocSharePopoverProps) {
                     type="button"
                     size="sm"
                     variant="destructive"
-                    className="h-7 text-xs"
                     disabled={isPending}
                     onClick={handleRegenerate}
                   >
@@ -183,7 +180,7 @@ export function DocSharePopover({ doc }: DocSharePopoverProps) {
                   type="button"
                   size="sm"
                   variant="ghost"
-                  className="h-7 gap-1 px-2 text-[11px] text-muted-foreground"
+                  className="text-xs text-muted-foreground"
                   disabled={isPending}
                   onClick={() => setConfirmRegenerate(true)}
                 >

@@ -19,15 +19,24 @@ interface DeleteNoteDialogProps {
   note: Note;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  /** True once deletion starts, false again only if it fails. */
+  onDeletingChange?: (isDeleting: boolean) => void;
 }
 
-export function DeleteNoteDialog({ note, isOpen, onOpenChange }: DeleteNoteDialogProps) {
+export function DeleteNoteDialog({
+  note,
+  isOpen,
+  onOpenChange,
+  onDeletingChange,
+}: DeleteNoteDialogProps) {
   const [isDeleting, startDeleting] = useTransition();
 
   function confirmDelete() {
+    onDeletingChange?.(true);
     startDeleting(async () => {
       const result = await deleteNoteAction(note.id, note.projectId);
       if (!result.ok) {
+        onDeletingChange?.(false);
         toast.error(result.message);
         return;
       }

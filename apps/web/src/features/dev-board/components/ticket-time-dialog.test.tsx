@@ -264,7 +264,10 @@ describe("TicketTimeDialog", () => {
 
     await waitFor(() => expect(within(rows[1]).queryByRole("button", { name: "Save" })).toBeNull());
 
-    fireEvent.click(within(rows[1]).getByRole("button", { name: "Remove" }));
+    // A click on a disabled button is dropped, so wait until the save has settled.
+    const removeButton = within(rows[1]).getByRole<HTMLButtonElement>("button", { name: "Remove" });
+    await waitFor(() => expect(removeButton.disabled).toBe(false));
+    fireEvent.click(removeButton);
     fireEvent.click(within(rows[1]).getByRole("button", { name: "Confirm remove" }));
 
     await waitFor(() => {

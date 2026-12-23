@@ -143,7 +143,6 @@ export function TicketTimeLogForm({
                 type="button"
                 size="sm"
                 variant="outline"
-                className="h-7 px-2 text-xs"
                 disabled={isSaving}
                 onClick={() => {
                   const parts = durationParts(preset.ms);
@@ -220,7 +219,9 @@ export function TicketTimeLogForm({
 
           {validationError ? <FieldError>{validationError}</FieldError> : null}
 
-          <FieldDescription>{manualTotalPreview(ticket.totalElapsedMs, durationMs)}</FieldDescription>
+          <FieldDescription>
+            {manualTotalPreview(ticket.totalElapsedMs, durationMs)}
+          </FieldDescription>
         </FieldGroup>
       </form>
 

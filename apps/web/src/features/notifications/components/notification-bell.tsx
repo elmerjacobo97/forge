@@ -215,9 +215,8 @@ export function NotificationBell({ userId, initialData }: NotificationBellProps)
           {state.unreadCount > 0 ? (
             <Button
               type="button"
-              size="sm"
+              size="xs"
               variant="ghost"
-              className="h-6 gap-1 px-2 text-[11px]"
               disabled={isPending}
               onClick={handleMarkAllRead}
             >
@@ -322,9 +321,9 @@ export function NotificationBell({ userId, initialData }: NotificationBellProps)
             {browserPermission === "default" ? (
               <Button
                 type="button"
-                size="sm"
+                size="xs"
                 variant="ghost"
-                className="h-6 w-full justify-start gap-1.5 px-1.5 text-[11px] text-muted-foreground hover:text-foreground"
+                className="w-full justify-start text-muted-foreground hover:text-foreground"
                 onClick={() => void handleEnableBrowserAlerts()}
               >
                 <HugeiconsIcon
@@ -337,9 +336,9 @@ export function NotificationBell({ userId, initialData }: NotificationBellProps)
             ) : browserPermission === "granted" ? (
               <Button
                 type="button"
-                size="sm"
+                size="xs"
                 variant="ghost"
-                className="h-6 w-full justify-start gap-1.5 px-1.5 text-[11px] text-muted-foreground hover:text-foreground"
+                className="w-full justify-start text-muted-foreground hover:text-foreground"
                 onClick={handleToggleBrowserMute}
               >
                 <HugeiconsIcon

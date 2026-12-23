@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 
 import { AuthenticatedShell } from "@/components/layout/authenticated-shell";
 import { getCurrentUser } from "@/features/auth/server";
+import { projectsService } from "@/features/dev-board/services/projects-service";
 import { notificationsService } from "@/features/notifications/services/notifications-service";
-import { workLogService } from "@/features/work-log/services/work-log-service";
 import { appVersion } from "@/lib/app-version";
 
 export const metadata: Metadata = {
@@ -20,16 +20,14 @@ async function AuthenticatedContent({ children }: { children: React.ReactNode })
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const [projects, initialNotifications] = await Promise.all([
-    workLogService.listProjectOptions().catch(() => []),
-    notificationsService
-      .fetchInitialData()
-      .catch(() => ({ notifications: [], unreadCount: 0 })),
+    projectsService.listProjects().catch(() => []),
+    notificationsService.fetchInitialData().catch(() => ({ notifications: [], unreadCount: 0 })),
   ]);
   return (
     <AuthenticatedShell
       user={user}
       version={appVersion}
-      projects={projects}
+      projects={[...projects].sort((a, b) => a.name.localeCompare(b.name))}
       initialNotifications={initialNotifications}
     >
       {children}

@@ -23,7 +23,6 @@ import type { ReviewInboxColumn, ReviewInboxItem } from "../types/review-inbox";
 import { TicketDetailDialog } from "./ticket-detail-dialog";
 import { TicketForm } from "./ticket-form";
 import { LinkButton } from "@/components/link-button";
-import { cn } from "@/lib/utils";
 
 const COLUMN_BADGE: Record<ReviewInboxColumn, string> = {
   validation:
@@ -108,17 +107,17 @@ export function ReviewInbox({ items }: { items: ReviewInboxItem[] }) {
         <Table className="table-fixed">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[14%]">Project</TableHead>
-              <TableHead className="w-[22%]">Title</TableHead>
+              <TableHead className="hidden w-[14%] sm:table-cell">Project</TableHead>
+              <TableHead className="sm:w-[22%]">Title</TableHead>
               <TableHead className="w-28">Column</TableHead>
               <TableHead className="hidden w-16 sm:table-cell">PR</TableHead>
-              <TableHead>Comment</TableHead>
+              <TableHead className="hidden sm:table-cell">Comment</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.map((item) => (
               <TableRow key={item.ticketId}>
-                <TableCell className="max-w-0 align-top">
+                <TableCell className="hidden max-w-0 align-top sm:table-cell">
                   <Link
                     href={`/dev-board/${item.projectId}`}
                     className="block truncate hover:underline"
@@ -126,19 +125,20 @@ export function ReviewInbox({ items }: { items: ReviewInboxItem[] }) {
                     {item.projectName}
                   </Link>
                 </TableCell>
-                <TableCell className="max-w-0 align-top">
+                <TableCell className="align-top whitespace-normal sm:max-w-0">
                   <button
                     type="button"
-                    className="block max-w-full truncate text-left font-medium hover:underline"
+                    className="block max-w-full text-left font-medium wrap-anywhere hover:underline sm:truncate"
                     onClick={() => openTicket(item)}
                   >
                     {item.title}
                   </button>
+                  <p className="text-xs text-muted-foreground sm:hidden">
+                    {`in ${item.projectName}`}
+                  </p>
                 </TableCell>
                 <TableCell className="align-top">
-                  <Badge className={cn(COLUMN_BADGE[item.column], "rounded-md")}>
-                    {COLUMN_LABELS[item.column]}
-                  </Badge>
+                  <Badge className={COLUMN_BADGE[item.column]}>{COLUMN_LABELS[item.column]}</Badge>
                 </TableCell>
                 <TableCell className="hidden align-top sm:table-cell">
                   {item.prUrl ? (
@@ -149,19 +149,19 @@ export function ReviewInbox({ items }: { items: ReviewInboxItem[] }) {
                     >
                       <Badge
                         variant="outline"
-                        className="border px-1.5 rounded-md"
+                        className="border px-1.5"
                       >
                         PR
                       </Badge>
                     </a>
                   ) : null}
                 </TableCell>
-                <TableCell className="max-w-0 align-top whitespace-normal">
+                <TableCell className="hidden max-w-0 align-top whitespace-normal sm:table-cell">
                   {item.comment ? (
                     <div className="flex min-w-0 flex-col gap-1">
                       <Badge
                         variant={item.comment.author === "agent" ? "secondary" : "outline"}
-                        className="h-4 w-fit border px-1.5 normal-case tracking-normal rounded-md"
+                        className="h-4 w-fit border px-1.5 normal-case tracking-normal"
                       >
                         {item.comment.author === "agent" ? "agent" : "you"}
                       </Badge>
@@ -180,7 +180,6 @@ export function ReviewInbox({ items }: { items: ReviewInboxItem[] }) {
       <TicketDetailDialog
         ticket={editTicket}
         projectName={selected?.projectName ?? ""}
-        comment={selected?.comment ?? null}
         open={detailOpen}
         onOpenChange={setDetailOpen}
         onEdit={openEditor}

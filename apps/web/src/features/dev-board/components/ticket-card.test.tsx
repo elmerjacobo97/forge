@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
-import { render, waitFor } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import { DndContext } from "@dnd-kit/core";
 
 import type { Ticket } from "../types/board";
@@ -44,6 +44,7 @@ function renderCard(ticket: Ticket): string {
     <DndContext>
       <TicketCard
         ticket={ticket}
+        onOpen={noop}
         onEdit={noop}
         onComments={noop}
         onAdjust={noop}
@@ -84,6 +85,7 @@ describe("TicketCard", () => {
       <DndContext>
         <TicketCard
           ticket={makeTicket({ startDate, dueDate, complexity: "medium" })}
+          onOpen={noop}
           onEdit={noop}
           onComments={noop}
           onAdjust={noop}
@@ -136,5 +138,30 @@ describe("TicketCard", () => {
     );
 
     expect(timerText(markup)).toBe("1:05");
+  });
+
+  it("opens the ticket from the card but not from the drag handle", () => {
+    const onOpen = vi.fn();
+    const ticket = makeTicket({ title: "Open me" });
+    const { getByRole } = render(
+      <DndContext>
+        <TicketCard
+          ticket={ticket}
+          onOpen={onOpen}
+          onEdit={noop}
+          onComments={noop}
+          onAdjust={noop}
+          onMoveToColumn={noop}
+          onUpdate={noop}
+          onDelete={noop}
+        />
+      </DndContext>,
+    );
+
+    fireEvent.click(getByRole("button", { name: "Drag" }));
+    expect(onOpen).not.toHaveBeenCalled();
+
+    fireEvent.click(getByRole("button", { name: "Open me" }));
+    expect(onOpen).toHaveBeenCalledWith(ticket);
   });
 });

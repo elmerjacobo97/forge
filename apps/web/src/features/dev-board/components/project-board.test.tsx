@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 
+vi.mock("next/navigation", () => ({
+  usePathname: () => window.location.pathname,
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
 vi.mock("../actions", () => ({
   createTicketAction: vi.fn(),
   deleteTicketAction: vi.fn(),
@@ -27,6 +31,26 @@ vi.mock("./ticket-drag-overlay", () => ({ TicketDragOverlay: () => null }));
 vi.mock("./ticket-form", () => ({
   TicketForm: ({ open, editTicket }: { open: boolean; editTicket: { title: string } | null }) =>
     open && editTicket ? <div>{`Edit ${editTicket.title}`}</div> : null,
+}));
+vi.mock("./ticket-detail-dialog", () => ({
+  TicketDetailDialog: ({
+    open,
+    ticket,
+    onOpenChange,
+    onEdit,
+  }: {
+    open: boolean;
+    ticket: { title: string } | null;
+    onOpenChange: (open: boolean) => void;
+    onEdit: () => void;
+  }) =>
+    open && ticket ? (
+      <div>
+        {`Detail ${ticket.title}`}
+        <button onClick={() => onOpenChange(false)}>Close</button>
+        <button onClick={onEdit}>Edit</button>
+      </div>
+    ) : null,
 }));
 vi.mock("./ticket-time-dialog", () => ({ TicketTimeDialog: () => null }));
 
@@ -86,15 +110,49 @@ const openedTicket: Ticket = {
 
 describe("ProjectBoard opened ticket", () => {
   it("stays closed when the page passes null for another project's ticket", () => {
-    expect(renderBoard("in_progress", null)).not.toContain("Edit Ship inbox");
+    expect(renderBoard("in_progress", null)).not.toContain("Detail Ship inbox");
   });
 
   it("stays closed when the page passes null for an invalid id", () => {
-    expect(renderBoard("in_progress", null)).not.toContain("Edit Ship inbox");
+    expect(renderBoard("in_progress", null)).not.toContain("Detail Ship inbox");
   });
 
-  it("opens the edit dialog for a ticket that belongs to the project", () => {
-    expect(renderBoard("in_progress", openedTicket)).toContain("Edit Ship inbox");
+  it("opens the detail of a ticket that belongs to the project", () => {
+    window.history.replaceState(null, "", `/dev-board/project-1?ticket=${openedTicket.id}`);
+    expect(renderBoard("in_progress", openedTicket)).toContain("Detail Ship inbox");
+  });
+
+  it("opens the same linked ticket again after closing it, and edits from the detail", () => {
+    const project: Project = {
+      id: "project-1",
+      name: "Forge",
+      description: "",
+      status: "in_progress",
+      createdAt: "2026-09-23T00:00:00.000Z",
+    };
+    const props = { project, userId: "user-1", initialColumns };
+    window.history.replaceState(null, "", `/dev-board/project-1?ticket=${openedTicket.id}`);
+    const board = (
+      <ProjectBoard
+        {...props}
+        initialTicket={openedTicket}
+      />
+    );
+    const view = render(board);
+
+    fireEvent.click(view.getByRole("button", { name: "Close" }));
+    expect(view.queryByText("Detail Ship inbox")).toBeNull();
+    expect(window.location.search).toBe("");
+
+    view.rerender(<ProjectBoard {...board.props} />);
+    window.history.replaceState(null, "", `/dev-board/project-1?ticket=${openedTicket.id}`);
+    view.rerender(<ProjectBoard {...board.props} />);
+    expect(view.getByText("Detail Ship inbox")).toBeTruthy();
+
+    fireEvent.click(view.getByRole("button", { name: "Edit" }));
+    expect(view.getByText("Edit Ship inbox")).toBeTruthy();
+    view.unmount();
+    window.history.replaceState(null, "", "/");
   });
 });
 

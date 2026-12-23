@@ -6,6 +6,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
 
 import { Button } from "@/components/ui/button";
+import { ButtonGroup, ButtonGroupText } from "@/components/ui/button-group";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { QuickLogDialog } from "./components/quick-log-dialog";
 import { WeeklySummaryView } from "./components/weekly-summary-view";
@@ -106,34 +107,34 @@ export function WorkLogView({ userId, bounds, currentWeekStart, filters, data }:
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Work Log</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="font-pixel text-xl tracking-tight">Work Log</h1>
+          <p className="text-xs text-muted-foreground">
             Track off-ticket work and prepare your weekly summary.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-lg border border-border bg-card p-1">
+          <ButtonGroup aria-label="Week">
             <Button
               type="button"
               size="sm"
-              variant="ghost"
+              variant="outline"
               aria-label="Previous week"
               onClick={() => updateQuery({ week: shiftWeek(bounds.weekStart, -1) })}
             >
               Prev
             </Button>
-            <span className="px-2 text-xs font-medium">{bounds.label}</span>
+            <ButtonGroupText className="bg-transparent text-xs">{bounds.label}</ButtonGroupText>
             <Button
               type="button"
               size="sm"
-              variant="ghost"
+              variant="outline"
               aria-label="Next week"
               onClick={() => updateQuery({ week: shiftWeek(bounds.weekStart, 1) })}
             >
               Next
             </Button>
-          </div>
+          </ButtonGroup>
 
           {!isCurrentWeek ? (
             <Button
@@ -186,7 +187,6 @@ export function WorkLogView({ userId, bounds, currentWeekStart, filters, data }:
             filters={filters}
             onFilterChange={updateQuery}
             onEdit={handleOpenEdit}
-            onAddNew={handleOpenCreate}
             onMutated={() => router.refresh()}
           />
         </TabsContent>

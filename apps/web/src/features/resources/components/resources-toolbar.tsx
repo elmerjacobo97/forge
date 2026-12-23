@@ -3,15 +3,15 @@
 import { useCallback, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { PlusSignIcon, Search01Icon } from "@hugeicons/core-free-icons";
+import { PlusSignIcon } from "@hugeicons/core-free-icons";
 
+import { SearchInput } from "@/components/search-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { AddResourceDialog } from "@/features/resources/components/add-resource-dialog";
 import { CATEGORIES } from "@/features/resources/constants";
 import type { ResourceFilters } from "@/features/resources/schemas/resources-schema";
 import { useUrlSearch } from "@/lib/hooks/use-url-search";
-import { cn } from "@/lib/utils";
 
 function buildQuery(filters: ResourceFilters): string {
   const params = new URLSearchParams();
@@ -41,39 +41,37 @@ export function ResourcesToolbar({ filters }: { filters: ResourceFilters }) {
   );
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <div className="relative w-full sm:w-64">
-        <HugeiconsIcon
-          icon={Search01Icon}
-          strokeWidth={2}
-          className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search resources..."
-          className="pl-8"
-          type="search"
-          aria-busy={isNavigating}
-        />
-      </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <SearchInput
+        className="w-full sm:w-64"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        placeholder="Search resources..."
+        aria-label="Search resources"
+        aria-busy={isNavigating}
+      />
 
-      <div className="flex items-center gap-1 overflow-x-auto">
-        {CATEGORIES.map((category) => (
-          <button
-            key={category.value}
-            type="button"
-            onClick={() => applyFilters({ category: category.value })}
-            className={cn(
-              " px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors",
-              filters.category === category.value
-                ? "bg-accent text-accent-foreground"
-                : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
-            )}
-          >
-            {category.label}
-          </button>
-        ))}
+      <div className="max-w-full overflow-x-auto">
+        <ToggleGroup
+          aria-label="Filter by category"
+          variant="outline"
+          size="sm"
+          spacing={0}
+          value={[filters.category]}
+          onValueChange={([category]) => {
+            if (category) applyFilters({ category: category as ResourceFilters["category"] });
+          }}
+        >
+          {CATEGORIES.map((category) => (
+            <ToggleGroupItem
+              key={category.value}
+              value={category.value}
+              className="text-xs text-muted-foreground aria-pressed:text-foreground"
+            >
+              {category.label}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </div>
 
       <Button

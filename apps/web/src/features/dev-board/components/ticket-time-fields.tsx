@@ -86,7 +86,6 @@ export function TicketTimePresets({
           type="button"
           size="sm"
           variant="outline"
-          className="h-7 px-2 text-xs"
           disabled={isSaving}
           onClick={() => {
             const parts = durationParts(preset.ms);

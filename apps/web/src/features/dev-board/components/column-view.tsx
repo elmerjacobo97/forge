@@ -18,6 +18,7 @@ interface ColumnViewProps {
   columnId: ColumnId;
   tickets: Ticket[];
   isHighlighted: boolean;
+  onOpen: (ticket: Ticket) => void;
   onEdit: (ticket: Ticket) => void;
   onComments: (ticket: Ticket) => void;
   onAdjust: (ticket: Ticket) => void;
@@ -44,6 +45,7 @@ export function ColumnView({
   columnId,
   tickets,
   isHighlighted,
+  onOpen,
   onEdit,
   onComments,
   onAdjust,
@@ -91,7 +93,7 @@ export function ColumnView({
           </span>
           <Badge
             variant="secondary"
-            className="h-4 px-1.5 text-[10px] rounded-md"
+            className="h-4 px-1.5 text-[10px]"
           >
             {totalTickets}
           </Badge>
@@ -111,6 +113,7 @@ export function ColumnView({
               <TicketCard
                 key={ticket.id}
                 ticket={ticket}
+                onOpen={onOpen}
                 onEdit={onEdit}
                 onComments={onComments}
                 onAdjust={onAdjust}
@@ -140,7 +143,7 @@ export function ColumnView({
               size="sm"
               onClick={onLoadMore}
               disabled={isFetchingNextPage}
-              className="h-7 w-full text-[11px] text-muted-foreground"
+              className="w-full text-xs text-muted-foreground"
             >
               {isFetchingNextPage ? "Loading tickets..." : "Load more"}
             </Button>
@@ -151,7 +154,7 @@ export function ColumnView({
               variant="ghost"
               size="sm"
               onClick={onAddTicket}
-              className="h-7 w-full justify-start gap-1.5 text-[11px] text-muted-foreground"
+              className="w-full justify-start gap-1.5 text-xs text-muted-foreground"
             >
               <HugeiconsIcon
                 icon={PlusSignIcon}

@@ -156,16 +156,30 @@ export const notesService = {
     return toNote(data);
   },
 
-  async updateNote(noteId: string, note: NoteInput): Promise<Note> {
+  async getNote(noteId: string): Promise<Note | null> {
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase
       .from("notes")
-      .update(toNotePayload(note))
-      .eq("id", noteId)
       .select(noteSelect)
-      .single();
+      .eq("id", noteId)
+      .maybeSingle();
+    if (error) throw failure(error, "Failed to load doc.");
+    return data ? toNote(data) : null;
+  },
+
+  /** Returns null when the doc is gone or no longer at `expectedUpdatedAt`. */
+  async updateNote(
+    noteId: string,
+    note: NoteInput,
+    expectedUpdatedAt?: string,
+  ): Promise<Note | null> {
+    const supabase = await createSupabaseServerClient();
+    let query = supabase.from("notes").update(toNotePayload(note)).eq("id", noteId);
+    if (expectedUpdatedAt) query = query.eq("updated_at", expectedUpdatedAt);
+
+    const { data, error } = await query.select(noteSelect).maybeSingle();
     if (error) throw failure(error, "Failed to update doc.");
-    return toNote(data);
+    return data ? toNote(data) : null;
   },
 
   async deleteNote(noteId: string): Promise<void> {

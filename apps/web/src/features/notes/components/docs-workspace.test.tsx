@@ -43,9 +43,7 @@ import { DocSharePopover } from "./doc-share-popover";
 import { DocWorkspace } from "./doc-workspace";
 import { DocsSidebar } from "./docs-sidebar";
 
-const projects: NoteProject[] = [
-  { id: "92acfbba-6bc4-456a-96eb-965ce5b090fd", name: "Forge" },
-];
+const projects: NoteProject[] = [{ id: "92acfbba-6bc4-456a-96eb-965ce5b090fd", name: "Forge" }];
 
 const personalNote: Note = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -166,7 +164,7 @@ describe("DocWorkspace", () => {
     render(
       <DocWorkspace
         doc={projectSpec}
-        comments={[sampleComment]}
+        comments={[]}
         projects={projects}
       />,
     );
@@ -187,6 +185,77 @@ describe("DocWorkspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "split" }));
     expect(screen.getByRole("textbox", { name: "Document markdown content" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Architecture" })).toBeTruthy();
+  });
+
+  it("keeps heading ids matching the TOC links after re-rendering", () => {
+    render(
+      <DocWorkspace
+        doc={projectSpec}
+        comments={[]}
+        projects={projects}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "split" }));
+    fireEvent.click(screen.getByRole("button", { name: "view" }));
+
+    const link = screen.getByRole("link", { name: "Architecture" });
+    expect(`#${screen.getByRole("heading", { name: "Architecture" }).id}`).toBe(
+      link.getAttribute("href"),
+    );
+  });
+
+  it("opens the comments panel when there are open comments and toggles it from the header", () => {
+    render(
+      <DocWorkspace
+        doc={projectSpec}
+        comments={[sampleComment]}
+        projects={projects}
+      />,
+    );
+
+    const toggle = screen.getByRole("button", { name: /^Comments/ });
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText(sampleComment.body)).toBeTruthy();
+
+    fireEvent.click(toggle);
+    expect(screen.queryByText(sampleComment.body)).toBeNull();
+  });
+
+  it("keeps the comments panel closed when every comment is resolved", () => {
+    render(
+      <DocWorkspace
+        doc={projectSpec}
+        comments={[{ ...sampleComment, resolvedAt: "2026-12-18T12:00:00.000Z" }]}
+        projects={projects}
+      />,
+    );
+
+    expect(screen.queryByRole("region", { name: "Document comments" })).toBeNull();
+  });
+
+  it("enables Save only with unsaved edits and saves them", async () => {
+    mocks.updateNoteAction.mockResolvedValue({ ok: true, updatedAt: "2026-12-18T10:00:00.000Z" });
+    render(
+      <DocWorkspace
+        doc={personalNote}
+        comments={[]}
+        projects={projects}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "edit" }));
+    const saveButton = screen.getByRole<HTMLButtonElement>("button", { name: "Save" });
+    expect(saveButton.disabled).toBe(true);
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Document markdown content" }), {
+      target: { value: "New text" },
+    });
+    fireEvent.click(saveButton);
+
+    await waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledWith("Doc saved."));
+    expect(saveButton.disabled).toBe(true);
   });
 
   it("hides TOC when document has no headings", () => {
@@ -229,7 +298,12 @@ describe("DocSharePopover", () => {
       ).toBe(`/s/${token}`);
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Regenerate link" }));
+    // A click on a disabled button is dropped, so wait until sharing has settled.
+    const regenerateButton = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Regenerate link",
+    });
+    await waitFor(() => expect(regenerateButton.disabled).toBe(false));
+    fireEvent.click(regenerateButton);
     fireEvent.click(screen.getByRole("button", { name: "Confirm regenerate" }));
 
     await waitFor(() => {

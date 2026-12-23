@@ -18,7 +18,6 @@ import { formatDuration } from "../utils/timer";
 export function TicketComplexityBadge({ complexity }: { complexity: TicketComplexity }) {
   return (
     <Badge
-      className="rounded-md"
       variant="secondary"
       aria-label={`${COMPLEXITY_LABELS[complexity]} complexity`}
       title={`${COMPLEXITY_LABELS[complexity]} complexity`}
@@ -47,10 +46,7 @@ export function TicketComplexityBadge({ complexity }: { complexity: TicketComple
 
 export function TicketPriorityBadge({ priority }: { priority: Priority }) {
   return (
-    <Badge
-      className="rounded-md"
-      variant="outline"
-    >
+    <Badge variant="outline">
       <span
         aria-hidden
         className={cn("size-2 rounded-full", PRIORITY_COLORS[priority])}

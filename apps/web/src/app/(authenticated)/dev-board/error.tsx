@@ -7,7 +7,7 @@ export default function ProjectsError(props: RouteErrorBoundaryProps) {
     <RouteError
       {...props}
       title="Could not load projects"
-      description="Your Dev Board project list could not be loaded. Try again."
+      description="Your project list could not be loaded. Try again."
     />
   );
 }

@@ -48,6 +48,7 @@ describe("TicketDragOverlay", () => {
           <DndContext>
             <TicketCard
               ticket={ticket}
+              onOpen={noop}
               onEdit={noop}
               onComments={noop}
               onAdjust={noop}

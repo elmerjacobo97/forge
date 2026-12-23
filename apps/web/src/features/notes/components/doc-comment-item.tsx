@@ -23,22 +23,19 @@ export function DocCommentItem({ comment, actions, size = "compact" }: DocCommen
         isResolved && (isComfortable ? "opacity-75" : "opacity-70"),
       )}
     >
-      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium">{comment.authorName}</span>
-          <span className="text-[11px] text-muted-foreground">
-            {format(new Date(comment.createdAt), "MMM d, yyyy HH:mm")}
-          </span>
-          {isResolved ? (
-            <Badge
-              variant="outline"
-              className="h-4 border-emerald-500/30 bg-emerald-500/15 px-1.5 text-[10px] text-emerald-700 dark:text-emerald-400"
-            >
-              Resolved
-            </Badge>
-          ) : null}
-        </div>
-        {actions ? <div className="flex items-center gap-1">{actions}</div> : null}
+      <div className="mb-1.5 flex flex-wrap items-center gap-2">
+        <span className="text-xs font-medium">{comment.authorName}</span>
+        <span className="text-[11px] text-muted-foreground">
+          {format(new Date(comment.createdAt), "MMM d, yyyy HH:mm")}
+        </span>
+        {isResolved ? (
+          <Badge
+            variant="outline"
+            className="h-4 border-emerald-500/30 bg-emerald-500/15 px-1.5 text-[10px] text-emerald-700 dark:text-emerald-400"
+          >
+            Resolved
+          </Badge>
+        ) : null}
       </div>
       <p
         className={cn(
@@ -48,6 +45,7 @@ export function DocCommentItem({ comment, actions, size = "compact" }: DocCommen
       >
         {comment.body}
       </p>
+      {actions ? <div className="mt-2 -ml-2 flex items-center gap-1">{actions}</div> : null}
     </li>
   );
 }

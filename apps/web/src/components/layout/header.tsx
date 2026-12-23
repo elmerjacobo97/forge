@@ -4,27 +4,25 @@ import { useTransition } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { PlusSignIcon, Search01Icon } from "@hugeicons/core-free-icons";
 
+import { HeaderBreadcrumb } from "@/components/layout/header-breadcrumb";
 import { NavUser } from "@/components/layout/nav-user";
 import { ThemeToggleButton } from "@/components/theme-toggle-button";
 import { Button } from "@/components/ui/button";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+import { Kbd } from "@/components/ui/kbd";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { signOutAction } from "@/features/auth/actions";
 import type { AuthUser } from "@/features/auth/types";
+import type { Project } from "@/features/dev-board/types/project";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import type { NotificationsInitialData } from "@/features/notifications/types";
 import type { ToolDef } from "@/lib/tools";
 
 interface HeaderProps {
   tool: ToolDef;
+  path: string;
+  projects: Project[];
   user: AuthUser;
   initialNotifications: NotificationsInitialData;
   onOpenPalette: () => void;
@@ -33,6 +31,8 @@ interface HeaderProps {
 
 export function Header({
   tool,
+  path,
+  projects,
   user,
   initialNotifications,
   onOpenPalette,
@@ -47,59 +47,50 @@ export function Header({
           orientation="vertical"
           className="mr-2 data-vertical:h-4 data-vertical:self-auto"
         />
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem className="hidden md:block">
-              <span>{tool.category}</span>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator className="hidden md:block" />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{tool.name}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <HeaderBreadcrumb
+          tool={tool}
+          path={path}
+          projects={projects}
+        />
       </div>
       <div className="flex shrink-0 items-center gap-1 pr-4">
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={onOpenQuickLog}
-                className="gap-1.5"
-                aria-label="Log work"
+        {!tool.hasOwnLogWork ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={onOpenQuickLog}
+                  aria-label="Log work"
+                />
+              }
+            >
+              <HugeiconsIcon
+                icon={PlusSignIcon}
+                strokeWidth={2}
+                data-icon="inline-start"
               />
-            }
-          >
-            <HugeiconsIcon
-              icon={PlusSignIcon}
-              strokeWidth={2}
-              className="size-3.5"
-            />
-            <span className="hidden sm:inline">Log work</span>
-          </TooltipTrigger>
-          <TooltipContent>Log work (⌘⇧L)</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                onClick={onOpenPalette}
-                className="text-muted-foreground"
-                aria-label="Open command palette"
-              />
-            }
-          >
-            <HugeiconsIcon
-              icon={Search01Icon}
-              strokeWidth={2}
-            />
-          </TooltipTrigger>
-          <TooltipContent>Command palette</TooltipContent>
-        </Tooltip>
+              <span className="hidden sm:inline">Log work</span>
+            </TooltipTrigger>
+            <TooltipContent>Log work (⌘⇧L)</TooltipContent>
+          </Tooltip>
+        ) : null}
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={onOpenPalette}
+          className="text-muted-foreground lg:w-52 lg:justify-start"
+          aria-label="Search"
+        >
+          <HugeiconsIcon
+            icon={Search01Icon}
+            strokeWidth={2}
+            data-icon="inline-start"
+          />
+          <span className="hidden lg:inline">Search…</span>
+          <Kbd className="ml-auto hidden lg:inline-flex">⌘K</Kbd>
+        </Button>
         <NotificationBell
           userId={user.id}
           initialData={initialNotifications}

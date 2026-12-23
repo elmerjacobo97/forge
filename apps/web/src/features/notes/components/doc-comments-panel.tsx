@@ -48,7 +48,7 @@ export function DocCommentsPanel({ comments, projectId, shareToken }: DocComment
   return (
     <section
       aria-label="Document comments"
-      className="border-t border-border bg-muted/20 px-6 py-4"
+      className="order-first max-h-80 shrink-0 overflow-y-auto border-b border-border bg-muted/20 p-4 lg:order-none lg:max-h-none lg:w-80 lg:border-b-0 lg:border-l"
     >
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -88,9 +88,8 @@ export function DocCommentsPanel({ comments, projectId, shareToken }: DocComment
                   <>
                     <Button
                       type="button"
-                      size="sm"
+                      size="xs"
                       variant="ghost"
-                      className="h-6 gap-1 px-2 text-[11px]"
                       disabled={isPending}
                       onClick={() => handleResolveToggle(comment)}
                     >

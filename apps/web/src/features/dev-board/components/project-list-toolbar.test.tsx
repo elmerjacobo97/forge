@@ -37,7 +37,7 @@ describe("ProjectListToolbar", () => {
     expect(navigation.push).toHaveBeenCalledWith("/dev-board?q=forge");
   });
 
-  it("uses the default input and select sizes", () => {
+  it("uses the compact toolbar size without shrinking the input text", () => {
     render(<ProjectListToolbar filters={makeFilters()} />);
 
     expect(screen.getByPlaceholderText("Search projects…").classList.contains("text-xs")).toBe(
@@ -45,9 +45,9 @@ describe("ProjectListToolbar", () => {
     );
     expect(
       screen.getByRole("combobox", { name: "Filter by project status" }).getAttribute("data-size"),
-    ).toBe("default");
+    ).toBe("sm");
     expect(screen.getByRole("combobox", { name: "Sort projects" }).getAttribute("data-size")).toBe(
-      "default",
+      "sm",
     );
   });
 

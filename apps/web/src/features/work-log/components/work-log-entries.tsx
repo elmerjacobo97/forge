@@ -2,14 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  Clock01Icon,
-  Delete02Icon,
-  PencilEdit01Icon,
-  PlusSignIcon,
-} from "@hugeicons/core-free-icons";
+import { Clock01Icon, Delete02Icon, PencilEdit01Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 
+import { ActionsMenuTrigger } from "@/components/actions-menu-trigger";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +16,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import {
   Select,
   SelectContent,
@@ -40,7 +49,6 @@ interface WorkLogEntriesProps {
   filters: WorkLogSearchFilters;
   onFilterChange: (patch: Partial<WorkLogSearchFilters>) => void;
   onEdit: (entry: WorkLog) => void;
-  onAddNew: () => void;
   onMutated: () => void;
 }
 
@@ -71,7 +79,6 @@ export function WorkLogEntries({
   filters,
   onFilterChange,
   onEdit,
-  onAddNew,
   onMutated,
 }: WorkLogEntriesProps) {
   const [deleteTarget, setDeleteTarget] = useState<WorkLog | null>(null);
@@ -115,6 +122,7 @@ export function WorkLogEntries({
             }}
           >
             <SelectTrigger
+              size="sm"
               aria-label="Filter by kind"
               className="w-36"
             >
@@ -145,6 +153,7 @@ export function WorkLogEntries({
             }}
           >
             <SelectTrigger
+              size="sm"
               aria-label="Filter by project"
               className="w-44"
             >
@@ -175,6 +184,7 @@ export function WorkLogEntries({
             }}
           >
             <SelectTrigger
+              size="sm"
               aria-label="Filter by participant"
               className="w-44"
             >
@@ -198,9 +208,7 @@ export function WorkLogEntries({
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() =>
-                onFilterChange({ kind: "all", projectId: "all", participant: "all" })
-              }
+              onClick={() => onFilterChange({ kind: "all", projectId: "all", participant: "all" })}
             >
               Clear filters
             </Button>
@@ -214,40 +222,26 @@ export function WorkLogEntries({
       </div>
 
       {entries.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border px-6 py-12 text-center">
-          <HugeiconsIcon
-            icon={Clock01Icon}
-            strokeWidth={1.75}
-            className="size-8 text-muted-foreground"
-          />
-          <div className="space-y-1">
-            <p className="text-sm font-medium">
+        <Empty className="border border-dashed">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <HugeiconsIcon
+                icon={Clock01Icon}
+                strokeWidth={2}
+              />
+            </EmptyMedia>
+            <EmptyTitle>
               {hasActiveFilters
                 ? "No work logs match the current filters"
                 : "No work logs recorded for this week"}
-            </p>
-            <p className="text-xs text-muted-foreground">
+            </EmptyTitle>
+            <EmptyDescription>
               {hasActiveFilters
                 ? "Try clearing filters or switching weeks."
                 : "Capture meetings, reviews, support, or milestones with ⌘⇧L."}
-            </p>
-          </div>
-          {!hasActiveFilters ? (
-            <Button
-              type="button"
-              size="sm"
-              onClick={onAddNew}
-              className="gap-1.5"
-            >
-              <HugeiconsIcon
-                icon={PlusSignIcon}
-                strokeWidth={2}
-                className="size-3.5"
-              />
-              Log work
-            </Button>
-          ) : null}
-        </div>
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
         <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {entries.map((entry) => {
@@ -258,7 +252,7 @@ export function WorkLogEntries({
             return (
               <div
                 key={entry.id}
-                className="flex flex-col gap-2 p-4 sm:flex-row sm:items-start sm:justify-between"
+                className="flex items-start justify-between gap-2 p-4"
               >
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
@@ -268,7 +262,12 @@ export function WorkLogEntries({
                     >
                       {WORK_LOG_KIND_LABELS[entry.kind]}
                     </Badge>
-                    <Badge variant="secondary">{projectName}</Badge>
+                    <Badge
+                      variant="secondary"
+                      className="max-w-full"
+                    >
+                      <span className="truncate">{projectName}</span>
+                    </Badge>
                     {entry.durationMinutes !== null ? (
                       <span className="text-xs font-medium text-muted-foreground">
                         {formatMinutesShort(entry.durationMinutes)}
@@ -301,35 +300,32 @@ export function WorkLogEntries({
                   ) : null}
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1">
-                  <Button
-                    type="button"
-                    size="icon-sm"
-                    variant="ghost"
-                    aria-label="Edit entry"
-                    onClick={() => onEdit(entry)}
-                  >
-                    <HugeiconsIcon
-                      icon={PencilEdit01Icon}
-                      strokeWidth={2}
-                      className="size-4"
-                    />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="icon-sm"
-                    variant="ghost"
-                    aria-label="Delete entry"
-                    className="text-muted-foreground hover:text-destructive"
-                    onClick={() => setDeleteTarget(entry)}
-                  >
-                    <HugeiconsIcon
-                      icon={Delete02Icon}
-                      strokeWidth={2}
-                      className="size-4"
-                    />
-                  </Button>
-                </div>
+                <DropdownMenu>
+                  <ActionsMenuTrigger
+                    label={`Actions for ${entry.summary}`}
+                    className="-mt-1.5 -mr-1.5"
+                  />
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => onEdit(entry)}>
+                      <HugeiconsIcon
+                        icon={PencilEdit01Icon}
+                        strokeWidth={2}
+                      />
+                      Edit
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onClick={() => setDeleteTarget(entry)}
+                    >
+                      <HugeiconsIcon
+                        icon={Delete02Icon}
+                        strokeWidth={2}
+                      />
+                      Delete
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             );
           })}

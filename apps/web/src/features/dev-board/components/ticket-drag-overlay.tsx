@@ -1,3 +1,4 @@
+import { markdownToPlainText } from "@/lib/markdown-text";
 import { cn } from "@/lib/utils";
 
 import { PRIORITY_COLORS, type Ticket } from "../types/board";
@@ -41,7 +42,7 @@ export function TicketDragOverlay({ ticket }: TicketDragOverlayProps) {
         <p className="wrap-anywhere text-[13px] leading-snug font-medium">{ticket.title}</p>
         {ticket.description && (
           <p className="mt-1 line-clamp-2 text-xs wrap-anywhere text-muted-foreground">
-            {ticket.description}
+            {markdownToPlainText(ticket.description)}
           </p>
         )}
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">

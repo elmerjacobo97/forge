@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, render } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -190,5 +190,24 @@ describe("Notes realtime", () => {
       vi.advanceTimersByTime(150);
     });
     expect(mocks.refresh).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Notes linked doc", () => {
+  it("links the open doc in the URL when editing starts, keeping other params", () => {
+    render(
+      <Notes
+        notes={[doc1]}
+        selectedDoc={doc1}
+        filters={baseFilters}
+        tags={[]}
+        projects={[]}
+        total={1}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "edit" }));
+
+    expect(mocks.replace).toHaveBeenCalledWith(`/docs?doc=${doc1.id}`, { scroll: false });
   });
 });

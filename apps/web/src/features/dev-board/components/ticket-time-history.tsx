@@ -224,7 +224,6 @@ export function TicketTimeHistory({
                       type="button"
                       size="sm"
                       variant="ghost"
-                      className="h-8 px-2 text-xs"
                       disabled={isMutating}
                       onClick={() => setEditingEntryId(null)}
                     >
@@ -233,7 +232,6 @@ export function TicketTimeHistory({
                     <Button
                       type="button"
                       size="sm"
-                      className="h-8 px-2.5 text-xs"
                       disabled={isMutating}
                       onClick={() => saveEdit(entry.id)}
                     >
@@ -245,9 +243,8 @@ export function TicketTimeHistory({
                 <div className="flex items-center justify-end gap-1 pt-1">
                   <Button
                     type="button"
-                    size="sm"
+                    size="xs"
                     variant="destructive"
-                    className="h-7 px-2 text-xs"
                     disabled={isMutating}
                     onClick={() => confirmDelete(entry.id)}
                   >
@@ -255,9 +252,8 @@ export function TicketTimeHistory({
                   </Button>
                   <Button
                     type="button"
-                    size="sm"
+                    size="xs"
                     variant="ghost"
-                    className="h-7 px-2 text-xs"
                     disabled={isMutating}
                     onClick={() => setConfirmDeleteId(null)}
                   >
@@ -268,9 +264,8 @@ export function TicketTimeHistory({
                 <div className="flex items-center justify-end gap-1">
                   <Button
                     type="button"
-                    size="sm"
+                    size="xs"
                     variant="ghost"
-                    className="h-7 px-2 text-xs"
                     disabled={isMutating}
                     onClick={() => startEdit(entry)}
                   >
@@ -278,9 +273,9 @@ export function TicketTimeHistory({
                   </Button>
                   <Button
                     type="button"
-                    size="sm"
+                    size="xs"
                     variant="ghost"
-                    className="h-7 px-2 text-xs text-destructive hover:text-destructive"
+                    className="text-destructive hover:text-destructive"
                     disabled={isMutating}
                     onClick={() => {
                       setEditingEntryId(null);

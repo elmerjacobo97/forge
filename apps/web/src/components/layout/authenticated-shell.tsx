@@ -12,9 +12,9 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthUserProvider } from "@/features/auth/components/auth-user-provider";
 import type { AuthUser } from "@/features/auth/types";
+import type { Project } from "@/features/dev-board/types/project";
 import type { NotificationsInitialData } from "@/features/notifications/types";
 import { QuickLogDialog } from "@/features/work-log/components/quick-log-dialog";
-import type { WorkLogProjectOption } from "@/features/work-log/types";
 import { getToolByPath, tools } from "@/lib/tools";
 
 function isEditableElement(target: EventTarget | null): boolean {
@@ -38,7 +38,7 @@ export function AuthenticatedShell({
   children: React.ReactNode;
   user: AuthUser;
   version: string;
-  projects?: WorkLogProjectOption[];
+  projects?: Project[];
   initialNotifications?: NotificationsInitialData;
 }) {
   const pathname = usePathname();
@@ -85,6 +85,8 @@ export function AuthenticatedShell({
           <SidebarInset className="min-w-0 bg-background text-foreground">
             <Header
               tool={tool}
+              path={pathname}
+              projects={projects}
               user={user}
               initialNotifications={initialNotifications}
               onOpenPalette={() => setPaletteOpen(true)}
@@ -96,6 +98,7 @@ export function AuthenticatedShell({
             open={paletteOpen}
             onOpenChange={setPaletteOpen}
             onOpenQuickLog={() => setQuickLogOpen(true)}
+            projects={projects}
           />
           <KeyboardShortcuts
             open={shortcutsOpen}

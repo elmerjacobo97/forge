@@ -42,6 +42,7 @@ function renderColumn(tickets: Ticket[]): string {
         columnId="in_progress"
         tickets={tickets}
         isHighlighted={false}
+        onOpen={noop}
         onEdit={noop}
         onComments={noop}
         onAdjust={noop}

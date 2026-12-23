@@ -13,7 +13,7 @@ export async function GET(
 ) {
   const user = await getCurrentUser();
   if (!user) {
-    return NextResponse.json({ error: "Sign in to view Dev Board." }, { status: 401 });
+    return NextResponse.json({ error: "Sign in to view projects." }, { status: 401 });
   }
 
   const parsedParams = paramsSchema.safeParse(await params);

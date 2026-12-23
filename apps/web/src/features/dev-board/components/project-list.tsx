@@ -9,19 +9,19 @@ import {
   Delete02Icon,
   InboxIcon,
   KanbanIcon,
-  MoreHorizontalIcon,
   PencilEdit01Icon,
   PlusSignIcon,
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 
+import { ActionsMenuTrigger } from "@/components/actions-menu-trigger";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import {
   Empty,
@@ -79,28 +79,12 @@ function ProjectRowMenu({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            className="text-muted-foreground"
-            aria-label={`Actions for ${project.name}`}
-          />
-        }
-      >
-        <HugeiconsIcon
-          icon={MoreHorizontalIcon}
-          strokeWidth={2}
-          className="size-3.5"
-        />
-      </DropdownMenuTrigger>
+      <ActionsMenuTrigger label={`Actions for ${project.name}`} />
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={onEdit}>
           <HugeiconsIcon
             icon={PencilEdit01Icon}
             strokeWidth={2}
-            className="size-3.5"
           />
           Edit
         </DropdownMenuItem>
@@ -113,10 +97,10 @@ function ProjectRowMenu({
           <HugeiconsIcon
             icon={copied ? Tick02Icon : Copy01Icon}
             strokeWidth={2}
-            className="size-3.5"
           />
           Copy ID
         </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
           onClick={onDelete}
@@ -124,7 +108,6 @@ function ProjectRowMenu({
           <HugeiconsIcon
             icon={Delete02Icon}
             strokeWidth={2}
-            className="size-3.5"
           />
           Delete
         </DropdownMenuItem>
@@ -272,13 +255,13 @@ export function ProjectList({
           ) : null}
         </Empty>
       ) : (
-        <Table className="table-fixed">
+        <Table>
           <TableHeader className="sr-only sm:not-sr-only">
             <TableRow>
-              <TableHead className="w-[55%]">Project</TableHead>
-              <TableHead className="w-40">Status</TableHead>
-              <TableHead className="hidden w-36 sm:table-cell">Created</TableHead>
-              <TableHead className="w-12 text-right">
+              <TableHead>Project</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="hidden sm:table-cell">Created</TableHead>
+              <TableHead className="text-right">
                 <span className="sr-only">Actions</span>
               </TableHead>
             </TableRow>
@@ -289,7 +272,7 @@ export function ProjectList({
                 key={project.id}
                 className="group/row"
               >
-                <TableCell className="max-w-0 whitespace-normal py-2.5 sm:py-3">
+                <TableCell className="w-full max-w-0 whitespace-normal py-2.5 sm:py-3">
                   <Link
                     href={`/dev-board/${project.id}`}
                     className="block min-w-0"
@@ -297,7 +280,7 @@ export function ProjectList({
                     <span className="block truncate font-heading text-sm font-medium group-hover/row:underline">
                       {project.name}
                     </span>
-                    <span className="mt-0.5 block line-clamp-1 text-xs text-muted-foreground">
+                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                       {project.description || "No description"}
                     </span>
                     <span className="mt-1 block text-[10px] text-muted-foreground sm:hidden">
@@ -305,7 +288,7 @@ export function ProjectList({
                     </span>
                   </Link>
                 </TableCell>
-                <TableCell className="whitespace-normal px-1.5 sm:px-2">
+                <TableCell className="px-1.5 sm:pr-10 sm:pl-2">
                   <Select
                     value={project.status}
                     items={PROJECT_STATUSES.map((status) => ({
@@ -317,10 +300,7 @@ export function ProjectList({
                     <SelectTrigger
                       size="sm"
                       aria-label={`Change status for ${project.name}`}
-                      className={cn(
-                        "h-6 w-fit max-w-full gap-1 border px-2 py-0 text-[10px] sm:text-xs",
-                        STATUS_TRIGGER_STYLES[project.status],
-                      )}
+                      className={cn("max-w-full text-xs", STATUS_TRIGGER_STYLES[project.status])}
                     >
                       <SelectValue />
                     </SelectTrigger>
@@ -336,7 +316,7 @@ export function ProjectList({
                     </SelectContent>
                   </Select>
                 </TableCell>
-                <TableCell className="hidden whitespace-nowrap text-xs text-muted-foreground sm:table-cell">
+                <TableCell className="hidden whitespace-nowrap pr-6 text-xs text-muted-foreground sm:table-cell">
                   {format(new Date(project.createdAt), "MMM d, yyyy")}
                 </TableCell>
                 <TableCell className="px-1 text-right">

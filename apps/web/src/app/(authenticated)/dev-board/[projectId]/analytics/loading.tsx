@@ -6,14 +6,15 @@ export default function ProjectAnalyticsLoading() {
   return (
     <RouteLoading label="project analytics">
       <div className="flex min-h-0 flex-1 flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 flex-col gap-2">
-            <Skeleton className="h-6 w-52 max-w-full" />
-            <Skeleton className="h-4 w-72 max-w-full" />
-          </div>
+        <div className="flex min-w-0 flex-col gap-2">
+          <Skeleton className="h-6 w-52 max-w-full" />
+          <Skeleton className="h-4 w-72 max-w-full" />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Skeleton className="h-8 w-52" />
           <div className="flex gap-2">
-            <Skeleton className="h-9 w-24" />
-            <Skeleton className="h-9 w-28" />
+            <Skeleton className="h-8 w-24" />
+            <Skeleton className="h-8 w-28" />
           </div>
         </div>
         <div className="flex flex-wrap gap-2">

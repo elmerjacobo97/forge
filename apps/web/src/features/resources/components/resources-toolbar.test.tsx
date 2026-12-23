@@ -87,3 +87,15 @@ describe("ResourcesToolbar search", () => {
     expect(mocks.replace).not.toHaveBeenCalled();
   });
 });
+
+describe("ResourcesToolbar category filter", () => {
+  it("applies a category and ignores a click on the active one", () => {
+    render(<ResourcesToolbar filters={makeFilters({ category: "docs" })} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Docs" }));
+    expect(mocks.replace).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Tools" }));
+    expect(mocks.replace).toHaveBeenCalledWith("/resources?category=tool");
+  });
+});

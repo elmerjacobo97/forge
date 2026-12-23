@@ -1,0 +1,4 @@
+export const SEARCH_MIN_QUERY_LENGTH = 2;
+export const SEARCH_MAX_QUERY_LENGTH = 100;
+export const SEARCH_RESULTS_PER_GROUP = 6;
+export const SEARCH_DEBOUNCE_MS = 200;

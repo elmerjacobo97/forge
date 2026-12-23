@@ -7,15 +7,17 @@ import { extractHeadings } from "../utils/extract-headings";
 import { DocMarkdown } from "./doc-markdown";
 import { DocToc } from "./doc-toc";
 
-export type DocEditorMode = "view" | "edit" | "split";
+export const DOC_EDITOR_MODES = ["view", "edit", "split"] as const;
+export type DocEditorMode = (typeof DOC_EDITOR_MODES)[number];
 
 interface DocEditorProps {
   mode: DocEditorMode;
   content: string;
   onChange: (value: string) => void;
+  showToc?: boolean;
 }
 
-export function DocEditor({ mode, content, onChange }: DocEditorProps) {
+export function DocEditor({ mode, content, onChange, showToc = true }: DocEditorProps) {
   const headings = useMemo(() => extractHeadings(content), [content]);
 
   if (mode === "edit") {
@@ -34,7 +36,7 @@ export function DocEditor({ mode, content, onChange }: DocEditorProps) {
 
   if (mode === "split") {
     return (
-      <div className="grid min-h-0 flex-1 grid-cols-1 divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
+      <div className="grid min-h-0 flex-1 grid-cols-1 divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0 lg:grid-rows-[minmax(0,1fr)]">
         <div className="flex min-h-0 flex-col p-4">
           <Textarea
             value={content}
@@ -52,17 +54,19 @@ export function DocEditor({ mode, content, onChange }: DocEditorProps) {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 gap-6 overflow-y-auto p-6">
-      <div className="min-w-0 flex-1 max-w-3xl">
-        <DocMarkdown content={content} />
-      </div>
-      {headings.length > 0 ? (
-        <div className="hidden xl:block">
-          <div className="sticky top-0">
-            <DocToc headings={headings} />
-          </div>
+    <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="flex gap-6 p-6">
+        <div className="min-w-0 max-w-3xl flex-1">
+          <DocMarkdown content={content} />
         </div>
-      ) : null}
+        {showToc && headings.length > 0 ? (
+          <div className="hidden xl:block">
+            <div className="sticky top-6">
+              <DocToc headings={headings} />
+            </div>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

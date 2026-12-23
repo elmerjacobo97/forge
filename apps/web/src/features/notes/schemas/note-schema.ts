@@ -4,12 +4,12 @@ import { z } from "zod";
 export const NO_PROJECT = "none";
 export const NO_STATUS = "none";
 
-const titleSchema = z
+export const titleSchema = z
   .string()
   .min(2, "Title must be at least 2 characters.")
   .max(200, "Title must be at most 200 characters.");
 
-const contentSchema = z
+export const contentSchema = z
   .string()
   .min(1, "Content is required.")
   .max(100000, "Content must be at most 100000 characters.");

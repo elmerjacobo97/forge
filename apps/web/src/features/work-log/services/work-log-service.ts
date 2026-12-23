@@ -5,13 +5,7 @@ import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { WorkLogCreatePayload, WorkLogUpdatePayload } from "../schemas/work-log";
 import { normalizeParticipants } from "../schemas/work-log";
-import type {
-  WeeklyTicketActivity,
-  WeeklyWorkLogData,
-  WorkLog,
-  WorkLogKind,
-  WorkLogProjectOption,
-} from "../types";
+import type { WeeklyTicketActivity, WeeklyWorkLogData, WorkLog, WorkLogKind } from "../types";
 import { WORK_LOG_SELECT, toWorkLog, workLogRowSchema } from "../utils/work-log-row";
 import { collectParticipants, filterWorkLogs } from "../utils/work-log-state";
 
@@ -50,16 +44,6 @@ export interface WorkLogWeekQuery {
 }
 
 export const workLogService = {
-  async listProjectOptions(): Promise<WorkLogProjectOption[]> {
-    const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase
-      .from("dev_board_projects")
-      .select("id,name")
-      .order("name", { ascending: true });
-    if (error) throw failure(error, "Failed to load projects.");
-    return projectOptionRowSchema.array().parse(data ?? []);
-  },
-
   async fetchWeeklyData(query: WorkLogWeekQuery): Promise<WeeklyWorkLogData> {
     const supabase = await createSupabaseServerClient();
 
@@ -92,12 +76,16 @@ export const workLogService = {
     if (logsResult.error) throw failure(logsResult.error, "Failed to load work logs.");
     if (projectsResult.error) throw failure(projectsResult.error, "Failed to load projects.");
     if (eventsResult.error) throw failure(eventsResult.error, "Failed to load ticket events.");
-    if (commentsResult.error) throw failure(commentsResult.error, "Failed to load ticket comments.");
+    if (commentsResult.error)
+      throw failure(commentsResult.error, "Failed to load ticket comments.");
     if (timeEntriesResult.error) {
       throw failure(timeEntriesResult.error, "Failed to load ticket time entries.");
     }
 
-    const allWeekWorkLogs = workLogRowSchema.array().parse(logsResult.data ?? []).map(toWorkLog);
+    const allWeekWorkLogs = workLogRowSchema
+      .array()
+      .parse(logsResult.data ?? [])
+      .map(toWorkLog);
     const projects = projectOptionRowSchema.array().parse(projectsResult.data ?? []);
     const projectsById = new Map(projects.map((p) => [p.id, p.name]));
 
