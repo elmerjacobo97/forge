@@ -57,7 +57,6 @@ const sampleTicket = {
   projectName: "Forge",
   title: "Ship Work Log",
   column: "done",
-  totalElapsedMs: 3_600_000,
   weekElapsedMs: 3_600_000,
 };
 

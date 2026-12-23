@@ -119,10 +119,7 @@ export function WeeklySummaryView({
                     </h3>
                     <ul className="space-y-1.5 text-sm">
                       {projectTickets.map((ticket) => {
-                        const elapsed =
-                          ticket.weekElapsedMs > 0
-                            ? formatMsShort(ticket.weekElapsedMs)
-                            : formatMsShort(ticket.totalElapsedMs);
+                        const elapsed = formatMsShort(ticket.weekElapsedMs);
                         return (
                           <li
                             key={ticket.id}

@@ -23,10 +23,7 @@ export function formatMsShort(ms: number): string | null {
 }
 
 export function sumWeeklyTicketElapsedMs(tickets: WeeklyTicketActivity[]): number {
-  return tickets.reduce(
-    (sum, ticket) => sum + (ticket.weekElapsedMs > 0 ? ticket.weekElapsedMs : ticket.totalElapsedMs),
-    0,
-  );
+  return tickets.reduce((sum, ticket) => sum + ticket.weekElapsedMs, 0);
 }
 
 export interface WeeklyMarkdownInput {
@@ -105,10 +102,7 @@ export function buildWeeklyMarkdown(input: WeeklyMarkdownInput): string {
     if (projectTickets.length > 0) {
       lines.push("", "### Tickets");
       for (const ticket of projectTickets) {
-        const elapsed =
-          ticket.weekElapsedMs > 0
-            ? formatMsShort(ticket.weekElapsedMs)
-            : formatMsShort(ticket.totalElapsedMs);
+        const elapsed = formatMsShort(ticket.weekElapsedMs);
         const duration = elapsed ? ` (${elapsed})` : "";
         lines.push(`- [${ticket.column}] ${ticket.title}${duration}`);
       }

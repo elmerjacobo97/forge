@@ -28,7 +28,6 @@ const ticketRowSchema = z.object({
   project_id: z.string(),
   title: z.string(),
   column_id: z.string(),
-  total_elapsed_ms: z.number(),
 });
 
 function failure(error: { message?: string } | null, fallback: string): Error {
@@ -120,7 +119,7 @@ export const workLogService = {
     if (activeTicketIds.length > 0) {
       const ticketsResult = await supabase
         .from("dev_board_tickets")
-        .select("id,project_id,title,column_id,total_elapsed_ms")
+        .select("id,project_id,title,column_id")
         .in("id", activeTicketIds);
       if (ticketsResult.error) {
         throw failure(ticketsResult.error, "Failed to load weekly tickets.");
@@ -134,7 +133,6 @@ export const workLogService = {
           projectName: projectsById.get(row.project_id) ?? "Unknown project",
           title: row.title,
           column: row.column_id,
-          totalElapsedMs: row.total_elapsed_ms,
           weekElapsedMs: weekElapsedByTicket.get(row.id) ?? 0,
         }));
     }

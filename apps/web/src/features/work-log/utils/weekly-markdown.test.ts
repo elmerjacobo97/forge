@@ -37,8 +37,15 @@ describe("buildWeeklyMarkdown", () => {
           projectName: "Forge",
           title: "Implement Work Log",
           column: "done",
-          totalElapsedMs: 5_400_000,
           weekElapsedMs: 5_400_000,
+        },
+        {
+          id: "t2",
+          projectId: "p1",
+          projectName: "Forge",
+          title: "Only commented this week",
+          column: "review",
+          weekElapsedMs: 0,
         },
       ],
       workLogs: [
@@ -71,7 +78,9 @@ describe("buildWeeklyMarkdown", () => {
 
     expect(markdown).toContain("# Weekly Summary (2026-12-14 – 2026-12-20)");
     expect(markdown).toContain("## Forge");
+    expect(markdown).toContain("Dev: 1h 30m");
     expect(markdown).toContain("- [done] Implement Work Log (1h 30m)");
+    expect(markdown.split("\n")).toContain("- [review] Only commented this week");
     expect(markdown).toContain("### Review");
     expect(markdown).toContain("- Architecture review (45m) — alice, bob");
     expect(markdown).toContain("## General");

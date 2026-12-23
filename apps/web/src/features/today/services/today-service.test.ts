@@ -184,7 +184,7 @@ describe("todayService.fetchTodayData", () => {
           priority: "med",
           is_paused: true,
           timer_started_at: null,
-          total_elapsed_ms: 7_200_000, // 2h total, no week entries -> fallback to totalElapsedMs
+          total_elapsed_ms: 7_200_000, // 2h total, none of it this week
           last_moved_at: "2026-12-16T10:00:00.000Z",
           pr_url: null,
         },
@@ -203,7 +203,7 @@ describe("todayService.fetchTodayData", () => {
       dev_board_time_entries: [
         {
           ticket_id: "t-running-newest",
-          duration_ms: 1_800_000, // 30m in week (prefer weekElapsedMs over totalElapsedMs)
+          duration_ms: 1_800_000, // 30m in week (the rest is from earlier)
           ended_at: "2026-12-18T11:30:00.000Z",
         },
       ],
@@ -273,7 +273,7 @@ describe("todayService.fetchTodayData", () => {
       activeTicketCount: 3, // t-running-newest (time entry), t-review (comment), t-done (event)
       completedTicketCount: 1, // t-done
       workLogCount: 3,
-      devElapsedMs: 1_800_000 + 1_200_000 + 7_200_000, // weekElapsedMs when > 0, else totalElapsedMs
+      devElapsedMs: 1_800_000, // only time entries that ended this week
       workLogMinutes: 105,
     });
   });

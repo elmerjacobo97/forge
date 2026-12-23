@@ -41,7 +41,6 @@ export interface WeeklyTicketActivity {
   projectName: string;
   title: string;
   column: string;
-  totalElapsedMs: number;
   weekElapsedMs: number;
 }
 

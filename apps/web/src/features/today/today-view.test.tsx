@@ -94,7 +94,6 @@ const populatedData: TodayData = {
         projectName: "Forge",
         title: "Build Today view",
         column: "in_progress",
-        totalElapsedMs: 5_400_000,
         weekElapsedMs: 5_400_000,
       },
       {
@@ -103,7 +102,6 @@ const populatedData: TodayData = {
         projectName: "Forge",
         title: "Ship Work Log",
         column: "done",
-        totalElapsedMs: 1_800_000,
         weekElapsedMs: 1_800_000,
       },
     ],
