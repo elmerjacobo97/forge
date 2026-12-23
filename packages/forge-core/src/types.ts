@@ -359,3 +359,60 @@ export type ListOptions = {
   limit?: number;
   offset?: number;
 };
+
+export const POST_FORMATS = ["carousel", "video", "both"] as const;
+export type PostFormat = (typeof POST_FORMATS)[number];
+
+export const POST_STATUSES = ["idea", "scheduled", "published"] as const;
+export type PostStatus = (typeof POST_STATUSES)[number];
+
+export const POST_BLOG_STATUSES = ["none", "pending", "published"] as const;
+export type PostBlogStatus = (typeof POST_BLOG_STATUSES)[number];
+
+/** Everything a caller can write. `scheduledOn` is YYYY-MM-DD and `scheduledTime` is HH:MM, both local. */
+export interface PostFields {
+  title: string;
+  account: string;
+  isScheduled: boolean;
+  scheduledOn: string | null;
+  scheduledTime: string | null;
+  format: PostFormat | null;
+  postTitle: string | null;
+  caption: string | null;
+  pinnedComment: string | null;
+  assetPath: string | null;
+  music: string | null;
+  keyword: string | null;
+  context: string | null;
+  sourceUrl: string | null;
+  pillar: string | null;
+  category: string | null;
+  goal: string | null;
+  blogStatus: PostBlogStatus;
+  notes: string | null;
+  views: number | null;
+  likes: number | null;
+  comments: number | null;
+  shares: number | null;
+}
+
+export interface Post extends PostFields {
+  id: string;
+  /** Derived by the database: a scheduled post becomes published when its date passes. */
+  status: PostStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type PostCreateInput = Pick<PostFields, "title" | "account"> & Partial<PostFields>;
+export type PostUpdateInput = Partial<PostFields>;
+
+export interface PostListOptions extends ListOptions {
+  /** Latest date first. */
+  descending?: boolean;
+  account?: string;
+  status?: PostStatus;
+  from?: string;
+  to?: string;
+  q?: string;
+}
