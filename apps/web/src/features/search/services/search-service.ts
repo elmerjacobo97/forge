@@ -1,6 +1,6 @@
 import "server-only";
 
-import { DOC_KINDS } from "@forge/core";
+import { createPostsService, DOC_KINDS } from "@forge/core";
 import { z } from "zod";
 
 import { COLUMNS } from "@/features/dev-board/types/board";
@@ -32,7 +32,7 @@ function buildTicketSearchFilter(query: string): string {
 export const searchService = {
   async search(query: string): Promise<WorkspaceSearchResults> {
     const supabase = await createSupabaseServerClient();
-    const [docsResult, ticketsResult] = await Promise.all([
+    const [docsResult, ticketsResult, posts] = await Promise.all([
       supabase
         .from("notes")
         .select("id,title,kind,project_id")
@@ -45,6 +45,11 @@ export const searchService = {
         .or(buildTicketSearchFilter(query))
         .order("last_moved_at", { ascending: false })
         .limit(SEARCH_RESULTS_PER_GROUP),
+      createPostsService({ client: supabase }).list({
+        q: query,
+        limit: SEARCH_RESULTS_PER_GROUP,
+        descending: true,
+      }),
     ]);
     if (docsResult.error) throw new Error("Failed to search docs.");
     if (ticketsResult.error) throw new Error("Failed to search tickets.");
@@ -68,6 +73,13 @@ export const searchService = {
           column: row.column_id,
           projectId: row.project_id,
         })),
+      posts: posts.map(({ id, title, account, status, scheduledOn }) => ({
+        id,
+        title,
+        account,
+        status,
+        scheduledOn,
+      })),
     };
   },
 };

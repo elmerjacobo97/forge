@@ -1,5 +1,6 @@
 import type { ColumnId } from "@/features/dev-board/types/board";
 import type { DocKind } from "@/features/notes/types";
+import type { Post } from "@/features/posts/types";
 
 export interface DocSearchResult {
   id: string;
@@ -15,7 +16,10 @@ export interface TicketSearchResult {
   projectId: string;
 }
 
+export type PostSearchResult = Pick<Post, "id" | "title" | "account" | "status" | "scheduledOn">;
+
 export interface WorkspaceSearchResults {
   docs: DocSearchResult[];
   tickets: TicketSearchResult[];
+  posts: PostSearchResult[];
 }

@@ -1,6 +1,7 @@
 import type { IconSvgElement } from "@hugeicons/react";
 import {
   Bookmark01Icon,
+  Calendar03Icon,
   Clock01Icon,
   Folder01Icon,
   Note01Icon,
@@ -40,6 +41,13 @@ export const tools: ToolDef[] = [
     description: "Log off-ticket work and build your weekly summary",
     icon: Clock01Icon,
     hasOwnLogWork: true,
+  },
+  {
+    id: "posts",
+    path: "/posts",
+    name: "Posts",
+    description: "Content calendar to plan, prepare, and copy TikTok posts",
+    icon: Calendar03Icon,
   },
   {
     id: "docs",

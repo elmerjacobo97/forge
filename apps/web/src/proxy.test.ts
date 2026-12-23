@@ -37,16 +37,17 @@ describe("proxy", () => {
     );
   });
 
-  it.each(["/resources", "/bookmarks", "/notes", "/docs", "/today", "/work-log"])(
+  it.each(["/resources", "/bookmarks", "/notes", "/docs", "/today", "/work-log", "/posts"])(
     "protects retained routes: %s",
     async (pathname) => {
-    getClaims.mockResolvedValue({ data: null, error: null });
-    const response = await proxy(new NextRequest(`http://localhost${pathname}`));
+      getClaims.mockResolvedValue({ data: null, error: null });
+      const response = await proxy(new NextRequest(`http://localhost${pathname}`));
 
-    expect(response.headers.get("location")).toBe(
-      `http://localhost/login?redirect=${encodeURIComponent(pathname)}`,
-    );
-  });
+      expect(response.headers.get("location")).toBe(
+        `http://localhost/login?redirect=${encodeURIComponent(pathname)}`,
+      );
+    },
+  );
 
   it.each(["/robots.txt", "/sitemap.xml", "/opengraph-image", "/missing-page", "/s/abc123"])(
     "allows public and unknown paths: %s",

@@ -12,7 +12,7 @@ interface SearchResponse {
   hasFailed: boolean;
 }
 
-const NO_RESULTS: WorkspaceSearchResults = { docs: [], tickets: [] };
+const NO_RESULTS: WorkspaceSearchResults = { docs: [], tickets: [], posts: [] };
 
 async function fetchResults(query: string, signal: AbortSignal): Promise<WorkspaceSearchResults> {
   const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal });
@@ -20,7 +20,7 @@ async function fetchResults(query: string, signal: AbortSignal): Promise<Workspa
   return response.json();
 }
 
-/** Searches docs and tickets on the server while the user types. */
+/** Searches docs, tickets, and posts on the server while the user types. */
 export function useWorkspaceSearch(input: string) {
   const query = input.trim().slice(0, SEARCH_MAX_QUERY_LENGTH);
   const debouncedQuery = useDebounce(query, SEARCH_DEBOUNCE_MS);

@@ -29,7 +29,7 @@ function renderPalette() {
 }
 
 async function type(value: string) {
-  fireEvent.change(screen.getByPlaceholderText("Search docs, tickets, projects…"), {
+  fireEvent.change(screen.getByPlaceholderText("Search docs, tickets, posts, projects…"), {
     target: { value },
   });
   await act(async () => {
@@ -54,6 +54,15 @@ beforeEach(() => {
     Response.json({
       docs: [{ id: "d1", title: "Tax catalog", kind: "spec", projectId: null }],
       tickets: [{ id: "t1", title: "Fix tax webhook", column: "review", projectId: "p1" }],
+      posts: [
+        {
+          id: "s1",
+          title: "Tax tips",
+          account: "@dev",
+          status: "scheduled",
+          scheduledOn: "2027-01-04",
+        },
+      ],
     }),
   );
 });
@@ -86,6 +95,13 @@ describe("CommandPalette", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it("opens a post over the month it belongs to", async () => {
+    renderPalette();
+    await type("tax");
+    fireEvent.click(screen.getByText("Tax tips"));
+    expect(push).toHaveBeenCalledWith("/posts?month=2027-01&post=s1");
+  });
+
   it("finds an archived project by name", async () => {
     renderPalette();
     await type("speak");
@@ -94,12 +110,14 @@ describe("CommandPalette", () => {
 
   it("tells a failed search apart from an empty one", async () => {
     renderPalette();
-    fetchMock.mockResolvedValueOnce(Response.json({ docs: [], tickets: [] }));
+    fetchMock.mockResolvedValueOnce(Response.json({ docs: [], tickets: [], posts: [] }));
     await type("zzzz");
     expect(screen.getByText("No results found.")).toBeTruthy();
 
     fetchMock.mockResolvedValueOnce(Response.json({ error: "x" }, { status: 500 }));
     await type("zzzzz");
-    expect(screen.getByText("Docs and tickets could not be searched. Try again.")).toBeTruthy();
+    expect(
+      screen.getByText("Docs, tickets, and posts could not be searched. Try again."),
+    ).toBeTruthy();
   });
 });

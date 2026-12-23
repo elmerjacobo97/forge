@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { Clock01Icon, Folder01Icon, Note01Icon, TaskDone01Icon } from "@hugeicons/core-free-icons";
+import {
+  Calendar03Icon,
+  Clock01Icon,
+  Folder01Icon,
+  Note01Icon,
+  TaskDone01Icon,
+} from "@hugeicons/core-free-icons";
 
 import {
   Command,
@@ -18,6 +24,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { COLUMN_LABELS } from "@/features/dev-board/types/board";
 import type { Project } from "@/features/dev-board/types/project";
 import { DOC_KIND_LABELS } from "@/features/notes/utils/doc-meta";
+import { postHref } from "@/features/posts/utils/post-links";
+import { POST_STATUS_LABELS } from "@/features/posts/utils/post-meta";
 import { useWorkspaceSearch } from "@/features/search/hooks/use-workspace-search";
 import { tools } from "@/lib/tools";
 
@@ -73,7 +81,7 @@ export function CommandPalette({
       open={open}
       onOpenChange={onOpenChange}
       title="Search"
-      description="Search docs, tickets, projects, and actions"
+      description="Search docs, tickets, posts, projects, and actions"
       className="top-4 max-w-[calc(100%-2rem)] sm:top-1/4 sm:max-w-xl"
     >
       <PaletteContent
@@ -105,7 +113,11 @@ function PaletteContent({ projects, onClose, onOpenQuickLog }: PaletteContentPro
   const showQuickLog = matches(search, "log work meeting review support");
   const isEmpty =
     !showQuickLog &&
-    visibleTools.length + visibleProjects.length + results.docs.length + results.tickets.length ===
+    visibleTools.length +
+      visibleProjects.length +
+      results.docs.length +
+      results.tickets.length +
+      results.posts.length ===
       0;
 
   function open(path: string) {
@@ -114,10 +126,10 @@ function PaletteContent({ projects, onClose, onOpenQuickLog }: PaletteContentPro
   }
 
   return (
-    // The server filters docs and tickets, so cmdk must not filter them again.
+    // The server filters docs, tickets, and posts, so cmdk must not filter them again.
     <Command shouldFilter={false}>
       <CommandInput
-        placeholder="Search docs, tickets, projects…"
+        placeholder="Search docs, tickets, posts, projects…"
         value={query}
         onValueChange={setQuery}
       />
@@ -153,6 +165,20 @@ function PaletteContent({ projects, onClose, onOpenQuickLog }: PaletteContentPro
                   .filter(Boolean)
                   .join(" · ")}
                 onSelect={() => open(`/docs?doc=${doc.id}`)}
+              />
+            ))}
+          </CommandGroup>
+        ) : null}
+        {results.posts.length > 0 ? (
+          <CommandGroup heading="Posts">
+            {results.posts.map((post) => (
+              <PaletteItem
+                key={post.id}
+                value={`post-${post.id}`}
+                icon={Calendar03Icon}
+                label={post.title}
+                hint={`${post.account} · ${POST_STATUS_LABELS[post.status]}`}
+                onSelect={() => open(postHref(post))}
               />
             ))}
           </CommandGroup>
@@ -207,7 +233,7 @@ function PaletteContent({ projects, onClose, onOpenQuickLog }: PaletteContentPro
               Searching…
             </>
           ) : null}
-          {hasFailed ? "Docs and tickets could not be searched. Try again." : null}
+          {hasFailed ? "Docs, tickets, and posts could not be searched. Try again." : null}
           {isEmpty && !isSearching && !hasFailed ? "No results found." : null}
         </div>
       </CommandList>

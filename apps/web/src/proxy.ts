@@ -8,6 +8,7 @@ const protectedPathPrefixes = [
   "/dev-board",
   "/docs",
   "/notes",
+  "/posts",
   "/resources",
   "/today",
   "/work-log",
