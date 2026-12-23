@@ -9,11 +9,9 @@ import {
   KeyboardSensor,
   useSensor,
   useSensors,
-  closestCorners,
-  pointerWithin,
-  type CollisionDetection,
 } from "@dnd-kit/core";
 
+import { boardCollisionDetection } from "@/lib/board-collision";
 import { useBoardRealtime } from "../hooks/use-board-realtime";
 import { useBoardDrag } from "../hooks/use-board-drag";
 import { useBoardMutations, type MovePrompt } from "../hooks/use-board-mutations";
@@ -38,12 +36,6 @@ import { TicketDetailDialog } from "./ticket-detail-dialog";
 import { TicketDragOverlay } from "./ticket-drag-overlay";
 import { TicketForm } from "./ticket-form";
 import { TicketTimeDialog } from "./ticket-time-dialog";
-
-const boardCollisionDetection: CollisionDetection = (args) => {
-  const pointerCollisions = pointerWithin(args);
-  if (pointerCollisions.length > 0) return pointerCollisions;
-  return closestCorners(args);
-};
 
 interface ProjectBoardProps {
   project: Project;
