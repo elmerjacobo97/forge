@@ -1,6 +1,6 @@
 # Forge
 
-Forge is a personal developer workspace: **Today** (daily home), **Projects** (Kanban, Review Inbox, timers & analytics), **Work Log** (off-ticket work & Weekly Summary), **Docs & Specs** (notes, specs, shareable `/s/[token]` review links), and **Resources** (bookmarks). Web, CLI, and MCP share the same Supabase backend.
+Forge is a personal developer workspace: **Today** (daily home), **Projects** (Kanban, Review Inbox, timers & analytics), **Work Log** (off-ticket work & Weekly Summary), **Posts** (TikTok content calendar), **Docs & Specs** (notes, specs, shareable `/s/[token]` review links), and **Resources** (bookmarks). Web, CLI, and MCP share the same Supabase backend.
 
 ## Stack
 
@@ -47,6 +47,7 @@ To run a single web test: `pnpm --filter @forge/web exec vitest run --config tes
 - **Projects (`/dev-board`, `/dev-board/inbox`):** Multi-project Kanban with timers, editable time sessions, handoff fields, Review Inbox, and analytics.
 - **Work Log (`/work-log`):** Off-ticket entries (meetings, reviews, support, milestones) and Weekly Summary export.
 - **Docs & Specs (`/docs`, `/dev-board/[projectId]/docs`, `/s/[token]`):** Markdown docs, specs, meeting notes, decisions, and optional read-only public review links with client comments.
+- **Posts (`/posts`):** Content calendar and board for TikTok posts, with copy buttons for the title, description, and pinned comment.
 - **Resources (`/resources`):** Categorized developer links and bookmarks.
 
 ## CLI

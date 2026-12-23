@@ -12,13 +12,13 @@ See the root `package.json` for workspace scripts. Command scope and single-file
 
 **Workspace**: pnpm workspace with `apps/web` (Next.js 16), `apps/cli` (`forge-cli`), and `apps/mcp` (remote Cloudflare Worker). They share Supabase backend data. `packages/forge-core` contains shared CLI/MCP services.
 
-**Feature-first structure**: `apps/web/src/features/<feature>/` owns each feature's `components/`, `hooks/`, `services/`, `schemas/`, `types/`, `utils/`, and `actions.ts`. Active product features: `dev-board`, `work-log`, `notes`, `resources`, and `auth`. Keep feature logic inside its feature folder unless it is genuinely shared.
+**Feature-first structure**: `apps/web/src/features/<feature>/` owns each feature's `components/`, `hooks/`, `services/`, `schemas/`, `types/`, `utils/`, and `actions.ts`. Active product features: `dev-board`, `work-log`, `posts`, `notes`, `resources`, and `auth`. Keep feature logic inside its feature folder unless it is genuinely shared.
 
 **Tests**: web tests are colocated with the module they cover (`<module>.test.ts(x)`), with shared setup in `apps/web/src/test/setup.ts`. CLI-only tests live in `apps/cli/tests/`. Schema and service tests live in `packages/forge-core/tests/`. MCP tests live in `apps/mcp/tests/`.
 
 **Routing**: Next.js App Router under `apps/web/src/app/`. `(auth)` holds login/register and `(authenticated)` performs the server-side session guard. Keep pages thin.
 
-**Tool registry**: `apps/web/src/lib/tools.ts` drives sidebar and command palette. It lists Today, Projects (`/dev-board`), Work Log, Docs, and Resources.
+**Tool registry**: `apps/web/src/lib/tools.ts` drives sidebar and command palette. It lists Today, Projects (`/dev-board`), Work Log, Posts, Docs, and Resources.
 
 **Data**: Supabase schema is versioned in `supabase/migrations/`. User-owned rows are protected with RLS. Dev Board transitions use RPC functions so tickets, events, and time entries update atomically.
 
