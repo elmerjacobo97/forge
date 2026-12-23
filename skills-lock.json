@@ -1,40 +1,17 @@
 {
   "skills": {
-    "accessibility": {
-      "computedHash": "",
-      "source": "addyosmani/web-quality-skills",
-      "sourceType": "autoskills-registry"
-    },
-    "composition-patterns": {
-      "computedHash": "",
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "autoskills-registry"
-    },
-    "frontend-design": {
-      "computedHash": "",
-      "source": "anthropics/skills",
-      "sourceType": "autoskills-registry"
-    },
     "migrate-radix-to-base": {
-      "computedHash": "",
+      "commit": "b37b8de86abf8da35698ac8a0249118959330ed6",
+      "computedHash": "7644de21e9aa533904def58c30f809ae6574c3cabc6396ab8b03dee751e8ffbe",
       "skillPath": "skills/migrate-radix-to-base/SKILL.md",
-      "source": "shadcn/ui",
+      "source": "shadcn-ui/ui",
       "sourceType": "github"
     },
-    "react-best-practices": {
-      "computedHash": "",
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "autoskills-registry"
-    },
-    "seo": {
-      "computedHash": "",
-      "source": "addyosmani/web-quality-skills",
-      "sourceType": "autoskills-registry"
-    },
     "shadcn": {
-      "computedHash": "",
+      "commit": "b37b8de86abf8da35698ac8a0249118959330ed6",
+      "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
       "skillPath": "skills/shadcn/SKILL.md",
-      "source": "shadcn/ui",
+      "source": "shadcn-ui/ui",
       "sourceType": "github"
     },
     "supabase": {
@@ -50,16 +27,6 @@
       "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
       "source": "supabase/agent-skills",
       "sourceType": "github"
-    },
-    "tauri-v2": {
-      "computedHash": "",
-      "source": "nodnarbnitram/claude-code-extensions",
-      "sourceType": "autoskills-registry"
-    },
-    "typescript-advanced-types": {
-      "computedHash": "",
-      "source": "wshobson/agents",
-      "sourceType": "autoskills-registry"
     }
   },
   "version": 2
