@@ -1,29 +1,12 @@
-import { useSyncExternalStore } from "react";
-
 import { useClock } from "@/lib/hooks/use-clock";
+import { useIsClient } from "@/lib/hooks/use-is-client";
 
 import { type Ticket, isTimerColumn } from "../types/board";
 import { formatLocalDateTime, isOverdue } from "../utils/planning-dates";
 import { computeElapsed } from "../utils/timer";
 
-function subscribeClientRender(): () => void {
-  return () => {};
-}
-
-function getClientRenderSnapshot(): boolean {
-  return true;
-}
-
-function getServerRenderSnapshot(): boolean {
-  return false;
-}
-
 export function useTicketCardState(ticket: Ticket) {
-  const hasMounted = useSyncExternalStore(
-    subscribeClientRender,
-    getClientRenderSnapshot,
-    getServerRenderSnapshot,
-  );
+  const hasMounted = useIsClient();
 
   const timerActive = isTimerColumn(ticket.column);
   const timerRunning = timerActive && ticket.timerStartedAt !== null && !ticket.isPaused;

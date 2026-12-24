@@ -36,6 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useIsClient } from "@/lib/hooks/use-is-client";
 import { deleteWorkLogAction } from "../actions";
 import { WORK_LOG_KINDS, WORK_LOG_KIND_LABELS } from "../types";
 import type { WorkLog, WorkLogKind, WorkLogProjectOption } from "../types";
@@ -83,6 +84,7 @@ export function WorkLogEntries({
 }: WorkLogEntriesProps) {
   const [deleteTarget, setDeleteTarget] = useState<WorkLog | null>(null);
   const [isDeleting, startDelete] = useTransition();
+  const isClient = useIsClient();
 
   const projectsById = new Map(projects.map((p) => [p.id, p.name]));
   const totalMinutes = entries.reduce((sum, entry) => sum + (entry.durationMinutes ?? 0), 0);
@@ -274,7 +276,8 @@ export function WorkLogEntries({
                       </span>
                     ) : null}
                     <span className="text-xs text-muted-foreground">
-                      {formatTimestamp(entry.occurredAt)}
+                      {/* The server does not know the reader's time zone. */}
+                      {isClient ? formatTimestamp(entry.occurredAt) : null}
                     </span>
                   </div>
 
