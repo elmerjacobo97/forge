@@ -3,6 +3,7 @@ import {
   docShareUrl,
   postForgeUrl,
   projectForgeUrl,
+  projectShareUrl,
   resourceForgeUrl,
   ticketForgeUrl,
   toPostSummary,
@@ -229,10 +230,12 @@ function shortenDescription(description: string, max = 80): string {
 }
 
 export function formatProjectText(project: Project): string {
+  const shareUrl = projectShareUrl(project);
   return (
     `id:          ${project.id}\n` +
     `name:        ${project.name}\n` +
     `forge:       ${projectForgeUrl(project)}\n` +
+    (shareUrl ? `share:       ${shareUrl}\n` : "") +
     `description: ${shortenDescription(project.description)}\n` +
     `createdAt:   ${project.createdAt}`
   );
@@ -246,7 +249,12 @@ export function formatProjectListText(projects: Project[]): string {
 }
 
 function withProjectForgeUrl(project: Project) {
-  return { ...project, forgeUrl: projectForgeUrl(project) };
+  const shareUrl = projectShareUrl(project);
+  return {
+    ...project,
+    forgeUrl: projectForgeUrl(project),
+    ...(shareUrl ? { shareUrl } : {}),
+  };
 }
 
 export function formatProjectJson(project: Project): string {

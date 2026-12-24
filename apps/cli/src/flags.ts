@@ -53,6 +53,9 @@ export const BOOLEAN_FLAGS = new Set([
   "--idea",
   "--scheduled",
   "--latest-first",
+  "--enable",
+  "--disable",
+  "--regenerate",
 ]);
 
 export function getPositionals(args: string[]): string[] {
@@ -74,6 +77,22 @@ export function getPositionals(args: string[]): string[] {
     positionals.push(arg);
   }
   return positionals;
+}
+
+/** Parse the `share` flags used by both `doc share` and `project share`. */
+export function parseShareFlags(
+  args: string[],
+): { enabled: boolean; regenerate: boolean } | { error: string } {
+  const enable = hasFlag(args, "--enable");
+  const disable = hasFlag(args, "--disable");
+  const regenerate = hasFlag(args, "--regenerate");
+
+  if (enable && disable) return { error: "Use either --enable or --disable, not both." };
+  if (disable && regenerate) return { error: "Cannot combine --disable with --regenerate." };
+  if (!enable && !disable && !regenerate) {
+    return { error: "Specify --enable, --disable, or --regenerate." };
+  }
+  return { enabled: !disable, regenerate };
 }
 
 /** Parse `--tags a,b,c` into a trimmed string array. */

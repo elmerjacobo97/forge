@@ -10,6 +10,7 @@ import {
   getPositionals,
   hasFlag,
   parseListOptions,
+  parseShareFlags,
   parseTagsFlag,
 } from "../flags.js";
 import {
@@ -224,27 +225,16 @@ async function runShare(args: string[]): Promise<void> {
     return;
   }
 
-  const enable = hasFlag(args, "--enable");
-  const disable = hasFlag(args, "--disable");
-  const regenerate = hasFlag(args, "--regenerate");
-
-  if (enable && disable) {
-    fail("Use either --enable or --disable, not both.", json);
-    return;
-  }
-  if (disable && regenerate) {
-    fail("Cannot combine --disable with --regenerate.", json);
-    return;
-  }
-  if (!enable && !disable && !regenerate) {
-    fail("Specify --enable, --disable, or --regenerate.", json);
+  const flags = parseShareFlags(args);
+  if ("error" in flags) {
+    fail(flags.error, json);
     return;
   }
 
   const service = await createAuthedNotesService();
-  const updated = disable
-    ? await service.disableShare(id)
-    : await service.enableShare(id, { regenerate });
+  const updated = flags.enabled
+    ? await service.enableShare(id, { regenerate: flags.regenerate })
+    : await service.disableShare(id);
   writeNoteOutput(updated, json);
 }
 

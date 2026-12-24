@@ -29,7 +29,7 @@ Commands:
   note      Alias for doc
   log       Manage work logs (add|list|get|update|delete)
   post      Manage TikTok posts (create|list|get|update|delete)
-  project   Manage Dev Board projects (create|list|get|update|delete)
+  project   Manage Dev Board projects (create|list|get|update|share|delete)
   ticket    Manage Dev Board tickets (create|list|get|update|delete|move|next|comment|comments|report)
 
 Options:
