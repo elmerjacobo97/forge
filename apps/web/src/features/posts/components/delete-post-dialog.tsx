@@ -42,7 +42,7 @@ export function DeletePostDialog({ post, open, onOpenChange }: DeletePostDialogP
       open={open}
       onOpenChange={onOpenChange}
     >
-      <DialogContent className="max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Delete post?</DialogTitle>
           <DialogDescription>

@@ -41,7 +41,7 @@ export function KeyboardShortcuts({ open, onOpenChange }: KeyboardShortcutsProps
       open={open}
       onOpenChange={onOpenChange}
     >
-      <DialogContent className="max-w-sm">
+      <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>Keyboard shortcuts</DialogTitle>
           <DialogDescription>Quick ways to move around Forge.</DialogDescription>

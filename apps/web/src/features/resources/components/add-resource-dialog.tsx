@@ -168,7 +168,7 @@ export function AddResourceDialog({ isOpen, onOpenChange }: AddResourceDialogPro
       open={isOpen}
       onOpenChange={onOpenChange}
     >
-      <DialogContent className="max-h-[90vh] max-w-md grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden">
+      <DialogContent className="grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden">
         <DialogHeader>
           <DialogTitle>Add Resource</DialogTitle>
           <DialogDescription>

@@ -52,7 +52,7 @@ export function DeleteNoteDialog({
       open={isOpen}
       onOpenChange={onOpenChange}
     >
-      <DialogContent className="max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Delete note?</DialogTitle>
           <DialogDescription>{`"${note.title}" will be permanently removed.`}</DialogDescription>

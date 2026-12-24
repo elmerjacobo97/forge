@@ -34,7 +34,7 @@ export function StaleMovePrompt({
       open={open}
       onOpenChange={onOpenChange}
     >
-      <DialogContent className="max-w-md sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Long session logged</DialogTitle>
           <DialogDescription>

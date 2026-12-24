@@ -154,7 +154,7 @@ export function QuickLogDialog({
       open={open}
       onOpenChange={onOpenChange}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{editEntry ? "Edit work log" : "Log work"}</DialogTitle>
           <DialogDescription>
@@ -165,7 +165,7 @@ export function QuickLogDialog({
         <form
           id="quick-log-form"
           onSubmit={handleSubmit}
-          className="space-y-4"
+          className="-m-1 min-h-0 space-y-4 overflow-y-auto p-1"
         >
           <div className="space-y-1.5">
             <Label htmlFor="work-log-summary">Summary</Label>
@@ -308,7 +308,9 @@ export function QuickLogDialog({
               maxLength={20000}
             />
           </div>
+        </form>
 
+        <div className="space-y-4">
           {error ? (
             <p
               role="alert"
@@ -329,12 +331,13 @@ export function QuickLogDialog({
             </Button>
             <Button
               type="submit"
+              form="quick-log-form"
               disabled={isPending}
             >
               {isPending ? "Saving..." : editEntry ? "Save changes" : "Log work"}
             </Button>
           </DialogFooter>
-        </form>
+        </div>
       </DialogContent>
     </Dialog>
   );

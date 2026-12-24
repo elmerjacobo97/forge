@@ -48,7 +48,7 @@ export function TicketTimeDialog({
       open={open}
       onOpenChange={onOpenChange}
     >
-      <DialogContent className="max-h-[90vh] max-w-md grid-cols-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden sm:max-w-md">
+      <DialogContent className="grid-rows-[auto_minmax(0,1fr)] overflow-hidden">
         {ticket ? (
           <TicketTimeEditor
             key={`${ticket.id}-${open ? "open" : "closed"}`}

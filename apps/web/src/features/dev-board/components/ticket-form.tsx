@@ -41,7 +41,7 @@ export function TicketForm({
       open={open}
       onOpenChange={handleOpenChange}
     >
-      <DialogContent className="max-h-[90vh] max-w-md grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden sm:max-w-md">
+      <DialogContent className="grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden">
         <DialogHeader>
           <DialogTitle>{isEdit ? "Edit Ticket" : "New Ticket"}</DialogTitle>
           <DialogDescription>

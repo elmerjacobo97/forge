@@ -47,7 +47,7 @@ export function DeleteResourceDialog({
       open={isOpen}
       onOpenChange={onOpenChange}
     >
-      <DialogContent className="max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Delete resource?</DialogTitle>
           <DialogDescription>

@@ -43,7 +43,7 @@ export function DeleteProjectDialog({ project, isOpen, onOpenChange }: DeletePro
       open={isOpen}
       onOpenChange={onOpenChange}
     >
-      <DialogContent className="max-w-md sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Delete project?</DialogTitle>
           <DialogDescription>
