@@ -14,6 +14,7 @@ import {
   createNoteInput,
   createResourceInput,
   createTicketInput,
+  createPostInput,
   createWorkLogInput,
   docIdInput,
   getProjectInput,
@@ -21,6 +22,7 @@ import {
   listDocCommentsInput,
   listDocsInput,
   listNotesInput,
+  listPostsInput,
   listResourcesInput,
   listTicketTimeEntriesInput,
   listTicketsInput,
@@ -28,12 +30,14 @@ import {
   moveTicketInput,
   nextTicketInput,
   noteIdInput,
+  postIdInput,
   resolveDocCommentInput,
   resourceIdInput,
   shareDocInput,
   ticketIdInput,
   updateDocInput,
   updateNoteInput,
+  updatePostInput,
   updateResourceInput,
   updateTicketInput,
   updateWorkLogInput,
@@ -445,6 +449,56 @@ export class ForgeMcp extends McpAgent<Env, Record<string, never>, ForgeMcpProps
         inputSchema: workLogIdInput,
       },
       (args) => run((handlers) => handlers.deleteWorkLog(args)),
+    );
+
+    this.server.registerTool(
+      "forge_list_posts",
+      {
+        description:
+          "List TikTok posts of the Forge content calendar as summaries (no caption or notes), earliest date first. Optional filters: account (e.g. @name), status (idea, scheduled, published), from and to (YYYY-MM-DD, inclusive), q (searches title, caption, keyword, and notes), descending, limit, offset (offset requires limit). Use forge_get_post for the full text.",
+        inputSchema: listPostsInput,
+      },
+      (args) => run((handlers) => handlers.listPosts(args)),
+    );
+
+    this.server.registerTool(
+      "forge_get_post",
+      {
+        description:
+          "Get one TikTok post by postId with every field, including postTitle, caption, pinnedComment, and notes. Result includes forgeUrl: give it to the user as the Forge link.",
+        inputSchema: postIdInput,
+      },
+      (args) => run((handlers) => handlers.getPost(args)),
+    );
+
+    this.server.registerTool(
+      "forge_create_post",
+      {
+        description:
+          "Create a TikTok post in the Forge content calendar. Requires title (internal topic, 2-240 chars) and account. isScheduled false = idea, true = made and scheduled (needs scheduledOn). Published is automatic when the date passes; it cannot be set. scheduledOn is YYYY-MM-DD and scheduledTime is HH:MM, both Lima local time. Text to copy: postTitle, caption, pinnedComment (kept exactly as written, with line breaks and emojis). Other: format (carousel, video, both), assetPath (file to upload), music, keyword, context, sourceUrl, pillar, category, goal, blogStatus (none, pending, published), notes (markdown), views, likes, comments, shares. Before creating, check with forge_list_posts that the topic does not exist. Result includes forgeUrl: give it to the user as the Forge link.",
+        inputSchema: createPostInput,
+      },
+      (args) => run((handlers) => handlers.createPost(args)),
+    );
+
+    this.server.registerTool(
+      "forge_update_post",
+      {
+        description:
+          "Update a TikTok post by postId. Send only the fields to change; null clears an optional field. isScheduled false = idea, true = made and scheduled (needs scheduledOn). Published is automatic when the date passes; it cannot be set. scheduledOn is YYYY-MM-DD and scheduledTime is HH:MM, both Lima local time. Text to copy: postTitle, caption, pinnedComment (kept exactly as written, with line breaks and emojis). Other: format (carousel, video, both), assetPath (file to upload), music, keyword, context, sourceUrl, pillar, category, goal, blogStatus (none, pending, published), notes (markdown), views, likes, comments, shares. At least one field is required. Result includes forgeUrl: give it to the user as the Forge link.",
+        inputSchema: updatePostInput,
+      },
+      (args) => run((handlers) => handlers.updatePost(args)),
+    );
+
+    this.server.registerTool(
+      "forge_delete_post",
+      {
+        description:
+          "Delete a TikTok post by postId. Returns the deleted id. Cannot be undone.",
+        inputSchema: postIdInput,
+      },
+      (args) => run((handlers) => handlers.deletePost(args)),
     );
   }
 }

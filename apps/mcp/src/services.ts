@@ -3,6 +3,7 @@ import {
   createDevBoardService,
   createForgeClient,
   createNotesService,
+  createPostsService,
   createProjectsService,
   createResourcesService,
   createWorkLogsService,
@@ -17,6 +18,7 @@ export function createForgeServices(config: ForgeConfig, accessToken: string) {
     activity: createActivityService({ client }),
     resources: createResourcesService({ client }),
     notes: createNotesService({ client }),
+    posts: createPostsService({ client }),
     workLogs: createWorkLogsService({ client }),
   };
 }

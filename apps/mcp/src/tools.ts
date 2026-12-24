@@ -5,10 +5,12 @@ import {
   enrichWorkLogs,
   groupActivity,
   parseTicketTimeAdjustInput,
+  postForgeUrl,
   projectForgeUrl,
   resolveReportWindow,
   resourceForgeUrl,
   ticketForgeUrl,
+  toPostSummary,
   toTicketSummary,
   workLogForgeUrl,
 } from "@forge/core";
@@ -21,6 +23,11 @@ import type {
   NoteCreateInput,
   NoteListOptions,
   NoteUpdateInput,
+  Post,
+  PostCreateInput,
+  PostListOptions,
+  PostSummary,
+  PostUpdateInput,
   Project,
   ProjectCreateInput,
   Resource,
@@ -70,6 +77,11 @@ const withDocUrl = (note: Note): WithDocUrls => {
 const withWorkLogUrl = (workLog: WorkLog): WithForgeUrl<WorkLog> => ({
   ...workLog,
   forgeUrl: workLogForgeUrl(workLog),
+});
+
+const withPostUrl = (post: Post): WithForgeUrl<Post> => ({
+  ...post,
+  forgeUrl: postForgeUrl(post),
 });
 
 export interface TicketReportArgs {
@@ -382,6 +394,26 @@ export function createToolHandlers(services: ForgeServices) {
     deleteWorkLog: async ({ workLogId }: { workLogId: string }): Promise<{ id: string }> => {
       await services.workLogs.delete(workLogId);
       return { id: workLogId };
+    },
+
+    listPosts: async (input: PostListOptions): Promise<PostSummary[]> =>
+      (await services.posts.list(input)).map(toPostSummary),
+
+    getPost: async ({ postId }: { postId: string }): Promise<WithForgeUrl<Post>> =>
+      withPostUrl(await services.posts.get(postId)),
+
+    createPost: async (input: PostCreateInput): Promise<WithForgeUrl<Post>> =>
+      withPostUrl(await services.posts.create(input)),
+
+    updatePost: async ({
+      postId,
+      ...input
+    }: { postId: string } & PostUpdateInput): Promise<WithForgeUrl<Post>> =>
+      withPostUrl(await services.posts.update(postId, input)),
+
+    deletePost: async ({ postId }: { postId: string }): Promise<{ id: string }> => {
+      await services.posts.delete(postId);
+      return { id: postId };
     },
   };
 }

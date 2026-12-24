@@ -51,6 +51,11 @@ Full from-scratch walkthrough (accounts, OAuth App, KV, secrets, deploy, clients
 | `forge_create_work_log`          | `{ summary, kind?, projectId?, durationMinutes?, participants?, notes?, occurredAt? }` (`durationMinutes`: `1..1440`; `occurredAt` cannot be in the future; `participants` normalized lowercase)                          | `WorkLog`                                                                      |
 | `forge_update_work_log`          | `{ workLogId, summary?, kind?, projectId? \| null, durationMinutes? \| null, participants? \| addParticipants? \| removeParticipants?, notes? \| null, occurredAt? }` (at least one field; cannot combine `participants` with add/remove) | `WorkLog`                                                                      |
 | `forge_delete_work_log`          | `{ workLogId }`                                                                                                                                                                                                          | `{ id }`                                                                       |
+| `forge_list_posts` | `{ account?, status?, from?, to?, q?, descending?, limit?, offset? }` (`status`: `idea`, `scheduled`, `published`; dates `YYYY-MM-DD`; `offset` requires `limit`) | `PostSummary[]` (no caption or notes) |
+| `forge_get_post` | `{ postId }` | `Post` |
+| `forge_create_post` | `{ title, account, isScheduled?, scheduledOn?, scheduledTime?, postTitle?, caption?, pinnedComment?, format?, assetPath?, music?, keyword?, context?, sourceUrl?, pillar?, category?, goal?, blogStatus?, notes?, views?, likes?, comments?, shares? }` (`isScheduled: true` needs `scheduledOn`; published is automatic) | `Post` |
+| `forge_update_post` | `{ postId, …same fields }` (at least one field; `null` clears) | `Post` |
+| `forge_delete_post` | `{ postId }` | `{ id }` |
 
 Planning fields are optional. `complexity` accepts `low`, `medium`, or `high`; `startDate` and `dueDate` accept ISO 8601 timestamps with an explicit offset, such as `2026-09-28T21:29:00-06:00`. When both dates are supplied, Start Date must be on or before Due Date. Updates preserve omitted planning fields; use `clearComplexity`, `clearStartDate`, or `clearDueDate` to clear a value explicitly. These fields are also returned by ticket list, next-ticket, and get-ticket tools.
 

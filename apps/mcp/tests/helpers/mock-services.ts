@@ -9,6 +9,7 @@ import type {
   TicketEvent,
   TicketTimeEntry,
   WorkLog,
+  Post,
 } from "@forge/core";
 import type { ForgeServices } from "../../src/services.js";
 
@@ -45,6 +46,7 @@ export interface MockServices {
     getSharedDoc: Mock;
     addSharedDocComment: Mock;
   };
+  posts: { list: Mock; get: Mock; create: Mock; update: Mock; delete: Mock };
   workLogs: { list: Mock; get: Mock; create: Mock; update: Mock; delete: Mock };
 }
 
@@ -91,6 +93,13 @@ export function createMockServices(): MockServices {
       deleteComment: vi.fn(),
       getSharedDoc: vi.fn(),
       addSharedDocComment: vi.fn(),
+    },
+    posts: {
+      list: vi.fn(),
+      get: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
     },
     workLogs: {
       list: vi.fn(),
@@ -214,6 +223,39 @@ export function workLog(id: string, overrides: Partial<WorkLog> = {}): WorkLog {
     occurredAt: "2026-09-10T10:00:00.000Z",
     createdAt: "2026-09-10T10:00:00.000Z",
     updatedAt: "2026-09-10T10:00:00.000Z",
+    ...overrides,
+  };
+}
+
+export function post(id: string, overrides: Partial<Post> = {}): Post {
+  return {
+    id,
+    status: "scheduled",
+    title: `post ${id}`,
+    account: "@elmerjacobo.dev",
+    isScheduled: true,
+    scheduledOn: "2027-01-17",
+    scheduledTime: "12:30",
+    format: "video",
+    postTitle: null,
+    caption: "Line 1\n\n#git",
+    pinnedComment: null,
+    assetPath: null,
+    music: null,
+    keyword: null,
+    context: null,
+    sourceUrl: null,
+    pillar: null,
+    category: null,
+    goal: null,
+    blogStatus: "none",
+    notes: null,
+    views: null,
+    likes: null,
+    comments: null,
+    shares: null,
+    createdAt: "2026-12-01T00:00:00.000Z",
+    updatedAt: "2026-12-01T00:00:00.000Z",
     ...overrides,
   };
 }

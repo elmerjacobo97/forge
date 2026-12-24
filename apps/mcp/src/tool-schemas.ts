@@ -6,6 +6,10 @@ import {
   noteCreateSchema,
   noteUpdateSchema,
   normalizeTags,
+  postCreateSchema,
+  postDateSchema,
+  postStatusSchema,
+  postUpdateSchema,
   projectCreateSchema,
   resourceCreateSchema,
   ticketCreateSchema,
@@ -426,4 +430,36 @@ export const updateWorkLogInput = z
       message: "Cannot combine participants with addParticipants or removeParticipants.",
       path: ["participants"],
     },
+  );
+
+const postIdSchema = z.string().trim().min(1, "Post id is required.");
+
+export const listPostsInput = z
+  .strictObject({
+    account: z.string().trim().min(1, "Account must not be empty.").optional(),
+    status: postStatusSchema.optional(),
+    from: postDateSchema.optional(),
+    to: postDateSchema.optional(),
+    q: z.string().trim().min(1, "Search text must not be empty.").optional(),
+    descending: z.boolean().optional().describe("Latest date first. Default: earliest first."),
+    limit: z.number().int().min(1).optional(),
+    offset: z.number().int().min(0).optional(),
+  })
+  .refine((value) => value.offset === undefined || value.limit !== undefined, {
+    message: "Offset requires limit.",
+    path: ["offset"],
+  });
+
+export const postIdInput = {
+  postId: postIdSchema,
+};
+
+export const createPostInput = postCreateSchema;
+
+export const updatePostInput = z
+  .strictObject({ postId: postIdSchema, ...postUpdateSchema.shape })
+  .refine(
+    (value) =>
+      Object.entries(value).some(([key, field]) => key !== "postId" && field !== undefined),
+    { message: "Provide at least one field to update." },
   );
