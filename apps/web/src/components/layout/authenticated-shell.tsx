@@ -90,7 +90,6 @@ export function AuthenticatedShell({
               user={user}
               initialNotifications={initialNotifications}
               onOpenPalette={() => setPaletteOpen(true)}
-              onOpenQuickLog={() => setQuickLogOpen(true)}
             />
             <main className="flex min-h-0 flex-1 flex-col gap-4 p-4">{children}</main>
           </SidebarInset>

@@ -14,8 +14,6 @@ export interface ToolDef {
   name: string;
   description: string;
   icon: IconSvgElement;
-  /** The page already offers "Log work", so the header hides its own button. */
-  hasOwnLogWork?: boolean;
 }
 
 export const tools: ToolDef[] = [
@@ -25,7 +23,6 @@ export const tools: ToolDef[] = [
     name: "Today",
     description: "Daily home with focus tickets, quick work log, and weekly summary",
     icon: Sun01Icon,
-    hasOwnLogWork: true,
   },
   {
     id: "dev-board",
@@ -40,7 +37,6 @@ export const tools: ToolDef[] = [
     name: "Work Log",
     description: "Log off-ticket work and build your weekly summary",
     icon: Clock01Icon,
-    hasOwnLogWork: true,
   },
   {
     id: "posts",
