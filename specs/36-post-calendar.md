@@ -72,10 +72,10 @@
 - [ ] El calendario muestra los posts del mes en su día, y arrastrar uno guarda la fecha nueva sin tocar la hora.
 - [ ] Copiar la descripción conserva saltos de línea, emojis y hashtags exactos.
 - [ ] El filtro de cuenta se aplica igual en calendario y tablero, y se conserva en la URL.
-- [ ] Un cambio hecho por un agente aparece en la web sin recargar.
-- [ ] Hay 95 posts importados; fechas y textos coinciden con Notion, y repetir la importación no crea duplicados.
-- [ ] Nada se borra ni se edita en Notion.
-- [ ] Pasan tests, tipos, lint y build.
+- [x] Un cambio hecho por un agente aparece en la web sin recargar.
+- [x] Hay 95 posts importados; fechas y textos coinciden con Notion, y repetir la importación no crea duplicados.
+- [x] Nada se borra ni se edita en Notion.
+- [x] Pasan tests, tipos, lint y build.
 
 ## Riesgos
 
