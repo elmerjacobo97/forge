@@ -1,12 +1,13 @@
+import { postForgeUrl } from "@forge/core";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Calendar03Icon,
   Copy01Icon,
   Delete02Icon,
   Idea01Icon,
+  Link01Icon,
   PencilEdit01Icon,
 } from "@hugeicons/core-free-icons";
-import { toast } from "sonner";
 
 import { ActionsMenuTrigger } from "@/components/actions-menu-trigger";
 import {
@@ -15,7 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { useCopy } from "@/lib/hooks/use-copy";
+import { useCopyWithToast } from "../hooks/use-copy-with-toast";
 import type { Post } from "../types";
 
 export interface PostMenuHandlers {
@@ -30,12 +31,7 @@ interface PostMenuProps extends PostMenuHandlers {
 }
 
 export function PostMenu({ post, className, onEdit, onDelete, onSetScheduled }: PostMenuProps) {
-  const { copy } = useCopy();
-
-  async function copyCaption(caption: string) {
-    if (await copy(caption)) toast.success("Description copied.");
-    else toast.error("Could not copy the description.");
-  }
+  const { copyWithToast } = useCopyWithToast();
 
   return (
     <DropdownMenu>
@@ -55,7 +51,7 @@ export function PostMenu({ post, className, onEdit, onDelete, onSetScheduled }: 
           Edit
         </DropdownMenuItem>
         {post.caption ? (
-          <DropdownMenuItem onClick={() => void copyCaption(post.caption ?? "")}>
+          <DropdownMenuItem onClick={() => void copyWithToast("Description", post.caption ?? "")}>
             <HugeiconsIcon
               icon={Copy01Icon}
               strokeWidth={2}
@@ -63,6 +59,13 @@ export function PostMenu({ post, className, onEdit, onDelete, onSetScheduled }: 
             Copy description
           </DropdownMenuItem>
         ) : null}
+        <DropdownMenuItem onClick={() => void copyWithToast("Link", postForgeUrl(post))}>
+          <HugeiconsIcon
+            icon={Link01Icon}
+            strokeWidth={2}
+          />
+          Copy link
+        </DropdownMenuItem>
         {post.status === "published" ? null : (
           <DropdownMenuItem onClick={() => onSetScheduled(post, !post.isScheduled)}>
             <HugeiconsIcon

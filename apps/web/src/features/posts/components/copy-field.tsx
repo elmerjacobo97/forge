@@ -1,18 +1,12 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { useCopy } from "@/lib/hooks/use-copy";
+import { useCopyWithToast } from "../hooks/use-copy-with-toast";
 
 /** Text to paste in TikTok, shown and copied exactly as it was written. */
 export function CopyField({ label, text }: { label: string; text: string }) {
-  const { copied, copy } = useCopy();
-
-  async function handleCopy() {
-    if (await copy(text)) toast.success(`${label} copied.`);
-    else toast.error(`Could not copy the ${label.toLowerCase()}.`);
-  }
+  const { copied, copyWithToast } = useCopyWithToast();
 
   return (
     <section className="rounded-lg border border-border">
@@ -22,7 +16,7 @@ export function CopyField({ label, text }: { label: string; text: string }) {
           size="sm"
           variant="outline"
           aria-label={`Copy ${label.toLowerCase()}`}
-          onClick={() => void handleCopy()}
+          onClick={() => void copyWithToast(label, text)}
         >
           <HugeiconsIcon
             icon={copied ? Tick02Icon : Copy01Icon}

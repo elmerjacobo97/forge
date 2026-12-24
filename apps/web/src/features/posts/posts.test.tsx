@@ -92,6 +92,19 @@ describe("Posts", () => {
     expect(writeText).toHaveBeenCalledWith(caption);
   });
 
+  it("copies the link that agents and skills use to find the post", async () => {
+    const post = buildPost({ scheduledOn: "2027-01-17" });
+    linkedId.value = post.id;
+    renderPosts([], { linkedPost: post });
+
+    fireEvent.click(await screen.findByRole("button", { name: "Copy link" }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Link copied."));
+    expect(writeText).toHaveBeenCalledWith(
+      `https://forge.elmerjacobo.dev/posts?month=2027-01&post=${post.id}`,
+    );
+  });
+
   it("does not say it copied when the browser refuses", async () => {
     writeText.mockRejectedValue(new Error("denied"));
     const post = buildPost({ caption: "Text" });

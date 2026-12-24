@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef } from "react";
+import { postForgeUrl } from "@forge/core";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { PencilEdit01Icon } from "@hugeicons/core-free-icons";
+import { Link01Icon, PencilEdit01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 
 import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useCopyWithToast } from "../hooks/use-copy-with-toast";
 import type { Post } from "../types";
 import { formatSchedule } from "../utils/dates";
 import { POST_BLOG_STATUS_LABELS, POST_FORMAT_LABELS } from "../utils/post-meta";
@@ -38,6 +40,24 @@ function getDetails(post: Post): { label: string; value: string }[] {
   ];
   return details.flatMap(([label, value]) =>
     value === null ? [] : [{ label, value: value.toLocaleString("en-US") }],
+  );
+}
+
+function CopyLinkButton({ post }: { post: Post }) {
+  const { copied, copyWithToast } = useCopyWithToast();
+
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      onClick={() => void copyWithToast("Link", postForgeUrl(post))}
+    >
+      <HugeiconsIcon
+        icon={copied ? Tick02Icon : Link01Icon}
+        strokeWidth={2}
+      />
+      {copied ? "Copied" : "Copy link"}
+    </Button>
   );
 }
 
@@ -138,8 +158,9 @@ export function PostDetailDialog({
             {post ? [post.account, formatSchedule(post) ?? "No date"].join(" · ") : null}
           </DialogDescription>
           {post ? (
-            <div className="pt-1">
+            <div className="-mr-8 flex items-center justify-between gap-2 pt-1">
               <PostStatusBadge status={post.status} />
+              <CopyLinkButton post={post} />
             </div>
           ) : null}
         </DialogHeader>
