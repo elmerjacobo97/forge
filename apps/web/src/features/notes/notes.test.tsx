@@ -75,13 +75,12 @@ describe("Notes realtime", () => {
     render(
       <Notes
         userId="user-1"
-        notes={[doc1]}
+        docs={[doc1]}
         selectedDoc={doc1}
         comments={[]}
         filters={baseFilters}
         tags={["spec"]}
         projects={[{ id: projectId, name: "Forge" }]}
-        total={1}
       />,
     );
 
@@ -148,13 +147,12 @@ describe("Notes realtime", () => {
     render(
       <Notes
         userId="user-1"
-        notes={[doc1]}
+        docs={[doc1]}
         selectedDoc={doc1}
         comments={[]}
         filters={{ ...baseFilters, project: projectId }}
         tags={["spec"]}
         projects={[{ id: projectId, name: "Forge" }]}
-        total={1}
         lockedProjectId={projectId}
       />,
     );
@@ -202,12 +200,11 @@ describe("Notes linked doc", () => {
   it("links the open doc in the URL when editing starts, keeping other params", () => {
     render(
       <Notes
-        notes={[doc1]}
+        docs={[doc1]}
         selectedDoc={doc1}
         filters={baseFilters}
         tags={[]}
         projects={[]}
-        total={1}
       />,
     );
 

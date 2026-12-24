@@ -1,28 +1,38 @@
 import "server-only";
 
 import { notesService } from "../services/notes-service";
-import type { Note } from "../types";
+import type { DocComment, DocSummary, Note } from "../types";
 
 interface SelectDocOptions {
   docId: string | undefined;
-  notes: Note[];
+  docs: DocSummary[];
   /** When set, a linked doc from another project is ignored. */
   projectId?: string;
 }
 
-/** Resolves the doc to open, even when a link points outside the loaded list. */
+interface SelectedDoc {
+  selectedDoc: Note | null;
+  comments: DocComment[];
+}
+
+async function loadDoc(docId: string): Promise<SelectedDoc> {
+  const [selectedDoc, comments] = await Promise.all([
+    notesService.getNote(docId),
+    notesService.listComments(docId),
+  ]);
+  return { selectedDoc, comments };
+}
+
+/** Loads the linked doc, or the first listed one when the link is missing or not valid here. */
 export async function selectDoc({
   docId,
-  notes,
+  docs,
   projectId,
-}: SelectDocOptions): Promise<Note | null> {
-  const firstDoc = notes[0] ?? null;
-  if (!docId) return firstDoc;
-
-  const listedDoc = notes.find((note) => note.id === docId);
-  if (listedDoc) return listedDoc;
-
-  const linkedDoc = await notesService.getNote(docId);
-  if (!linkedDoc || (projectId && linkedDoc.projectId !== projectId)) return firstDoc;
-  return linkedDoc;
+}: SelectDocOptions): Promise<SelectedDoc> {
+  if (docId) {
+    const linked = await loadDoc(docId);
+    const isAllowed = !projectId || linked.selectedDoc?.projectId === projectId;
+    if (linked.selectedDoc && isAllowed) return linked;
+  }
+  return docs[0] ? loadDoc(docs[0].id) : { selectedDoc: null, comments: [] };
 }

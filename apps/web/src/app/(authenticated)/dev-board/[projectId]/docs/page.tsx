@@ -7,7 +7,6 @@ import { parseNoteFilters } from "@/features/notes/schemas/note-filters";
 import { notesService } from "@/features/notes/services/notes-service";
 import { projectShareService } from "@/features/notes/services/project-share-service";
 import { selectDoc } from "@/features/notes/utils/select-doc";
-import { parseVisibleParam } from "@/lib/pagination";
 
 export default async function DevBoardProjectDocsPage({
   params,
@@ -28,30 +27,27 @@ export default async function DevBoardProjectDocsPage({
 
   const parsedFilters = parseNoteFilters(resolvedSearchParams);
   const filters = { ...parsedFilters, project: project.id };
-  const visible = parseVisibleParam(resolvedSearchParams.visible);
 
-  const [{ notes, tags, total }, share] = await Promise.all([
-    notesService.fetchNotesPage(filters, visible),
+  const [{ docs, tags }, share] = await Promise.all([
+    notesService.listDocs(filters),
     projectShareService.getShare(project.id),
   ]);
-  const selectedDoc = await selectDoc({
+  const { selectedDoc, comments } = await selectDoc({
     docId: filters.doc,
-    notes,
+    docs,
     projectId: project.id,
   });
-  const comments = selectedDoc ? await notesService.listComments(selectedDoc.id) : [];
 
   return (
     <ProjectDocsView
       userId={user.id}
       project={{ id: project.id, name: project.name }}
       share={share}
-      notes={notes}
+      docs={docs}
       selectedDoc={selectedDoc}
       comments={comments}
       filters={filters}
       tags={tags}
-      total={total}
     />
   );
 }

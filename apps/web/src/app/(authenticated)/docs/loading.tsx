@@ -14,15 +14,12 @@ export default function DocsLoading() {
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[280px_1fr]">
           <div className="flex flex-col gap-2 rounded-xl border border-border p-3">
             <Skeleton className="h-9 w-full" />
-            <div className="flex gap-2">
-              <Skeleton className="h-8 flex-1" />
-              <Skeleton className="h-8 flex-1" />
-            </div>
+            <Skeleton className="h-8 w-24" />
             <div className="mt-2 flex flex-col gap-2">
               {items.map((item) => (
                 <Skeleton
                   key={item}
-                  className="h-12 w-full rounded-lg"
+                  className="h-8 w-full"
                 />
               ))}
             </div>

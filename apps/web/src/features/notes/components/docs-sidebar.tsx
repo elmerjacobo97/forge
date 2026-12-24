@@ -1,35 +1,26 @@
 "use client";
 
-import { useCallback, useMemo, useTransition } from "react";
+import { useCallback, useMemo, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Link01Icon, Note01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
+import { Note01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 
-import { Badge } from "@/components/ui/badge";
 import { SearchInput } from "@/components/search-input";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useUrlSearch } from "@/lib/hooks/use-url-search";
-import { cn } from "@/lib/utils";
+import { useOpenDocGroups } from "../hooks/use-open-doc-groups";
 import type { NoteFilters } from "../schemas/note-filters";
-import { DOC_KINDS, DOC_STATUSES, type Note, type NoteProject } from "../types";
-import {
-  buildDocsQuery,
-  DOC_KIND_BADGE_CLASSES,
-  DOC_KIND_LABELS,
-  DOC_STATUS_BADGE_CLASSES,
-  DOC_STATUS_LABELS,
-} from "../utils/doc-meta";
+import type { DocSummary, NoteProject } from "../types";
+import { groupDocs } from "../utils/doc-groups";
+import { buildDocsQuery, countActiveDocFilters } from "../utils/doc-meta";
+import { DocsFilterMenu } from "./docs-filter-menu";
+import { DocsGroup } from "./docs-group";
 
 interface DocsSidebarProps {
-  docs: Note[];
+  docs: DocSummary[];
   selectedDocId: string | null;
+  /** Group of the open doc, which may be missing from a filtered list. */
+  selectedGroupKey: string | null;
   filters: NoteFilters;
   tags: string[];
   projects: NoteProject[];
@@ -38,15 +29,10 @@ interface DocsSidebarProps {
   onSelectDoc?: (docId: string) => void;
 }
 
-interface DocGroup {
-  key: string;
-  label: string;
-  items: Note[];
-}
-
 export function DocsSidebar({
   docs,
   selectedDocId,
+  selectedGroupKey,
   filters,
   tags,
   projects,
@@ -57,6 +43,8 @@ export function DocsSidebar({
   const router = useRouter();
   const pathname = usePathname();
   const [isNavigating, startNavigating] = useTransition();
+  const { isGroupOpen, setGroupOpen } = useOpenDocGroups(selectedGroupKey);
+  const [closedResultGroups, setClosedResultGroups] = useState<ReadonlySet<string>>(new Set());
 
   const applyFilters = useCallback(
     (next: Partial<NoteFilters>) => {
@@ -72,41 +60,22 @@ export function DocsSidebar({
     applyFilters({ q }),
   );
 
-  const groups = useMemo<DocGroup[]>(() => {
-    if (lockedProjectId) {
-      const projectName = projects.find((p) => p.id === lockedProjectId)?.name ?? "Project docs";
-      return docs.length > 0 ? [{ key: lockedProjectId, label: projectName, items: docs }] : [];
+  const groups = useMemo(() => groupDocs(docs, projects), [docs, projects]);
+  const isFiltered = Boolean(filters.q) || countActiveDocFilters(filters, lockedProjectId) > 0;
+
+  /** Results start open, and closing one does not change what the full list remembers. */
+  function handleGroupOpenChange(key: string, isOpen: boolean) {
+    if (!isFiltered) {
+      setGroupOpen(key, isOpen);
+      return;
     }
-
-    const projectNames = new Map(projects.map((p) => [p.id, p.name]));
-    const personal: Note[] = [];
-    const byProject = new Map<string, Note[]>();
-
-    for (const doc of docs) {
-      if (!doc.projectId) {
-        personal.push(doc);
-      } else {
-        const list = byProject.get(doc.projectId) ?? [];
-        list.push(doc);
-        byProject.set(doc.projectId, list);
-      }
-    }
-
-    const result: DocGroup[] = [];
-    if (personal.length > 0) {
-      result.push({ key: "personal", label: "Personal", items: personal });
-    }
-
-    const projectGroups = Array.from(byProject.entries())
-      .map(([projectId, items]) => ({
-        key: projectId,
-        label: projectNames.get(projectId) ?? "Project",
-        items,
-      }))
-      .sort((a, b) => a.label.localeCompare(b.label));
-
-    return [...result, ...projectGroups];
-  }, [docs, lockedProjectId, projects]);
+    setClosedResultGroups((closed) => {
+      const nextClosed = new Set(closed);
+      if (isOpen) nextClosed.delete(key);
+      else nextClosed.add(key);
+      return nextClosed;
+    });
+  }
 
   function handleSelect(docId: string) {
     applyFilters({ doc: docId });
@@ -115,7 +84,7 @@ export function DocsSidebar({
 
   return (
     <aside className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card">
-      <div className="flex flex-col gap-2.5 border-b border-border p-3">
+      <div className="flex flex-col gap-1.5 border-b border-border p-3 pb-1.5">
         <div className="flex items-center gap-2">
           <SearchInput
             className="min-w-0 flex-1"
@@ -138,126 +107,13 @@ export function DocsSidebar({
             New
           </Button>
         </div>
-
-        <div className="grid grid-cols-2 gap-1.5">
-          <Select
-            value={filters.kind}
-            items={[
-              { value: "all", label: "All types" },
-              ...DOC_KINDS.map((k) => ({ value: k, label: DOC_KIND_LABELS[k] })),
-            ]}
-            onValueChange={(value) =>
-              applyFilters({ kind: (value ?? "all") as NoteFilters["kind"] })
-            }
-          >
-            <SelectTrigger
-              size="sm"
-              className="w-full text-xs"
-              aria-label="Filter by type"
-            >
-              <SelectValue placeholder="Type" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All types</SelectItem>
-              {DOC_KINDS.map((k) => (
-                <SelectItem
-                  key={k}
-                  value={k}
-                >
-                  {DOC_KIND_LABELS[k]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={filters.status}
-            items={[
-              { value: "all", label: "All statuses" },
-              ...DOC_STATUSES.map((s) => ({ value: s, label: DOC_STATUS_LABELS[s] })),
-            ]}
-            onValueChange={(value) =>
-              applyFilters({ status: (value ?? "all") as NoteFilters["status"] })
-            }
-          >
-            <SelectTrigger
-              size="sm"
-              className="w-full text-xs"
-              aria-label="Filter by status"
-            >
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              {DOC_STATUSES.map((s) => (
-                <SelectItem
-                  key={s}
-                  value={s}
-                >
-                  {DOC_STATUS_LABELS[s]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {!lockedProjectId ? (
-            <Select
-              value={filters.project}
-              items={[
-                { value: "all", label: "All projects" },
-                ...projects.map((p) => ({ value: p.id, label: p.name })),
-              ]}
-              onValueChange={(value) => applyFilters({ project: value ?? "all" })}
-            >
-              <SelectTrigger
-                size="sm"
-                className="w-full text-xs"
-                aria-label="Filter by project"
-              >
-                <SelectValue placeholder="Project" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All projects</SelectItem>
-                {projects.map((p) => (
-                  <SelectItem
-                    key={p.id}
-                    value={p.id}
-                  >
-                    {p.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : null}
-
-          <Select
-            value={filters.tag}
-            items={[
-              { value: "all", label: "All tags" },
-              ...tags.map((tag) => ({ value: tag, label: `#${tag}` })),
-            ]}
-            onValueChange={(value) => applyFilters({ tag: value ?? "all" })}
-          >
-            <SelectTrigger
-              size="sm"
-              className={cn("w-full text-xs", lockedProjectId && "col-span-2")}
-              aria-label="Filter by tag"
-            >
-              <SelectValue placeholder="Tag" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All tags</SelectItem>
-              {tags.map((tag) => (
-                <SelectItem
-                  key={tag}
-                  value={tag}
-                >
-                  #{tag}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <DocsFilterMenu
+          filters={filters}
+          tags={tags}
+          projects={projects}
+          lockedProjectId={lockedProjectId}
+          onChange={applyFilters}
+        />
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
@@ -274,76 +130,16 @@ export function DocsSidebar({
             </p>
           </div>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-0.5">
             {groups.map((group) => (
-              <section
+              <DocsGroup
                 key={group.key}
-                aria-label={group.label}
-              >
-                <div className="mb-1 flex items-center justify-between px-2">
-                  <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                    {group.label}
-                  </span>
-                  <span className="font-mono text-[10px] text-muted-foreground">
-                    {group.items.length}
-                  </span>
-                </div>
-                <ul className="flex flex-col gap-0.5">
-                  {group.items.map((doc) => {
-                    const isSelected = doc.id === selectedDocId;
-                    const isShared = Boolean(doc.sharedAt && doc.shareToken);
-                    return (
-                      <li key={doc.id}>
-                        <button
-                          type="button"
-                          onClick={() => handleSelect(doc.id)}
-                          aria-current={isSelected ? "true" : undefined}
-                          className={cn(
-                            "flex w-full flex-col gap-1 rounded-lg px-2.5 py-2 text-left transition-colors",
-                            isSelected ? "bg-accent text-accent-foreground" : "hover:bg-accent/50",
-                          )}
-                        >
-                          <div className="flex items-center gap-1.5">
-                            <span className="min-w-0 flex-1 truncate text-xs font-medium">
-                              {doc.title}
-                            </span>
-                            {isShared ? (
-                              <HugeiconsIcon
-                                icon={Link01Icon}
-                                strokeWidth={2}
-                                className="size-3 shrink-0 text-emerald-600 dark:text-emerald-400"
-                                aria-label="Shared"
-                              />
-                            ) : null}
-                          </div>
-                          <div className="flex flex-wrap items-center gap-1">
-                            <Badge
-                              variant="outline"
-                              className={cn(
-                                "h-4 px-1.5 text-[10px]",
-                                DOC_KIND_BADGE_CLASSES[doc.kind],
-                              )}
-                            >
-                              {DOC_KIND_LABELS[doc.kind]}
-                            </Badge>
-                            {doc.status ? (
-                              <Badge
-                                variant="outline"
-                                className={cn(
-                                  "h-4 px-1.5 text-[10px]",
-                                  DOC_STATUS_BADGE_CLASSES[doc.status],
-                                )}
-                              >
-                                {DOC_STATUS_LABELS[doc.status]}
-                              </Badge>
-                            ) : null}
-                          </div>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
+                group={group}
+                selectedDocId={selectedDocId}
+                isOpen={isFiltered ? !closedResultGroups.has(group.key) : isGroupOpen(group.key)}
+                onOpenChange={(isOpen) => handleGroupOpenChange(group.key, isOpen)}
+                onSelectDoc={handleSelect}
+              />
             ))}
           </div>
         )}

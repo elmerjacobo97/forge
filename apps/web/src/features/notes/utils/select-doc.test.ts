@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ getNote: vi.fn() }));
-vi.mock("../services/notes-service", () => ({ notesService: { getNote: mocks.getNote } }));
+const mocks = vi.hoisted(() => ({ getNote: vi.fn(), listComments: vi.fn() }));
+vi.mock("../services/notes-service", () => ({ notesService: mocks }));
 
 import type { Note } from "../types";
 import { selectDoc } from "./select-doc";
@@ -23,28 +23,36 @@ function makeDoc(id: string, projectId: string | null = null): Note {
   };
 }
 
-const notes = [makeDoc("first"), makeDoc("second")];
+const docs = [makeDoc("first"), makeDoc("second")];
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.getNote.mockImplementation(async (id: string) => makeDoc(id));
+  mocks.listComments.mockResolvedValue([]);
+});
 
 describe("selectDoc", () => {
-  it("opens the first doc without a link and the listed doc with one", async () => {
-    expect((await selectDoc({ docId: undefined, notes }))?.id).toBe("first");
-    expect((await selectDoc({ docId: "second", notes }))?.id).toBe("second");
-    expect(mocks.getNote).not.toHaveBeenCalled();
-  });
-
-  it("loads a linked doc that is outside the list", async () => {
-    mocks.getNote.mockResolvedValue(makeDoc("older"));
-    expect((await selectDoc({ docId: "older", notes }))?.id).toBe("older");
+  it("loads the first doc without a link and the linked doc with one", async () => {
+    expect((await selectDoc({ docId: undefined, docs })).selectedDoc?.id).toBe("first");
+    expect((await selectDoc({ docId: "outside-the-list", docs })).selectedDoc?.id).toBe(
+      "outside-the-list",
+    );
+    expect(mocks.listComments).toHaveBeenLastCalledWith("outside-the-list");
   });
 
   it("falls back when the doc is gone or belongs to another project", async () => {
     mocks.getNote.mockResolvedValueOnce(null);
-    expect((await selectDoc({ docId: "gone", notes }))?.id).toBe("first");
+    expect((await selectDoc({ docId: "gone", docs })).selectedDoc?.id).toBe("first");
 
     mocks.getNote.mockResolvedValueOnce(makeDoc("other", "project-2"));
-    const selected = await selectDoc({ docId: "other", notes, projectId: "project-1" });
-    expect(selected?.id).toBe("first");
+    const { selectedDoc } = await selectDoc({ docId: "other", docs, projectId: "project-1" });
+    expect(selectedDoc?.id).toBe("first");
+  });
+
+  it("opens nothing when there are no docs", async () => {
+    expect(await selectDoc({ docId: undefined, docs: [] })).toEqual({
+      selectedDoc: null,
+      comments: [],
+    });
   });
 });

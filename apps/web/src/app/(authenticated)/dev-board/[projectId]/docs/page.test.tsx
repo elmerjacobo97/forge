@@ -9,7 +9,8 @@ const mocks = vi.hoisted(() => ({
   }),
   getCurrentUser: vi.fn(),
   getProject: vi.fn(),
-  fetchNotesPage: vi.fn(),
+  listDocs: vi.fn(),
+  getNote: vi.fn(),
   listComments: vi.fn(),
   getShare: vi.fn(),
 }));
@@ -29,7 +30,8 @@ vi.mock("@/features/dev-board/services/projects-service", () => ({
 }));
 vi.mock("@/features/notes/services/notes-service", () => ({
   notesService: {
-    fetchNotesPage: mocks.fetchNotesPage,
+    listDocs: mocks.listDocs,
+    getNote: mocks.getNote,
     listComments: mocks.listComments,
   },
 }));
@@ -87,27 +89,23 @@ describe("DevBoardProjectDocsPage", () => {
 
     await expect(renderPage()).rejects.toThrow("NOT_FOUND");
     expect(mocks.notFound).toHaveBeenCalledOnce();
-    expect(mocks.fetchNotesPage).not.toHaveBeenCalled();
+    expect(mocks.listDocs).not.toHaveBeenCalled();
   });
 
   it("loads docs filtered to the project and fetches selected doc comments", async () => {
     mocks.getProject.mockResolvedValue(project);
-    mocks.fetchNotesPage.mockResolvedValue({
-      notes: [sampleDoc],
-      tags: ["spec"],
-      total: 1,
-    });
+    mocks.listDocs.mockResolvedValue({ docs: [sampleDoc], tags: ["spec"] });
+    mocks.getNote.mockResolvedValue(sampleDoc);
     mocks.listComments.mockResolvedValue([]);
     mocks.getShare.mockResolvedValue({ shareToken: null, sharedAt: null, sharedDocCount: 0 });
 
     await renderPage({ kind: "spec" });
 
-    expect(mocks.fetchNotesPage).toHaveBeenCalledWith(
+    expect(mocks.listDocs).toHaveBeenCalledWith(
       expect.objectContaining({
         project: project.id,
         kind: "spec",
       }),
-      expect.any(Number),
     );
     expect(mocks.listComments).toHaveBeenCalledWith(sampleDoc.id);
     expect(mocks.getShare).toHaveBeenCalledWith(project.id);

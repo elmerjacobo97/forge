@@ -5,7 +5,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Note01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 
-import { ListPagination } from "@/components/list-pagination";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { AddNoteDialog } from "./components/add-note-dialog";
@@ -13,8 +12,9 @@ import { DocWorkspace } from "./components/doc-workspace";
 import { DocsSidebar } from "./components/docs-sidebar";
 import { useDocsRealtime } from "./hooks/use-docs-realtime";
 import type { NoteFilters } from "./schemas/note-filters";
-import type { DocComment, Note, NoteProject } from "./types";
+import type { DocComment, DocSummary, Note, NoteProject } from "./types";
 import { DOCS_VIEWPORT_HEIGHT_CLASS } from "./utils/docs-layout";
+import { getDocGroupKey } from "./utils/doc-groups";
 import { buildDocsQuery } from "./utils/doc-meta";
 import type { DocChange, DocCommentChange } from "./utils/docs-realtime";
 
@@ -22,26 +22,24 @@ const REALTIME_REFRESH_DEBOUNCE_MS = 150;
 
 interface NotesProps {
   userId?: string;
-  notes: Note[];
-  selectedDoc?: Note | null;
+  docs: DocSummary[];
+  selectedDoc: Note | null;
   comments?: DocComment[];
   filters: NoteFilters;
   tags: string[];
   projects: NoteProject[];
-  total: number;
   lockedProjectId?: string;
   hideHeader?: boolean;
 }
 
 export function Notes({
   userId,
-  notes,
+  docs,
   selectedDoc,
   comments = [],
   filters,
   tags,
   projects,
-  total,
   lockedProjectId,
   hideHeader = false,
 }: NotesProps) {
@@ -58,14 +56,8 @@ export function Notes({
     if (filters.doc) setMobileView("doc");
   }
 
-  const activeDoc =
-    selectedDoc ??
-    (filters.doc ? notes.find((n) => n.id === filters.doc) : undefined) ??
-    notes[0] ??
-    null;
-
-  const activeDocId = activeDoc?.id ?? null;
-  const loadedDocIds = useMemo(() => new Set(notes.map((n) => n.id)), [notes]);
+  const activeDocId = selectedDoc?.id ?? null;
+  const loadedDocIds = useMemo(() => new Set(docs.map((doc) => doc.id)), [docs]);
 
   useEffect(() => {
     return () => {
@@ -147,14 +139,15 @@ export function Notes({
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[290px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
         <div
           className={cn(
-            "min-h-0 flex-col gap-2",
-            mobileView === "doc" && activeDoc ? "hidden lg:flex" : "flex",
+            "min-h-0 flex-col",
+            mobileView === "doc" && selectedDoc ? "hidden lg:flex" : "flex",
           )}
         >
           <div className="min-h-0 flex-1">
             <DocsSidebar
-              docs={notes}
-              selectedDocId={activeDoc?.id ?? null}
+              docs={docs}
+              selectedDocId={activeDocId}
+              selectedGroupKey={selectedDoc ? getDocGroupKey(selectedDoc) : null}
               filters={filters}
               tags={tags}
               projects={projects}
@@ -163,22 +156,18 @@ export function Notes({
               onSelectDoc={() => setMobileView("doc")}
             />
           </div>
-          <ListPagination
-            loaded={notes.length}
-            total={total}
-          />
         </div>
 
         <div
           className={cn(
             "min-h-0 flex-col",
-            mobileView === "list" && activeDoc ? "hidden lg:flex" : "flex",
+            mobileView === "list" && selectedDoc ? "hidden lg:flex" : "flex",
           )}
         >
-          {activeDoc ? (
+          {selectedDoc ? (
             <DocWorkspace
-              key={activeDoc.id}
-              doc={activeDoc}
+              key={selectedDoc.id}
+              doc={selectedDoc}
               comments={comments}
               projects={projects}
               lockedProjectId={lockedProjectId}

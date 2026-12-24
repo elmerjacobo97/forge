@@ -27,10 +27,21 @@ export const DOC_STATUS_BADGE_CLASSES: Record<DocStatus, string> = {
   approved: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
 };
 
-export function buildDocsQuery(
-  filters: NoteFilters,
-  overrides: Partial<NoteFilters> = {},
-): string {
+export const EMPTY_DOC_FILTERS = {
+  kind: "all",
+  status: "all",
+  project: "all",
+  tag: "all",
+} as const satisfies Partial<NoteFilters>;
+
+/** The project does not count when the page already belongs to it. */
+export function countActiveDocFilters(filters: NoteFilters, lockedProjectId?: string): number {
+  const { kind, status, project, tag } = filters;
+  return [kind, status, lockedProjectId ? "all" : project, tag].filter((value) => value !== "all")
+    .length;
+}
+
+export function buildDocsQuery(filters: NoteFilters, overrides: Partial<NoteFilters> = {}): string {
   const merged = { ...filters, ...overrides };
   const params = new URLSearchParams();
   if (merged.q) params.set("q", merged.q);

@@ -12,12 +12,12 @@ import { z } from "zod";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { NoteFilters } from "../schemas/note-filters";
+import type { DocSummary } from "../types";
 import { buildNoteSearchFilter } from "../utils/query-filters";
 
-const noteRowSchema = z.object({
+const docSummaryRowSchema = z.object({
   id: z.string(),
   title: z.string(),
-  content: z.string(),
   tags: z.array(z.string()),
   project_id: z.string().nullable(),
   kind: z.enum(DOC_KINDS),
@@ -28,6 +28,8 @@ const noteRowSchema = z.object({
   created_at: z.string(),
   updated_at: z.string(),
 });
+
+const noteRowSchema = docSummaryRowSchema.extend({ content: z.string() });
 
 const commentRowSchema = z.object({
   id: z.string(),
@@ -42,17 +44,15 @@ const commentRowSchema = z.object({
 
 export type NoteInput = Pick<Note, "title" | "content" | "tags" | "projectId" | "kind" | "status">;
 
-const noteSelect =
-  "id,title,content,tags,project_id,kind,status,share_token,shared_at,comments_enabled,created_at,updated_at";
-const commentSelect =
-  "id,note_id,author_name,body,section_id,section_title,resolved_at,created_at";
+const docSummarySelect =
+  "id,title,tags,project_id,kind,status,share_token,shared_at,comments_enabled,created_at,updated_at";
+const noteSelect = `${docSummarySelect},content` as const;
+const commentSelect = "id,note_id,author_name,body,section_id,section_title,resolved_at,created_at";
 
-function toNote(value: unknown): Note {
-  const row = noteRowSchema.parse(value);
+function toDocSummary(row: z.infer<typeof docSummaryRowSchema>): DocSummary {
   return {
     id: row.id,
     title: row.title,
-    content: row.content,
     tags: row.tags,
     projectId: row.project_id,
     kind: row.kind,
@@ -63,6 +63,11 @@ function toNote(value: unknown): Note {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+}
+
+function toNote(value: unknown): Note {
+  const row = noteRowSchema.parse(value);
+  return { ...toDocSummary(row), content: row.content };
 }
 
 function toComment(value: unknown): DocComment {
@@ -94,10 +99,9 @@ function failure(error: { message?: string } | null, fallback: string): Error {
   return new Error(error?.message || fallback);
 }
 
-export interface NotesPage {
-  notes: Note[];
+interface DocList {
+  docs: DocSummary[];
   tags: string[];
-  total: number;
 }
 
 const noteTagsRowSchema = z.object({
@@ -105,9 +109,10 @@ const noteTagsRowSchema = z.object({
 });
 
 export const notesService = {
-  async fetchNotesPage(filters: NoteFilters, visible: number): Promise<NotesPage> {
+  /** Every matching doc, newest first. */
+  async listDocs(filters: NoteFilters): Promise<DocList> {
     const supabase = await createSupabaseServerClient();
-    let query = supabase.from("notes").select(noteSelect, { count: "exact" });
+    let query = supabase.from("notes").select(docSummarySelect);
 
     if (filters.project !== "all") {
       query = query.eq("project_id", filters.project);
@@ -130,17 +135,14 @@ export const notesService = {
       query = query.or(buildNoteSearchFilter(search));
     }
 
-    const [pageResult, tagsResult] = await Promise.all([
-      query
-        .order("updated_at", { ascending: false })
-        .order("id", { ascending: false })
-        .range(0, visible - 1),
+    const [docsResult, tagsResult] = await Promise.all([
+      query.order("updated_at", { ascending: false }).order("id", { ascending: false }),
       supabase.from("notes").select("tags"),
     ]);
-    if (pageResult.error) throw failure(pageResult.error, "Failed to load docs.");
+    if (docsResult.error) throw failure(docsResult.error, "Failed to load docs.");
     if (tagsResult.error) throw failure(tagsResult.error, "Failed to load doc tags.");
 
-    const notes = noteRowSchema.array().parse(pageResult.data).map(toNote);
+    const docs = docSummaryRowSchema.array().parse(docsResult.data).map(toDocSummary);
     const tags = Array.from(
       new Set(
         noteTagsRowSchema
@@ -150,7 +152,7 @@ export const notesService = {
       ),
     ).sort((a, b) => a.localeCompare(b));
 
-    return { notes, tags, total: pageResult.count ?? 0 };
+    return { docs, tags };
   },
 
   async createNote(note: NoteInput): Promise<Note> {
