@@ -9,6 +9,7 @@ import type {
   PostCreateInput,
   PostFields,
   PostListOptions,
+  PostSummary,
   PostUpdateInput,
 } from "./types.js";
 
@@ -116,6 +117,20 @@ export function mapRowToPost(value: unknown): Post {
     shares: row.shares,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+  };
+}
+
+export function toPostSummary(post: Post): PostSummary {
+  return {
+    id: post.id,
+    title: post.title,
+    status: post.status,
+    account: post.account,
+    scheduledOn: post.scheduledOn,
+    scheduledTime: post.scheduledTime,
+    format: post.format,
+    keyword: post.keyword,
+    assetPath: post.assetPath,
   };
 }
 

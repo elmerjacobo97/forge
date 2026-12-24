@@ -404,6 +404,20 @@ export interface Post extends PostFields {
   updatedAt: string;
 }
 
+/** What a list needs to choose a post, without its long texts. */
+export type PostSummary = Pick<
+  Post,
+  | "id"
+  | "title"
+  | "status"
+  | "account"
+  | "scheduledOn"
+  | "scheduledTime"
+  | "format"
+  | "keyword"
+  | "assetPath"
+>;
+
 export type PostCreateInput = Pick<PostFields, "title" | "account"> & Partial<PostFields>;
 export type PostUpdateInput = Partial<PostFields>;
 

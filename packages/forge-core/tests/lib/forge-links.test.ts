@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   docForgeUrl,
   docShareUrl,
+  postForgeUrl,
+  postPath,
   projectForgeUrl,
   resourceForgeUrl,
   ticketForgeUrl,
@@ -26,6 +28,13 @@ describe("forge-links", () => {
     expect(workLogForgeUrl({ occurredAt: "invalid" })).toBe(
       "https://forge.elmerjacobo.dev/work-log",
     );
+  });
+
+  it("opens a post over its month, or over the board when it has no date", () => {
+    expect(postForgeUrl({ id: "p-1", scheduledOn: "2027-01-17" })).toBe(
+      "https://forge.elmerjacobo.dev/posts?month=2027-01&post=p-1",
+    );
+    expect(postPath({ id: "p-1", scheduledOn: null })).toBe("/posts?view=board&post=p-1");
   });
 
   it("builds a full public shareUrl only when sharedAt and shareToken are present", () => {

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { postPath } from "@forge/core";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import {
   Calendar03Icon,
@@ -24,7 +25,6 @@ import { Spinner } from "@/components/ui/spinner";
 import { COLUMN_LABELS } from "@/features/dev-board/types/board";
 import type { Project } from "@/features/dev-board/types/project";
 import { DOC_KIND_LABELS } from "@/features/notes/utils/doc-meta";
-import { postHref } from "@/features/posts/utils/post-links";
 import { POST_STATUS_LABELS } from "@/features/posts/utils/post-meta";
 import { useWorkspaceSearch } from "@/features/search/hooks/use-workspace-search";
 import { tools } from "@/lib/tools";
@@ -178,7 +178,7 @@ function PaletteContent({ projects, onClose, onOpenQuickLog }: PaletteContentPro
                 icon={Calendar03Icon}
                 label={post.title}
                 hint={`${post.account} · ${POST_STATUS_LABELS[post.status]}`}
-                onSelect={() => open(postHref(post))}
+                onSelect={() => open(postPath(post))}
               />
             ))}
           </CommandGroup>

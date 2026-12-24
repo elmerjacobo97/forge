@@ -14,13 +14,15 @@ const DATE_FORMAT = "yyyy-MM-dd";
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 const WEEK = { weekStartsOn: 1 } as const;
 
+const publishingDay = new Intl.DateTimeFormat("en-CA", { timeZone: POSTS_TIME_ZONE });
+
 function firstOfMonth(month: string): Date {
   return parseISO(`${month}-01`);
 }
 
 /** Today as YYYY-MM-DD where the posts are published, not where the server runs. */
 export function todayForPosts(now = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: POSTS_TIME_ZONE }).format(now);
+  return publishingDay.format(now);
 }
 
 export function toMonth(date: string): string {

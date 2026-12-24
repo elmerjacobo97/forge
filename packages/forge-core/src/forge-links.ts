@@ -1,4 +1,4 @@
-import type { Note, Project, Resource, Ticket, WorkLog } from "./types.js";
+import type { Note, Post, Project, Resource, Ticket, WorkLog } from "./types.js";
 
 export const FORGE_WEB_URL = "https://forge.elmerjacobo.dev";
 
@@ -29,4 +29,14 @@ export function workLogForgeUrl(workLog: Pick<WorkLog, "occurredAt">): string {
   const match = workLog.occurredAt.match(ISO_DATE_PREFIX);
   if (!match) return `${FORGE_WEB_URL}/work-log`;
   return `${FORGE_WEB_URL}/work-log?week=${match[1]}`;
+}
+
+/** Opens the post over the month it belongs to, or over the board when it has no date. */
+export function postPath({ id, scheduledOn }: Pick<Post, "id" | "scheduledOn">): string {
+  const view = scheduledOn ? `month=${scheduledOn.slice(0, 7)}` : "view=board";
+  return `/posts?${view}&post=${encodeURIComponent(id)}`;
+}
+
+export function postForgeUrl(post: Pick<Post, "id" | "scheduledOn">): string {
+  return `${FORGE_WEB_URL}${postPath(post)}`;
 }

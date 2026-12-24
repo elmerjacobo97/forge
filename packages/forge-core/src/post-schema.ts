@@ -23,7 +23,8 @@ function metric(label: string) {
   return z.number({ error: message }).int(message).min(0, message).nullable();
 }
 
-const postFieldsSchema = z.object({
+/** Strict, so a misspelled field fails instead of being lost. */
+const postFieldsSchema = z.strictObject({
   title: z
     .string({ error: "Title is required." })
     .trim()
