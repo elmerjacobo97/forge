@@ -2,8 +2,6 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +20,7 @@ import { COLUMN_LABELS, type Ticket } from "../types/board";
 import type { ReviewInboxColumn, ReviewInboxItem } from "../types/review-inbox";
 import { TicketDetailDialog } from "./ticket-detail-dialog";
 import { TicketForm } from "./ticket-form";
-import { LinkButton } from "@/components/link-button";
+import { BackLink } from "@/components/back-link";
 
 const COLUMN_BADGE: Record<ReviewInboxColumn, string> = {
   validation:
@@ -79,22 +77,15 @@ export function ReviewInbox({ items }: { items: ReviewInboxItem[] }) {
 
   return (
     <div className="flex h-full flex-col gap-4">
-      <div>
-        <LinkButton
+      <div className="flex items-center gap-3">
+        <BackLink
           href="/dev-board"
-          size="sm"
-          variant="outline"
-          className="mb-3"
-        >
-          <HugeiconsIcon
-            icon={ArrowLeft01Icon}
-            strokeWidth={2}
-            className="size-3.5"
-          />
-          Projects
-        </LinkButton>
-        <h1 className="font-pixel text-xl tracking-tight">Inbox</h1>
-        <p className="text-xs text-muted-foreground">Tickets waiting in validation or review.</p>
+          label="Back to projects"
+        />
+        <div className="min-w-0">
+          <h1 className="font-pixel text-xl tracking-tight">Inbox</h1>
+          <p className="text-xs text-muted-foreground">Tickets waiting in validation or review.</p>
+        </div>
       </div>
 
       {items.length === 0 ? (

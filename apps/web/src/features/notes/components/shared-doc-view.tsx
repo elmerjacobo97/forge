@@ -2,6 +2,7 @@ import Link from "next/link";
 import { sharedProjectPath, type SharedDoc } from "@forge/core";
 import { format } from "date-fns";
 
+import { BackLink } from "@/components/back-link";
 import { Badge } from "@/components/ui/badge";
 import { getCommentSection } from "../utils/comment-section";
 import { extractHeadings } from "../utils/extract-headings";
@@ -62,7 +63,17 @@ export function SharedDocView({ doc, token, projectContext }: SharedDocViewProps
             />
           </div>
 
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{doc.title}</h1>
+          <div className="flex items-start gap-3">
+            {projectContext ? (
+              <BackLink
+                href={sharedProjectPath(projectContext.token)}
+                label={`Back to ${projectContext.project.name}`}
+              />
+            ) : null}
+            <h1 className="min-w-0 text-2xl font-semibold tracking-tight sm:text-3xl">
+              {doc.title}
+            </h1>
+          </div>
 
           {doc.tags.length > 0 ? (
             <p className="font-mono text-xs text-muted-foreground">

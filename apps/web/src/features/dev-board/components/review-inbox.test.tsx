@@ -71,7 +71,9 @@ describe("ReviewInbox", () => {
   it("shows a PR link and the latest comment on a review row", () => {
     render(<ReviewInbox items={[withPr]} />);
 
-    expect(screen.getByRole("link", { name: "Projects" }).getAttribute("href")).toBe("/dev-board");
+    expect(screen.getByRole("link", { name: "Back to projects" }).getAttribute("href")).toBe(
+      "/dev-board",
+    );
     expect(screen.getByRole("heading", { name: "Inbox" })).toBeTruthy();
     expect(screen.getByText("Tickets waiting in validation or review.")).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Project" })).toBeTruthy();

@@ -7,12 +7,16 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/dev-board/project-1/doc
 
 import { ProjectHeader } from "./project-header";
 
-it("links to every project section and marks the current one", () => {
+it("links back to projects and to every section, and marks the current one", () => {
   render(
     <ProjectHeader
       project={{ id: "project-1", name: "Forge" }}
       description="Specs"
     />,
+  );
+
+  expect(screen.getByRole("link", { name: "Back to projects" }).getAttribute("href")).toBe(
+    "/dev-board",
   );
 
   const sections = within(screen.getByRole("navigation", { name: "Project sections" }));

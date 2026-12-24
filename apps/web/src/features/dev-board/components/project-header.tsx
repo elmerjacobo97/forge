@@ -2,9 +2,8 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 
+import { BackLink } from "@/components/back-link";
 import { LinkButton } from "@/components/link-button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { getProjectSections } from "@/lib/project-navigation";
@@ -22,25 +21,18 @@ export function ProjectHeader({ project, description, badge, actions }: ProjectH
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="min-w-0">
-        <LinkButton
+      <div className="flex min-w-0 items-center gap-3">
+        <BackLink
           href="/dev-board"
-          size="sm"
-          variant="outline"
-          className="mb-3 md:hidden"
-        >
-          <HugeiconsIcon
-            icon={ArrowLeft01Icon}
-            strokeWidth={2}
-            className="size-3.5"
-          />
-          Projects
-        </LinkButton>
-        <div className="flex min-w-0 items-center gap-2">
-          <h1 className="min-w-0 truncate font-pixel text-xl tracking-tight">{project.name}</h1>
-          {badge}
+          label="Back to projects"
+        />
+        <div className="min-w-0">
+          <div className="flex min-w-0 items-center gap-2">
+            <h1 className="min-w-0 truncate font-pixel text-xl tracking-tight">{project.name}</h1>
+            {badge}
+          </div>
+          <p className="text-xs text-muted-foreground">{description}</p>
         </div>
-        <p className="text-xs text-muted-foreground">{description}</p>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <nav aria-label="Project sections">
