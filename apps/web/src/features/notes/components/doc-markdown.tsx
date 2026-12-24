@@ -1,9 +1,36 @@
-import type { Components } from "react-markdown";
+import type { ComponentProps } from "react";
+import type { Components, ExtraProps } from "react-markdown";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { cn } from "@/lib/utils";
 import { rehypeHeadingIds } from "../utils/rehype-heading-ids";
+import { DocDiagram } from "./doc-diagram";
+
+const MERMAID_CLASS = "language-mermaid";
+
+function getDiagramSource(pre: ExtraProps["node"]): string | null {
+  const code = pre?.children[0];
+  if (code?.type !== "element") return null;
+
+  const { className } = code.properties;
+  if (!Array.isArray(className) || !className.includes(MERMAID_CLASS)) return null;
+
+  const text = code.children[0];
+  return text?.type === "text" ? text.value : null;
+}
+
+function CodeBlock({ node, ...props }: ComponentProps<"pre"> & ExtraProps) {
+  const diagramSource = getDiagramSource(node);
+  if (diagramSource) return <DocDiagram source={diagramSource} />;
+
+  return (
+    <pre
+      className="my-4 overflow-x-auto rounded-lg border border-border/60 bg-muted/50 p-3.5 font-mono text-[13px] leading-6"
+      {...props}
+    />
+  );
+}
 
 const components: Components = {
   h1: ({ node: _node, ...props }) => (
@@ -67,12 +94,7 @@ const components: Components = {
       />
     );
   },
-  pre: ({ node: _node, ...props }) => (
-    <pre
-      className="my-4 overflow-x-auto rounded-lg border border-border/60 bg-muted/50 p-3.5 font-mono text-[13px] leading-6"
-      {...props}
-    />
-  ),
+  pre: CodeBlock,
   a: ({ node: _node, ...props }) => (
     <a
       className="font-medium text-primary underline underline-offset-4 hover:opacity-80"

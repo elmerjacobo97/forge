@@ -137,3 +137,17 @@
     cursor: pointer;
   }
 }
+
+/* Mermaid reads these variables, so a drawn diagram follows the light and dark themes. */
+.mermaid-diagram {
+  --mermaid-background: var(--card);
+  --mermaid-mainBkg: var(--muted);
+  --mermaid-nodeBorder: var(--muted-foreground);
+  --mermaid-nodeTextColor: var(--foreground);
+  --mermaid-primaryTextColor: var(--foreground);
+  --mermaid-lineColor: var(--muted-foreground);
+  --mermaid-actorBorder: var(--muted-foreground);
+  --mermaid-actorTextColor: var(--foreground);
+  --mermaid-signalColor: var(--muted-foreground);
+  --mermaid-signalTextColor: var(--foreground);
+}
