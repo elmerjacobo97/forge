@@ -32,7 +32,7 @@ export function ResourceCard({ resource }: { resource: Resource }) {
   return (
     <Card
       size="sm"
-      className="relative transition-colors hover:ring-foreground/20"
+      className="relative gap-2 transition-colors data-[size=sm]:[--card-spacing:--spacing(3)] hover:ring-foreground/20"
     >
       <CardHeader>
         <div className="flex items-center gap-2">
@@ -45,8 +45,13 @@ export function ResourceCard({ resource }: { resource: Resource }) {
           <span className="text-xs text-muted-foreground">
             {format(new Date(resource.createdAt), "MMM d, yyyy")}
           </span>
+          <HugeiconsIcon
+            icon={LinkSquare02Icon}
+            strokeWidth={2}
+            className="size-3.5 shrink-0 text-muted-foreground"
+          />
         </div>
-        <CardTitle className="font-heading text-base leading-snug font-medium">
+        <CardTitle className="line-clamp-2 leading-snug">
           {/* The ::after layer makes the whole card open the link. */}
           <a
             href={resource.url}
@@ -55,11 +60,6 @@ export function ResourceCard({ resource }: { resource: Resource }) {
             className="wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50 focus-visible:after:ring-inset"
           >
             {resource.title}
-            <HugeiconsIcon
-              icon={LinkSquare02Icon}
-              strokeWidth={2}
-              className="ml-1.5 inline size-3.5 text-muted-foreground"
-            />
             <span className="sr-only">(opens in a new tab)</span>
           </a>
         </CardTitle>
@@ -90,9 +90,10 @@ export function ResourceCard({ resource }: { resource: Resource }) {
         </CardAction>
       </CardHeader>
 
-      <CardContent className="flex flex-1 flex-col gap-3">
-        <CardDescription>{resource.description}</CardDescription>
-        <div className="flex flex-wrap gap-1.5">
+      <CardContent className="flex flex-1 flex-col justify-between gap-2">
+        <CardDescription className="line-clamp-2 text-xs">{resource.description}</CardDescription>
+        {/* Tags that do not fit on the first line are hidden to keep the cards short. */}
+        <div className="flex h-5 flex-wrap gap-1.5 overflow-hidden">
           {resource.tags.map((t) => (
             <Badge
               key={t}

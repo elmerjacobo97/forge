@@ -1,4 +1,4 @@
-export const PAGE_SIZE = 12;
+export const PAGE_SIZE = 24;
 export const MIN_VISIBLE = 12;
 export const MAX_VISIBLE = 96;
 

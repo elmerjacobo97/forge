@@ -28,6 +28,7 @@ vi.mock("react", async (importOriginal) => {
   };
 });
 
+import { PAGE_SIZE } from "@/lib/pagination";
 import { ListPagination } from "./list-pagination";
 
 beforeEach(() => {
@@ -72,9 +73,10 @@ describe("ListPagination", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Load more" }));
 
-    expect(mocks.replace).toHaveBeenCalledWith("/resources?q=react&category=docs&visible=24", {
-      scroll: false,
-    });
+    expect(mocks.replace).toHaveBeenCalledWith(
+      `/resources?q=react&category=docs&visible=${PAGE_SIZE * 2}`,
+      { scroll: false },
+    );
   });
 
   it("increments from the current visible value", () => {
@@ -88,7 +90,7 @@ describe("ListPagination", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Load more" }));
 
-    expect(mocks.replace).toHaveBeenCalledWith("/resources?visible=27", {
+    expect(mocks.replace).toHaveBeenCalledWith(`/resources?visible=${15 + PAGE_SIZE}`, {
       scroll: false,
     });
   });

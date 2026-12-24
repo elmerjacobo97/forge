@@ -41,7 +41,7 @@ export function Resources({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3">
             {resources.map((resource) => (
               <ResourceCard
                 key={resource.id}

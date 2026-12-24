@@ -16,7 +16,7 @@ export function ResourceListSkeleton() {
         <Skeleton className="h-8 w-full sm:w-64" />
         <Skeleton className="h-8 w-full sm:w-80" />
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid min-h-0 flex-1 grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] content-start gap-3">
         {cards.map((card) => (
           <Card
             key={card}
