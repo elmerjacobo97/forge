@@ -4,7 +4,7 @@ description: "Use when saving or looking up Forge docs & specs (notes, specs, me
 license: MIT
 metadata:
   author: elmerjacobo97
-  version: "2.2.0"
+  version: "2.3.0"
 ---
 
 # Forge Docs & Specs (`forge-cli doc` / `note` or MCP)
@@ -33,7 +33,7 @@ MCP `create`/`get`/`update`/`share` and CLI (`--json` `forgeUrl` or `forge:` lin
 | Create           | `doc add --title … --content … --kind … --status …`         | `forge_create_doc`           |
 | Update           | `doc update <id> …`                                         | `forge_update_doc`           |
 | Delete           | `doc delete <id>`                                           | `forge_delete_doc`           |
-| Share / unshare  | `doc share <id> --enable \| --disable [--regenerate]`       | `forge_share_doc`            |
+| Share / unshare  | `doc share <id> --enable \| --disable [--regenerate] [--comments on\|off]` | `forge_share_doc`            |
 | List comments    | `doc comments <id>`                                         | `forge_list_doc_comments`    |
 | Resolve / reopen | `doc comments <id> --resolve <cid> \| --reopen <cid>`       | `forge_resolve_doc_comment`  |
 
@@ -92,11 +92,18 @@ forge-cli doc share <id> --enable --json
 forge-cli doc share <id> --enable --regenerate
 forge-cli doc share <id> --disable
 
+# Keep the link, but without reader comments
+forge-cli doc share <id> --enable --comments off
+
 # Inspect and resolve client comments
 forge-cli doc comments <id> --json
 forge-cli doc comments <id> --resolve <commentId>
 forge-cli doc comments <id> --reopen <commentId>
 ```
+
+Each comment has `sectionTitle`, the heading it is about (`null` for the whole doc). Read that section before you change the doc, and resolve the comment only after the change is saved. If the heading was renamed later, `sectionTitle` keeps the old name.
+
+With comments off, readers neither see nor write them; the owner and `doc comments` still list the existing ones. In MCP it is `commentsEnabled` in `forge_share_doc`.
 
 MCP `forge_update_doc` also accepts `addTags` / `removeTags` for incremental tag changes (not combined with `tags`).
 
