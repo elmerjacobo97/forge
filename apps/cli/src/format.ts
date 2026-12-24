@@ -333,7 +333,9 @@ export function formatNoteText(note: Note): string {
     ...(note.status ? [`status:      ${note.status}`] : []),
     `projectId:   ${note.projectId ?? "(none)"}`,
     `tags:        ${tags}`,
-    ...(shareUrl ? [`share:       ${shareUrl}`] : []),
+    ...(shareUrl
+      ? [`share:       ${shareUrl}`, `comments:    ${note.commentsEnabled ? "on" : "off"}`]
+      : []),
     `createdAt:   ${note.createdAt}`,
     `updatedAt:   ${note.updatedAt}`,
     `content:\n${note.content}`,
@@ -379,6 +381,7 @@ export function formatDocCommentText(comment: DocComment): string {
     `id:          ${comment.id}\n` +
     `author:      ${comment.authorName}\n` +
     `status:      ${status}\n` +
+    `section:     ${comment.sectionTitle ?? "(whole doc)"}\n` +
     `createdAt:   ${comment.createdAt}\n` +
     `body:\n${comment.body}`
   );

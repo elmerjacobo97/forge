@@ -70,6 +70,7 @@ share options:
   --enable                     Enable public sharing (generates token if needed)
   --disable                    Disable public sharing
   --regenerate                 With --enable, rotate the share token
+  --comments <on|off>          Let readers of the link see and write comments (default on)
 
 comments options:
   --resolve <comment-id>       Mark a comment as resolved
@@ -80,6 +81,7 @@ Examples:
   forge-cli doc add --title "Auth Spec" --content "# Overview" --kind spec --project-id <id>
   forge-cli doc list --kind spec --status in_review --json
   forge-cli doc share <id> --enable
+  forge-cli doc share <id> --enable --comments off
   forge-cli doc comments <id> --resolve <comment-id>
 `;
 
@@ -221,7 +223,7 @@ async function runShare(args: string[]): Promise<void> {
   const json = hasFlag(args, "--json");
   const [id] = getPositionals(args);
   if (!id) {
-    fail("Missing doc id.\n\nUsage: forge-cli doc share <id> --enable|--disable [--regenerate]", json);
+    fail("Missing doc id.\n\nUsage: forge-cli doc share <id> --enable|--disable [--regenerate] [--comments on|off]", json);
     return;
   }
 
@@ -231,9 +233,22 @@ async function runShare(args: string[]): Promise<void> {
     return;
   }
 
+  const comments = getFlagValue(args, "--comments");
+  if (hasFlag(args, "--comments") && comments !== "on" && comments !== "off") {
+    fail("--comments must be on or off.", json);
+    return;
+  }
+  if (comments !== undefined && !flags.enabled) {
+    fail("Cannot combine --disable with --comments.", json);
+    return;
+  }
+
   const service = await createAuthedNotesService();
   const updated = flags.enabled
-    ? await service.enableShare(id, { regenerate: flags.regenerate })
+    ? await service.enableShare(id, {
+        regenerate: flags.regenerate,
+        commentsEnabled: comments === undefined ? undefined : comments === "on",
+      })
     : await service.disableShare(id);
   writeNoteOutput(updated, json);
 }

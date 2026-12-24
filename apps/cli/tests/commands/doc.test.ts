@@ -35,6 +35,7 @@ const sampleDoc: Note = {
   status: "draft",
   shareToken: "a".repeat(48),
   sharedAt: "2026-12-17T12:00:00.000Z",
+  commentsEnabled: true,
   createdAt: "2026-12-17T10:00:00.000Z",
   updatedAt: "2026-12-17T12:00:00.000Z",
 };
@@ -44,6 +45,8 @@ const sampleComment: DocComment = {
   noteId: docId,
   authorName: "Ada Lovelace",
   body: "Looks good.",
+  sectionId: "data-model",
+  sectionTitle: "Data model",
   resolvedAt: null,
   createdAt: "2026-12-17T12:30:00.000Z",
 };
@@ -177,6 +180,30 @@ describe("forge-cli doc", () => {
     expect(mocks.disableShare).not.toHaveBeenCalled();
     expect(mocks.enableShare).not.toHaveBeenCalled();
     expect(process.exitCode).toBe(1);
+  });
+
+  it("turns reader comments on and off", async () => {
+    await runDoc(["share", docId, "--enable", "--comments", "off"]);
+    expect(mocks.enableShare).toHaveBeenLastCalledWith(docId, {
+      regenerate: false,
+      commentsEnabled: false,
+    });
+
+    mocks.enableShare.mockClear();
+    await runDoc(["share", docId, "--enable", "--comments", "maybe"]);
+    expect(mocks.enableShare).not.toHaveBeenCalled();
+    expect(process.exitCode).toBe(1);
+
+    process.exitCode = 0;
+    await runDoc(["share", docId, "--disable", "--comments", "off"]);
+    expect(mocks.disableShare).not.toHaveBeenCalled();
+    expect(process.exitCode).toBe(1);
+  });
+
+  it("prints the section of each comment", async () => {
+    await runDoc(["comments", docId]);
+    const output = vi.mocked(process.stdout.write).mock.calls.join("");
+    expect(output).toContain("section:     Data model");
   });
 
   it("lists, resolves, reopens, and deletes doc comments", async () => {
