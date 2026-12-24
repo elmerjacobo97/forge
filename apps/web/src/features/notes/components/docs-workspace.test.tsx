@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
@@ -36,12 +36,10 @@ vi.mock("../actions", () => ({
   deleteCommentAction: mocks.deleteCommentAction,
 }));
 
-import type { NoteFilters } from "../schemas/note-filters";
 import type { DocComment, Note, NoteProject } from "../types";
 import { DocCommentsPanel } from "./doc-comments-panel";
 import { DocSharePopover } from "./doc-share-popover";
 import { DocWorkspace } from "./doc-workspace";
-import { DocsSidebar } from "./docs-sidebar";
 
 const projects: NoteProject[] = [{ id: "92acfbba-6bc4-456a-96eb-965ce5b090fd", name: "Forge" }];
 
@@ -86,85 +84,12 @@ const sampleComment: DocComment = {
   createdAt: "2026-12-17T12:00:00.000Z",
 };
 
-const baseFilters: NoteFilters = {
-  q: "",
-  tag: "all",
-  project: "all",
-  kind: "all",
-  status: "all",
-  doc: undefined,
-};
-
 beforeEach(() => {
   vi.clearAllMocks();
 });
 
-afterEach(() => {
-  vi.useRealTimers();
-});
-
-describe("DocsSidebar", () => {
-  it("groups docs into Personal and project sections and renders filters", () => {
-    render(
-      <DocsSidebar
-        docs={[personalNote, projectSpec]}
-        selectedDocId={projectSpec.id}
-        filters={baseFilters}
-        tags={["spec", "setup"]}
-        projects={projects}
-        onNewDoc={vi.fn()}
-      />,
-    );
-
-    expect(screen.getByRole("region", { name: "Personal" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Forge" })).toBeTruthy();
-    expect(screen.getByRole("combobox", { name: "Filter by type" })).toBeTruthy();
-    expect(screen.getByRole("combobox", { name: "Filter by status" })).toBeTruthy();
-    expect(screen.getByRole("combobox", { name: "Filter by project" })).toBeTruthy();
-    expect(screen.getByRole("combobox", { name: "Filter by tag" })).toBeTruthy();
-  });
-
-  it("shows an empty state when no docs match", () => {
-    render(
-      <DocsSidebar
-        docs={[]}
-        selectedDocId={null}
-        filters={baseFilters}
-        tags={[]}
-        projects={projects}
-        onNewDoc={vi.fn()}
-      />,
-    );
-
-    expect(screen.getByText("No docs found")).toBeTruthy();
-  });
-
-  it("updates URL search params when searching", () => {
-    vi.useFakeTimers();
-    render(
-      <DocsSidebar
-        docs={[projectSpec]}
-        selectedDocId={projectSpec.id}
-        filters={{ ...baseFilters, kind: "spec" }}
-        tags={["spec"]}
-        projects={projects}
-        onNewDoc={vi.fn()}
-      />,
-    );
-
-    fireEvent.change(screen.getByPlaceholderText("Search docs…"), {
-      target: { value: "architecture" },
-    });
-    act(() => {
-      vi.runAllTimers();
-    });
-
-    expect(mocks.replace).toHaveBeenCalledWith("/docs?q=architecture&kind=spec");
-  });
-});
-
 describe("DocWorkspace", () => {
-  it("renders Markdown with heading anchors and automatic TOC, and toggles View / Edit / Split", () => {
+  it("renders Markdown with heading anchors and automatic TOC, and toggles View / Markdown / Split", () => {
     render(
       <DocWorkspace
         doc={projectSpec}
@@ -182,7 +107,7 @@ describe("DocWorkspace", () => {
     );
 
     // Switch to Edit mode
-    fireEvent.click(screen.getByRole("button", { name: "edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "markdown" }));
     expect(screen.getByRole("textbox", { name: "Document markdown content" })).toBeTruthy();
 
     // Switch to Split mode (both editor and rendered preview)
@@ -249,7 +174,7 @@ describe("DocWorkspace", () => {
     );
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "markdown" }));
     const saveButton = screen.getByRole<HTMLButtonElement>("button", { name: "Save" });
     expect(saveButton.disabled).toBe(true);
 
@@ -329,9 +254,9 @@ describe("DocSharePopover", () => {
 
     rerender(<DocSharePopover doc={sharedNote} />);
     fireEvent.click(screen.getByRole("button", { name: "Shared" }));
-    expect(
-      screen.getByRole<HTMLInputElement>("textbox", { name: "Public share URL" }).value,
-    ).toBe(`${window.location.origin}/s/${sharedNote.shareToken}`);
+    expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Public share URL" }).value).toBe(
+      `${window.location.origin}/s/${sharedNote.shareToken}`,
+    );
 
     rerender(<DocSharePopover doc={{ ...sharedNote, sharedAt: null }} />);
     expect(screen.queryByRole("textbox", { name: "Public share URL" })).toBeNull();

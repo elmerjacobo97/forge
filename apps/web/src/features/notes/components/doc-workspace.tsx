@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { cn } from "@/lib/utils";
 import { useDocDraft } from "../hooks/use-doc-draft";
 import type { DocComment, Note, NoteProject } from "../types";
 import { extractHeadings } from "../utils/extract-headings";
@@ -55,7 +56,7 @@ export function DocWorkspace({
   const [isCommentsOpen, setIsCommentsOpen] = useState(openCommentCount > 0);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const visibleHeadings = useMemo(
-    () => (mode === "edit" ? [] : extractHeadings(draft.content)),
+    () => (mode === "view" || mode === "split" ? extractHeadings(draft.content) : []),
     [mode, draft.content],
   );
 
@@ -79,7 +80,7 @@ export function DocWorkspace({
     >
       <header className="flex flex-col gap-3 border-b border-border px-5 py-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 flex-1 basis-full items-center gap-2 sm:basis-0">
+          <div className="flex min-w-0 flex-1 basis-full items-center gap-2 sm:basis-64">
             {onBackToList ? (
               <Button
                 type="button"
@@ -144,7 +145,12 @@ export function DocWorkspace({
                 <ToggleGroupItem
                   key={item}
                   value={item}
-                  className="text-xs text-muted-foreground capitalize aria-pressed:text-foreground"
+                  className={cn(
+                    "text-xs text-muted-foreground capitalize aria-pressed:text-foreground",
+                    // Side by side needs width, so phones end the group at Markdown.
+                    item === "split" && "max-md:hidden",
+                    item === "markdown" && "max-md:rounded-r-md!",
+                  )}
                 >
                   {item}
                 </ToggleGroupItem>

@@ -4,6 +4,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { cn } from "@/lib/utils";
+import { DOC_BLOCK_CLASSES, DOC_INLINE_CODE_CLASS, SECTION_HEADINGS } from "../utils/doc-classes";
 import { rehypeHeadingIds } from "../utils/rehype-heading-ids";
 import { DocDiagram } from "./doc-diagram";
 
@@ -26,28 +27,13 @@ function CodeBlock({ node, ...props }: ComponentProps<"pre"> & ExtraProps) {
 
   return (
     <pre
-      className="my-4 overflow-x-auto rounded-lg border border-border/60 bg-muted/50 p-3.5 font-mono text-[13px] leading-6"
+      className={DOC_BLOCK_CLASSES.codeBlock}
       {...props}
     />
   );
 }
 
 type RenderSectionAction = (sectionId: string) => ReactNode;
-
-const SECTION_HEADINGS = {
-  h1: {
-    spacing: "mt-6 mb-3 border-b border-border/60 pb-2 first:mt-0",
-    text: "scroll-mt-6 text-xl font-semibold tracking-tight",
-  },
-  h2: {
-    spacing: "mt-6 mb-2.5 first:mt-0",
-    text: "scroll-mt-6 text-lg font-semibold tracking-tight",
-  },
-  h3: {
-    spacing: "mt-5 mb-2 first:mt-0",
-    text: "scroll-mt-6 text-base font-semibold",
-  },
-} as const;
 
 function createSectionHeading(
   Heading: keyof typeof SECTION_HEADINGS,
@@ -90,31 +76,31 @@ const components: Components = {
   ...createSectionHeadings(),
   h4: ({ node: _node, ...props }) => (
     <h4
-      className="mt-4 mb-1.5 text-sm font-semibold first:mt-0"
+      className={DOC_BLOCK_CLASSES.h4}
       {...props}
     />
   ),
   p: ({ node: _node, ...props }) => (
     <p
-      className="my-3 leading-7 first:mt-0 last:mb-0"
+      className={DOC_BLOCK_CLASSES.paragraph}
       {...props}
     />
   ),
   ul: ({ node: _node, ...props }) => (
     <ul
-      className="my-3 list-disc space-y-1.5 pl-6"
+      className={DOC_BLOCK_CLASSES.bulletList}
       {...props}
     />
   ),
   ol: ({ node: _node, ...props }) => (
     <ol
-      className="my-3 list-decimal space-y-1.5 pl-6"
+      className={DOC_BLOCK_CLASSES.orderedList}
       {...props}
     />
   ),
   li: ({ node: _node, ...props }) => (
     <li
-      className="leading-7"
+      className={DOC_BLOCK_CLASSES.listItem}
       {...props}
     />
   ),
@@ -122,11 +108,7 @@ const components: Components = {
     const isBlock = typeof className === "string" && className.startsWith("language-");
     return (
       <code
-        className={cn(
-          "font-mono text-[13px]",
-          !isBlock && "rounded bg-muted px-1.5 py-0.5 text-foreground",
-          className,
-        )}
+        className={cn("font-mono text-[13px]", !isBlock && DOC_INLINE_CODE_CLASS, className)}
         {...props}
       />
     );
@@ -134,7 +116,7 @@ const components: Components = {
   pre: CodeBlock,
   a: ({ node: _node, ...props }) => (
     <a
-      className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
+      className={DOC_BLOCK_CLASSES.link}
       target="_blank"
       rel="noopener noreferrer"
       {...props}
@@ -142,33 +124,33 @@ const components: Components = {
   ),
   blockquote: ({ node: _node, ...props }) => (
     <blockquote
-      className="my-4 border-l-2 border-border pl-4 text-muted-foreground italic"
+      className={DOC_BLOCK_CLASSES.blockquote}
       {...props}
     />
   ),
   hr: ({ node: _node, ...props }) => (
     <hr
-      className="my-6 border-border"
+      className={DOC_BLOCK_CLASSES.divider}
       {...props}
     />
   ),
   table: ({ node: _node, ...props }) => (
-    <div className="my-4 overflow-x-auto">
+    <div className={DOC_BLOCK_CLASSES.tableWrapper}>
       <table
-        className="w-full border-collapse text-sm"
+        className={DOC_BLOCK_CLASSES.table}
         {...props}
       />
     </div>
   ),
   th: ({ node: _node, ...props }) => (
     <th
-      className="border border-border bg-muted/40 px-3 py-1.5 text-left font-medium"
+      className={DOC_BLOCK_CLASSES.tableHeader}
       {...props}
     />
   ),
   td: ({ node: _node, ...props }) => (
     <td
-      className="border border-border px-3 py-1.5"
+      className={DOC_BLOCK_CLASSES.tableCell}
       {...props}
     />
   ),
