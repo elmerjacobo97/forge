@@ -4,7 +4,7 @@ description: "Use when saving or looking up Forge docs & specs (notes, specs, me
 license: MIT
 metadata:
   author: elmerjacobo97
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # Forge Docs & Specs (`forge-cli doc` / `note` or MCP)
@@ -102,6 +102,7 @@ MCP `forge_update_doc` also accepts `addTags` / `removeTags` for incremental tag
 
 ## Agent checklist
 
+- To send several docs at once, share each one and then the project: `project share <projectId> --enable` or `forge_share_project` (skill `forge-projects`). A shared doc in a project appears on that link.
 - Always show the Forge doc URL (`forgeUrl` from MCP/CLI JSON, or `forge:` line from CLI text) after create/get/update/share — plus `shareUrl` when sharing is enabled.
 - Use **`forge-cli`**, never bare `forge`.
 - Prefer `doc` / `forge_*_doc` (`note` / `forge_*_note` remain valid aliases).

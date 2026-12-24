@@ -1,10 +1,10 @@
 ---
 name: forge-projects
-description: "Use when managing Forge Dev Board projects with forge-cli: create a project or board, list projects, rename a project, or delete an empty project."
+description: "Use when managing Forge Dev Board projects with forge-cli: create a project or board, list projects, rename a project, share its docs with one public link, or delete an empty project."
 license: MIT
 metadata:
   author: elmerjacobo97
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Forge Dev Board projects (`forge-cli`)
@@ -30,6 +30,7 @@ MCP `create`/`get` and CLI (`--json` `forgeUrl` or `forge:` line) results includ
 | Read | `project get <id>` | `forge_get_project` |
 | Create | `project create` | `forge_create_project` |
 | Rename / description | `project update` | No MCP tool: use CLI |
+| One link for its shared docs | `project share <id> --enable \| --disable \| --regenerate` | `forge_share_project` |
 | Delete | `project delete <id>` | `forge_delete_project` |
 
 ## Prerequisites
@@ -98,7 +99,16 @@ forge-cli project delete <id>
 forge-cli logout
 ```
 
-`--json` applies to `create`, `list`, `get`, and `update`. Without it, output is human-readable text (short description).
+`--json` applies to `create`, `list`, `get`, `update`, and `share`. Without it, output is human-readable text (short description).
+
+### Share a project
+
+One public link (`/s/p/<token>`) lists the docs of the project, so a team can review them without an account.
+
+- It shows only docs already shared one by one (`doc share <id> --enable`, skill `forge-notes`). Private docs and tickets never appear.
+- `--disable` stops the project link. Each doc keeps its own link, so disable those too to stop all access.
+- `--regenerate` replaces the link. Ask first: the previous link stops working for everyone.
+- Show `shareUrl` (JSON) or the `share:` line to the user.
 
 ### Delete rules
 

@@ -19,12 +19,13 @@
 - **Sí:** sirve para cualquier tipo de documento, no solo specs.
 - **Sí:** Mermaid 13 con `securityLevel: "strict"`; se descarga solo cuando un doc tiene un diagrama.
 - **Sí:** los colores del diagrama salen de variables CSS, para seguir el tema claro u oscuro sin volver a dibujar.
+- **Sí:** el enlace del proyecto (`/s/p/<token>`) solo lista docs que ya tienen su propio enlace. Apagarlo no apaga los enlaces de cada doc.
 
 ## Criterios de aceptación
 
 - [x] Un diagrama se ve en Docs y en el enlace compartido, en móvil y escritorio, en claro y oscuro.
 - [x] Un diagrama con error muestra su texto y el motivo; el resto del documento se lee igual.
 - [x] Un diagrama no puede ejecutar scripts en la página pública.
-- [ ] Un solo enlace muestra los docs compartidos de un proyecto y ninguno privado.
+- [x] Un solo enlace muestra los docs compartidos de un proyecto y ninguno privado.
 - [ ] Un comentario indica a qué sección se refiere, y un agente puede leerlo y resolverlo.
 - [ ] Los comentarios se pueden apagar.
