@@ -1,7 +1,7 @@
 import { markdownToPlainText } from "@/lib/markdown-text";
 import { cn } from "@/lib/utils";
 
-import { PRIORITY_COLORS, type Ticket } from "../types/board";
+import type { Ticket } from "../types/board";
 import { useTicketCardState } from "../hooks/use-ticket-card-state";
 import {
   TicketCardFooter,
@@ -33,11 +33,6 @@ export function TicketDragOverlay({ ticket }: TicketDragOverlayProps) {
         timerRunning && "border-primary/40 bg-primary/5",
       )}
     >
-      <span
-        aria-hidden
-        className={cn("absolute inset-y-0 left-0 w-0.5", PRIORITY_COLORS[ticket.priority])}
-      />
-
       <div className="min-w-0 pr-6">
         <p className="wrap-anywhere text-[13px] leading-snug font-medium">{ticket.title}</p>
         {ticket.description && (

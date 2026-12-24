@@ -7,7 +7,7 @@ import { GripVerticalIcon } from "@hugeicons/core-free-icons";
 import { cn } from "@/lib/utils";
 import type { Post } from "../types";
 import { formatSchedule } from "../utils/dates";
-import { POST_FORMAT_LABELS, POST_STATUS_DOT } from "../utils/post-meta";
+import { POST_FORMAT_LABELS } from "../utils/post-meta";
 import { PostMenu, type PostMenuHandlers } from "./post-menu";
 
 function PostCardBody({ post, title }: { post: Post; title: ReactNode }) {
@@ -15,10 +15,6 @@ function PostCardBody({ post, title }: { post: Post; title: ReactNode }) {
 
   return (
     <>
-      <span
-        aria-hidden
-        className={cn("absolute inset-y-0 left-0 w-0.5", POST_STATUS_DOT[post.status])}
-      />
       <div className="min-w-0 pr-6">{title}</div>
       <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
         {formatSchedule(post) ?? "No date"}

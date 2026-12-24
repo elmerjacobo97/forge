@@ -22,12 +22,6 @@ import { POST_STATUS_LABELS } from "../utils/post-meta";
 import { PostCard, PostCardOverlay } from "./post-card";
 import type { PostMenuHandlers } from "./post-menu";
 
-const COLUMN_ACCENT: Record<PostStatus, string> = {
-  idea: "border-t-slate-400",
-  scheduled: "border-t-sky-400",
-  published: "border-t-emerald-400",
-};
-
 const EMPTY_TEXT: Record<PostStatus, string> = {
   idea: "No ideas",
   scheduled: "Nothing scheduled",
@@ -63,8 +57,7 @@ function PostsColumn({
       ref={setNodeRef}
       aria-label={POST_STATUS_LABELS[status]}
       className={cn(
-        "flex h-full w-72 shrink-0 flex-col rounded-xl border border-t-2 border-input/40 bg-muted/20 transition-colors duration-150 lg:w-auto lg:min-w-72 lg:flex-1",
-        COLUMN_ACCENT[status],
+        "flex h-full w-72 shrink-0 flex-col rounded-xl border border-input/40 bg-muted/20 transition-colors duration-150 lg:w-auto lg:min-w-72 lg:flex-1",
         isOver && "bg-muted/45",
       )}
     >

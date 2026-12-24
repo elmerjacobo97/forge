@@ -7,7 +7,7 @@ import { GripVerticalIcon } from "@hugeicons/core-free-icons";
 import { markdownToPlainText } from "@/lib/markdown-text";
 import { cn } from "@/lib/utils";
 
-import { type ColumnId, type Ticket, PRIORITY_COLORS } from "../types/board";
+import type { ColumnId, Ticket } from "../types/board";
 import { useTicketCardState } from "../hooks/use-ticket-card-state";
 import { TicketCardMenu } from "./ticket-card-menu";
 import {
@@ -68,11 +68,6 @@ export function TicketCard({
         timerRunning && "border-primary/40 bg-primary/5",
       )}
     >
-      <span
-        aria-hidden
-        className={cn("absolute inset-y-0 left-0 w-0.5", PRIORITY_COLORS[ticket.priority])}
-      />
-
       <div>
         <button
           type="button"

@@ -32,15 +32,6 @@ interface ColumnViewProps {
   onLoadMore: () => void;
 }
 
-const COLUMN_ACCENT: Record<ColumnId, string> = {
-  backlog: "border-t-slate-400",
-  todo: "border-t-sky-400",
-  in_progress: "border-t-primary",
-  validation: "border-t-teal-400",
-  review: "border-t-violet-400",
-  done: "border-t-emerald-400",
-};
-
 export function ColumnView({
   columnId,
   tickets,
@@ -81,8 +72,7 @@ export function ColumnView({
     <div
       ref={setNodeRef}
       className={cn(
-        "flex h-full w-72 shrink-0 flex-col rounded-xl border border-t-2 border-input/40 bg-muted/20 transition-colors duration-150",
-        COLUMN_ACCENT[columnId],
+        "flex h-full w-72 shrink-0 flex-col rounded-xl border border-input/40 bg-muted/20 transition-colors duration-150",
         isHighlighted && "bg-muted/45",
       )}
     >
