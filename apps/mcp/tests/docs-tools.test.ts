@@ -1,4 +1,4 @@
-import { docForgeUrl, docShareUrl } from "@forge/core";
+import { docForgeUrl, docShareUrl, projectShareUrl } from "@forge/core";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
@@ -15,7 +15,7 @@ import {
   updateNoteInput,
 } from "../src/tool-schemas.js";
 import { createToolHandlers } from "../src/tools.js";
-import { asForgeServices, createMockServices, docComment, note } from "./helpers/mock-services.js";
+import { asForgeServices, createMockServices, docComment, note, project } from "./helpers/mock-services.js";
 
 const projectId = "92acfbba-6bc4-456a-96eb-965ce5b090fd";
 const commentId = "c1111111-1111-4111-8111-111111111111";
@@ -126,6 +126,26 @@ describe("doc tool handlers", () => {
       unsharedWithUrl,
     );
     expect(services.notes.disableShare).toHaveBeenCalledWith("n1");
+  });
+
+  it("enables and disables the project link via shareProject", async () => {
+    const services = createMockServices();
+    const shared = {
+      ...project("p1"),
+      shareToken: "a".repeat(48),
+      sharedAt: "2026-12-17T12:00:00.000Z",
+    };
+    services.projects.enableShare.mockResolvedValue(shared);
+    services.projects.disableShare.mockResolvedValue({ ...shared, sharedAt: null });
+    const handlers = createToolHandlers(asForgeServices(services));
+
+    await expect(handlers.shareProject({ projectId: "p1", enabled: true })).resolves.toMatchObject({
+      shareUrl: projectShareUrl(shared),
+    });
+    await expect(
+      handlers.shareProject({ projectId: "p1", enabled: false }),
+    ).resolves.not.toHaveProperty("shareUrl");
+    expect(services.projects.disableShare).toHaveBeenCalledWith("p1");
   });
 
   it("lists and resolves/reopens doc comments", async () => {

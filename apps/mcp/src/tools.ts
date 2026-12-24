@@ -7,6 +7,7 @@ import {
   parseTicketTimeAdjustInput,
   postForgeUrl,
   projectForgeUrl,
+  projectShareUrl,
   resolveReportWindow,
   resourceForgeUrl,
   ticketForgeUrl,
@@ -48,10 +49,16 @@ import type { ForgeServices } from "./services.js";
 
 type WithForgeUrl<T> = T & { forgeUrl: string };
 
-const withProjectUrl = (project: Project): WithForgeUrl<Project> => ({
-  ...project,
-  forgeUrl: projectForgeUrl(project),
-});
+type WithShareUrls<T> = WithForgeUrl<T> & { shareUrl?: string };
+
+const withProjectUrl = (project: Project): WithShareUrls<Project> => {
+  const shareUrl = projectShareUrl(project);
+  return {
+    ...project,
+    forgeUrl: projectForgeUrl(project),
+    ...(shareUrl ? { shareUrl } : {}),
+  };
+};
 
 const withTicketUrl = (ticket: Ticket): WithForgeUrl<Ticket> => ({
   ...ticket,
@@ -63,7 +70,7 @@ const withResourceUrl = (resource: Resource): WithForgeUrl<Resource> => ({
   forgeUrl: resourceForgeUrl(resource),
 });
 
-type WithDocUrls = WithForgeUrl<Note> & { shareUrl?: string };
+type WithDocUrls = WithShareUrls<Note>;
 
 const withDocUrl = (note: Note): WithDocUrls => {
   const shareUrl = docShareUrl(note);
@@ -209,11 +216,26 @@ export function createToolHandlers(services: ForgeServices) {
   return {
     listProjects: (): Promise<Project[]> => services.projects.list(),
 
-    getProject: async ({ projectId }: { projectId: string }): Promise<WithForgeUrl<Project>> =>
+    getProject: async ({ projectId }: { projectId: string }): Promise<WithShareUrls<Project>> =>
       withProjectUrl(await services.projects.get(projectId)),
 
-    createProject: async (input: ProjectCreateInput): Promise<WithForgeUrl<Project>> =>
+    createProject: async (input: ProjectCreateInput): Promise<WithShareUrls<Project>> =>
       withProjectUrl(await services.projects.create(input)),
+
+    shareProject: async ({
+      projectId,
+      enabled,
+      regenerate,
+    }: {
+      projectId: string;
+      enabled: boolean;
+      regenerate?: boolean;
+    }): Promise<WithShareUrls<Project>> =>
+      withProjectUrl(
+        enabled
+          ? await services.projects.enableShare(projectId, { regenerate })
+          : await services.projects.disableShare(projectId),
+      ),
 
     deleteProject: async ({ projectId }: { projectId: string }): Promise<{ id: string }> => {
       await services.projects.delete(projectId);

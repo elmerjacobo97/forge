@@ -361,6 +361,17 @@ export const shareDocInput = z
     path: ["regenerate"],
   });
 
+export const shareProjectInput = z
+  .object({
+    projectId: projectIdSchema,
+    enabled: z.boolean(),
+    regenerate: z.boolean().optional(),
+  })
+  .refine((value) => value.enabled || !value.regenerate, {
+    message: "Cannot regenerate share token while disabling sharing.",
+    path: ["regenerate"],
+  });
+
 export const listDocCommentsInput = {
   noteId: noteIdSchema,
 };

@@ -34,6 +34,7 @@ import {
   resolveDocCommentInput,
   resourceIdInput,
   shareDocInput,
+  shareProjectInput,
   ticketIdInput,
   updateDocInput,
   updateNoteInput,
@@ -101,6 +102,16 @@ export class ForgeMcp extends McpAgent<Env, Record<string, never>, ForgeMcpProps
         inputSchema: createProjectInput,
       },
       (args) => run((handlers) => handlers.createProject(args)),
+    );
+
+    this.server.registerTool(
+      "forge_share_project",
+      {
+        description:
+          "Enable, disable, or regenerate the single public link (/s/p/[token]) of a Forge project. It lists only the project's docs that are already shared with forge_share_doc, never its private docs or tickets. enabled=false stops the project link; each doc keeps its own link. Result includes forgeUrl (and shareUrl when enabled): give them to the user.",
+        inputSchema: shareProjectInput,
+      },
+      (args) => run((handlers) => handlers.shareProject(args)),
     );
 
     this.server.registerTool(
