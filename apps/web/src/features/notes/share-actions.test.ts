@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   revalidatePath: vi.fn(),
   addSharedDocComment: vi.fn(),
+  getSharedDoc: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({
@@ -12,6 +13,7 @@ vi.mock("next/cache", () => ({
 vi.mock("./services/shared-doc-service", () => ({
   sharedDocService: {
     addSharedDocComment: mocks.addSharedDocComment,
+    getSharedDoc: mocks.getSharedDoc,
   },
 }));
 
@@ -61,6 +63,8 @@ describe("addPublicDocCommentAction", () => {
       noteId: "d7f1ce67-cf72-4f8e-8545-f0d2fb4ec501",
       authorName: "Ada Lovelace",
       body: "Approved from my side.",
+      sectionId: null,
+      sectionTitle: null,
       resolvedAt: null,
       createdAt: "2026-12-17T14:00:00.000Z",
     };
@@ -77,6 +81,40 @@ describe("addPublicDocCommentAction", () => {
       body: "Approved from my side.",
     });
     expect(mocks.revalidatePath).toHaveBeenCalledWith(`/s/${validToken}`);
+  });
+
+  it("takes the section title from the doc", async () => {
+    mocks.getSharedDoc.mockResolvedValue({ content: "# Overview\n\n## Data **model**" });
+    mocks.addSharedDocComment.mockResolvedValue({});
+
+    const res = await addPublicDocCommentAction(validToken, {
+      authorName: "Ada Lovelace",
+      body: "Rename this table.",
+      sectionId: "data-model",
+    });
+
+    expect(res.ok).toBe(true);
+    expect(mocks.addSharedDocComment).toHaveBeenCalledWith(validToken, {
+      authorName: "Ada Lovelace",
+      body: "Rename this table.",
+      section: { id: "data-model", title: "Data model" },
+    });
+  });
+
+  it("rejects a section that is no longer in the doc", async () => {
+    mocks.getSharedDoc.mockResolvedValue({ content: "# Overview" });
+
+    const res = await addPublicDocCommentAction(validToken, {
+      authorName: "Ada Lovelace",
+      body: "Rename this table.",
+      sectionId: "data-model",
+    });
+
+    expect(res).toEqual({
+      ok: false,
+      message: "This section changed. Reload the page and try again.",
+    });
+    expect(mocks.addSharedDocComment).not.toHaveBeenCalled();
   });
 
   it("returns a clear error when the token is revoked or not found", async () => {

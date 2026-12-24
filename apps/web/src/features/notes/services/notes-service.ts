@@ -5,6 +5,7 @@ import {
   DOC_STATUSES,
   generateShareToken,
   type DocComment,
+  type DocShareOptions,
   type Note,
 } from "@forge/core";
 import { z } from "zod";
@@ -23,6 +24,7 @@ const noteRowSchema = z.object({
   status: z.enum(DOC_STATUSES).nullable(),
   share_token: z.string().nullable(),
   shared_at: z.string().nullable(),
+  comments_enabled: z.boolean(),
   created_at: z.string(),
   updated_at: z.string(),
 });
@@ -32,6 +34,8 @@ const commentRowSchema = z.object({
   note_id: z.string(),
   author_name: z.string(),
   body: z.string(),
+  section_id: z.string().nullable(),
+  section_title: z.string().nullable(),
   resolved_at: z.string().nullable(),
   created_at: z.string(),
 });
@@ -39,8 +43,9 @@ const commentRowSchema = z.object({
 export type NoteInput = Pick<Note, "title" | "content" | "tags" | "projectId" | "kind" | "status">;
 
 const noteSelect =
-  "id,title,content,tags,project_id,kind,status,share_token,shared_at,created_at,updated_at";
-const commentSelect = "id,note_id,author_name,body,resolved_at,created_at";
+  "id,title,content,tags,project_id,kind,status,share_token,shared_at,comments_enabled,created_at,updated_at";
+const commentSelect =
+  "id,note_id,author_name,body,section_id,section_title,resolved_at,created_at";
 
 function toNote(value: unknown): Note {
   const row = noteRowSchema.parse(value);
@@ -54,6 +59,7 @@ function toNote(value: unknown): Note {
     status: row.status,
     shareToken: row.share_token,
     sharedAt: row.shared_at,
+    commentsEnabled: row.comments_enabled,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -66,6 +72,8 @@ function toComment(value: unknown): DocComment {
     noteId: row.note_id,
     authorName: row.author_name,
     body: row.body,
+    sectionId: row.section_id,
+    sectionTitle: row.section_title,
     resolvedAt: row.resolved_at,
     createdAt: row.created_at,
   };
@@ -188,7 +196,7 @@ export const notesService = {
     if (error) throw failure(error, "Failed to delete doc.");
   },
 
-  async enableShare(noteId: string, options: { regenerate?: boolean } = {}): Promise<Note> {
+  async enableShare(noteId: string, options: DocShareOptions = {}): Promise<Note> {
     const supabase = await createSupabaseServerClient();
     const existingResult = await supabase
       .from("notes")
@@ -204,7 +212,13 @@ export const notesService = {
 
     const { data, error } = await supabase
       .from("notes")
-      .update({ share_token: token, shared_at: new Date().toISOString() })
+      .update({
+        share_token: token,
+        shared_at: new Date().toISOString(),
+        ...(options.commentsEnabled === undefined
+          ? {}
+          : { comments_enabled: options.commentsEnabled }),
+      })
       .eq("id", noteId)
       .select(noteSelect)
       .single();

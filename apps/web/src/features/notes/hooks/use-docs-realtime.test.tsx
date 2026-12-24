@@ -37,6 +37,8 @@ const commentRow = {
   note_id: "doc-1",
   author_name: "Client",
   body: "Approved!",
+  section_id: null,
+  section_title: null,
   resolved_at: null,
   created_at: "2026-12-18T20:16:00+00:00",
 };

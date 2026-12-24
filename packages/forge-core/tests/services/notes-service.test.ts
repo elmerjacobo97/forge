@@ -12,6 +12,7 @@ const row = {
   status: null,
   share_token: null,
   shared_at: null,
+  comments_enabled: true,
   created_at: "2026-10-01T00:00:00.000Z",
   updated_at: "2026-10-02T00:00:00.000Z",
 };
@@ -26,6 +27,7 @@ const note = {
   status: null,
   shareToken: null,
   sharedAt: null,
+  commentsEnabled: true,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 };
@@ -35,6 +37,8 @@ const commentRow = {
   note_id: row.id,
   author_name: "Ada Lovelace",
   body: "Looks good to me.",
+  section_id: "data-model",
+  section_title: "Data model",
   resolved_at: null,
   created_at: "2026-12-17T10:00:00.000Z",
 };
@@ -44,6 +48,8 @@ const comment = {
   noteId: commentRow.note_id,
   authorName: commentRow.author_name,
   body: commentRow.body,
+  sectionId: "data-model",
+  sectionTitle: "Data model",
   resolvedAt: null,
   createdAt: commentRow.created_at,
 };
@@ -257,6 +263,17 @@ describe("notesService.enableShare & disableShare", () => {
     expect(regenPayload.share_token).not.toBe(existingToken);
   });
 
+  it("changes comments only when asked", async () => {
+    const { client, query } = createNotesClient(row, { maybeSingleData: row, singleData: row });
+    const service = createNotesService({ client });
+
+    await service.enableShare(row.id);
+    expect(query.update.mock.calls[0]?.[0]).not.toHaveProperty("comments_enabled");
+
+    await service.enableShare(row.id, { commentsEnabled: false });
+    expect(query.update.mock.calls[1]?.[0]).toMatchObject({ comments_enabled: false });
+  });
+
   it("sets shared_at to null when disabling share", async () => {
     const { client, query } = createNotesClient(row, {
       maybeSingleData: { ...row, share_token: "a".repeat(48), shared_at: "2026-12-17T12:00:00.000Z" },
@@ -319,11 +336,14 @@ describe("notesService comments & public RPCs", () => {
       tags: ["expo"],
       projectName: "Forge",
       updatedAt: row.updated_at,
+      commentsEnabled: true,
       comments: [
         {
           id: commentRow.id,
           authorName: commentRow.author_name,
           body: commentRow.body,
+          sectionId: "data-model",
+          sectionTitle: "Data model",
           resolvedAt: null,
           createdAt: commentRow.created_at,
         },
@@ -355,5 +375,20 @@ describe("notesService comments & public RPCs", () => {
       p_author_name: "Ada Lovelace",
       p_body: "Looks good to me.",
     });
+  });
+
+  it("sends the section when the comment is about one", async () => {
+    const { client, rpc } = createNotesClient(null, { rpcData: comment });
+
+    await createNotesService({ client }).addSharedDocComment("e".repeat(48), {
+      authorName: "Ada Lovelace",
+      body: "Rename this table.",
+      section: { id: "data-model", title: "Data model" },
+    });
+
+    expect(rpc).toHaveBeenCalledWith(
+      "add_shared_doc_comment",
+      expect.objectContaining({ p_section_id: "data-model", p_section_title: "Data model" }),
+    );
   });
 });

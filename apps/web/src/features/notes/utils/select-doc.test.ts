@@ -17,6 +17,7 @@ function makeDoc(id: string, projectId: string | null = null): Note {
     status: null,
     shareToken: null,
     sharedAt: null,
+    commentsEnabled: true,
     createdAt: "2026-12-10T10:00:00.000Z",
     updatedAt: "2026-12-10T10:00:00.000Z",
   };

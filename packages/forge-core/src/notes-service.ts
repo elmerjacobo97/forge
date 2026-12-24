@@ -6,18 +6,21 @@ import {
   DOC_STATUSES,
   type DocComment,
   type DocKind,
+  type DocShareOptions,
   type DocStatus,
   type Note,
   type NoteCreateInput,
   type NoteListOptions,
   type NoteUpdateInput,
   type SharedDoc,
+  type SharedDocCommentInput,
 } from "./types.js";
 
 const TABLE = "notes";
 const COMMENTS_TABLE = "note_comments";
-const COLUMNS = "id,title,content,tags,project_id,kind,status,share_token,shared_at,created_at,updated_at";
-const COMMENT_COLUMNS = "id,note_id,author_name,body,resolved_at,created_at";
+const COLUMNS = "id,title,content,tags,project_id,kind,status,share_token,shared_at,comments_enabled,created_at,updated_at";
+const COMMENT_COLUMNS =
+  "id,note_id,author_name,body,section_id,section_title,resolved_at,created_at";
 
 function asTags(value: unknown, context = "note row"): string[] {
   if (!Array.isArray(value) || value.some((tag) => typeof tag !== "string")) {
@@ -49,6 +52,13 @@ export function asDocStatus(value: unknown, context = "note row"): DocStatus | n
   return value as DocStatus;
 }
 
+function asBoolean(value: unknown, field: string, context: string): boolean {
+  if (typeof value !== "boolean") {
+    throw new Error(`Invalid ${context}: ${field} must be a boolean.`);
+  }
+  return value;
+}
+
 export function generateShareToken(): string {
   const bytes = new Uint8Array(24);
   crypto.getRandomValues(bytes);
@@ -68,6 +78,7 @@ export function mapRowToNote(value: unknown): Note {
     status: asDocStatus(row.status),
     shareToken: asNullableString(row.share_token, "share_token"),
     sharedAt: asNullableString(row.shared_at, "shared_at"),
+    commentsEnabled: asBoolean(row.comments_enabled, "comments_enabled", "note row"),
     createdAt: stringField(row, "created_at", "note row"),
     updatedAt: stringField(row, "updated_at", "note row"),
   };
@@ -81,6 +92,8 @@ export function mapRowToDocComment(value: unknown): DocComment {
     noteId: stringField(row, "note_id", "doc comment row"),
     authorName: stringField(row, "author_name", "doc comment row"),
     body: stringField(row, "body", "doc comment row"),
+    sectionId: asNullableString(row.section_id, "section_id", "doc comment row"),
+    sectionTitle: asNullableString(row.section_title, "section_title", "doc comment row"),
     resolvedAt: asNullableString(row.resolved_at, "resolved_at", "doc comment row"),
     createdAt: stringField(row, "created_at", "doc comment row"),
   };
@@ -94,6 +107,8 @@ function mapSharedDocComment(value: unknown): DocComment {
     noteId: stringField(row, "noteId", "shared doc comment"),
     authorName: stringField(row, "authorName", "shared doc comment"),
     body: stringField(row, "body", "shared doc comment"),
+    sectionId: asNullableString(row.sectionId, "sectionId", "shared doc comment"),
+    sectionTitle: asNullableString(row.sectionTitle, "sectionTitle", "shared doc comment"),
     resolvedAt: asNullableString(row.resolvedAt, "resolvedAt", "shared doc comment"),
     createdAt: stringField(row, "createdAt", "shared doc comment"),
   };
@@ -112,12 +127,15 @@ function mapSharedDoc(value: unknown): SharedDoc {
     tags: asTags(row.tags, "shared doc"),
     projectName: asNullableString(row.projectName, "projectName", "shared doc"),
     updatedAt: stringField(row, "updatedAt", "shared doc"),
+    commentsEnabled: asBoolean(row.commentsEnabled, "commentsEnabled", "shared doc"),
     comments: rawComments.map((item) => {
       const comment = asRecord(item, "shared doc comment");
       return {
         id: stringField(comment, "id", "shared doc comment"),
         authorName: stringField(comment, "authorName", "shared doc comment"),
         body: stringField(comment, "body", "shared doc comment"),
+        sectionId: asNullableString(comment.sectionId, "sectionId", "shared doc comment"),
+        sectionTitle: asNullableString(comment.sectionTitle, "sectionTitle", "shared doc comment"),
         resolvedAt: asNullableString(comment.resolvedAt, "resolvedAt", "shared doc comment"),
         createdAt: stringField(comment, "createdAt", "shared doc comment"),
       };
@@ -225,7 +243,7 @@ export function createNotesService({ client }: NotesServiceDeps) {
       throwIfError(response.error, "Failed to delete note.");
     },
 
-    async enableShare(id: string, options: { regenerate?: boolean } = {}): Promise<Note> {
+    async enableShare(id: string, options: DocShareOptions = {}): Promise<Note> {
       const existing = await get(id);
       const token =
         existing.shareToken && !options.regenerate ? existing.shareToken : generateShareToken();
@@ -234,6 +252,9 @@ export function createNotesService({ client }: NotesServiceDeps) {
         .update({
           share_token: token,
           shared_at: new Date().toISOString(),
+          ...(options.commentsEnabled === undefined
+            ? {}
+            : { comments_enabled: options.commentsEnabled }),
         })
         .eq("id", id)
         .select(COLUMNS)
@@ -302,12 +323,15 @@ export function createNotesService({ client }: NotesServiceDeps) {
 
     async addSharedDocComment(
       token: string,
-      input: { authorName: string; body: string },
+      input: SharedDocCommentInput,
     ): Promise<DocComment> {
       const response = await client.rpc("add_shared_doc_comment", {
         p_token: token,
         p_author_name: input.authorName,
         p_body: input.body,
+        ...(input.section
+          ? { p_section_id: input.section.id, p_section_title: input.section.title }
+          : {}),
       });
       throwIfError(response.error, "Failed to add comment.");
       const data: unknown = response.data;

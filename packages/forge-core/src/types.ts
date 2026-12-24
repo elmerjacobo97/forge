@@ -260,6 +260,8 @@ export interface Note {
   status: DocStatus | null;
   shareToken: string | null;
   sharedAt: string | null;
+  /** While off, readers of the shared link neither see nor write comments. */
+  commentsEnabled: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -290,6 +292,9 @@ export interface DocComment {
   noteId: string;
   authorName: string;
   body: string;
+  /** Heading the comment is about; both are null for a comment on the whole doc. */
+  sectionId: string | null;
+  sectionTitle: string | null;
   resolvedAt: string | null;
   createdAt: string;
 }
@@ -303,7 +308,25 @@ export interface SharedDoc {
   tags: string[];
   projectName: string | null;
   updatedAt: string;
+  commentsEnabled: boolean;
   comments: Omit<DocComment, "noteId">[];
+}
+
+export interface DocSection {
+  id: string;
+  title: string;
+}
+
+export interface SharedDocCommentInput {
+  authorName: string;
+  body: string;
+  section?: DocSection;
+}
+
+export interface DocShareOptions {
+  regenerate?: boolean;
+  /** Left as it is when omitted. */
+  commentsEnabled?: boolean;
 }
 
 export interface SharedProjectDoc {

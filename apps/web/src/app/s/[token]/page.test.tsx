@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 
 const mocks = vi.hoisted(() => ({
   notFound: vi.fn(() => {
@@ -40,11 +40,14 @@ const sampleSharedDoc: SharedDoc = {
   tags: ["spec", "docs"],
   projectName: "Client Portal",
   updatedAt: "2026-12-17T12:00:00.000Z",
+  commentsEnabled: true,
   comments: [
     {
       id: "c1",
       authorName: "Client Reviewer",
       body: "Looks great overall.",
+      sectionId: null,
+      sectionTitle: null,
       resolvedAt: "2026-12-17T13:00:00.000Z",
       createdAt: "2026-12-17T12:30:00.000Z",
     },
@@ -91,6 +94,41 @@ describe("SharedDocPage (/s/[token])", () => {
     expect(screen.getByTestId("public-comment-form").textContent).toBe(validToken);
   });
 
+  it("puts a comment button on each section and labels section comments", async () => {
+    mocks.getSharedDoc.mockResolvedValue({
+      ...sampleSharedDoc,
+      comments: [
+        {
+          ...sampleSharedDoc.comments[0],
+          sectionId: "data-model",
+          sectionTitle: "Data Model",
+          resolvedAt: null,
+        },
+      ],
+    });
+    render(await SharedDocPage({ params: Promise.resolve({ token: validToken }) }));
+
+    expect(screen.getByRole("button", { name: "Comment on Overview" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Comment on Data Model, 1 open" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Data Model" });
+    expect(within(dialog).getByText("Looks great overall.")).toBeTruthy();
+    expect(document.getElementById("data-model")?.textContent).toBe("Data Model");
+  });
+
+  it("hides every comment and form when comments are off", async () => {
+    mocks.getSharedDoc.mockResolvedValue({
+      ...sampleSharedDoc,
+      commentsEnabled: false,
+      comments: [],
+    });
+    render(await SharedDocPage({ params: Promise.resolve({ token: validToken }) }));
+
+    expect(screen.queryByRole("button", { name: /Comment on/ })).toBeNull();
+    expect(screen.queryByTestId("public-comment-form")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Comments" })).toBeNull();
+  });
+
   it("escapes raw HTML/XSS in markdown content and comments", async () => {
     mocks.getSharedDoc.mockResolvedValue({
       ...sampleSharedDoc,
@@ -100,6 +138,8 @@ describe("SharedDocPage (/s/[token])", () => {
           id: "c-xss",
           authorName: "<b>Attacker</b>",
           body: '<script>alert("xss")</script>',
+          sectionId: null,
+          sectionTitle: null,
           resolvedAt: null,
           createdAt: "2026-12-17T12:30:00.000Z",
         },

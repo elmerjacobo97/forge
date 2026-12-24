@@ -40,6 +40,8 @@ const docCommentRowSchema = z.object({
   note_id: z.string(),
   author_name: z.string(),
   body: z.string(),
+  section_id: z.string().nullable(),
+  section_title: z.string().nullable(),
   resolved_at: z.string().nullable(),
   created_at: z.string(),
 });
@@ -84,6 +86,8 @@ export function parseDocCommentChange(payload: unknown): DocCommentChange | null
       noteId: comment.note_id,
       authorName: comment.author_name,
       body: comment.body,
+      sectionId: comment.section_id,
+      sectionTitle: comment.section_title,
       resolvedAt: comment.resolved_at,
       createdAt: comment.created_at,
     },

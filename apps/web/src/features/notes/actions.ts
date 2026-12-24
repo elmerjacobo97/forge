@@ -25,6 +25,7 @@ const optionalShareTokenSchema = shareTokenSchema.nullable().optional();
 const shareOptionsSchema = z
   .object({
     regenerate: z.boolean().optional(),
+    commentsEnabled: z.boolean().optional(),
   })
   .optional();
 
@@ -162,6 +163,7 @@ export async function enableShareAction(
   try {
     const updated = await notesService.enableShare(parsedId.data, {
       regenerate: Boolean(parsedOptions.data?.regenerate),
+      commentsEnabled: parsedOptions.data?.commentsEnabled,
     });
     if (!updated.shareToken || !updated.sharedAt) {
       return { ok: false, message: "Failed to generate share link." };

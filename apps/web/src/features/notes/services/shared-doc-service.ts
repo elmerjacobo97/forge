@@ -5,6 +5,7 @@ import {
   createProjectsService,
   type DocComment,
   type SharedDoc,
+  type SharedDocCommentInput,
   type SharedProject,
 } from "@forge/core";
 import { createClient } from "@supabase/supabase-js";
@@ -34,10 +35,7 @@ export const sharedDocService = {
     return createProjectsService({ client: createAnonClient() }).getSharedProject(token);
   },
 
-  async addSharedDocComment(
-    token: string,
-    input: { authorName: string; body: string },
-  ): Promise<DocComment> {
+  async addSharedDocComment(token: string, input: SharedDocCommentInput): Promise<DocComment> {
     return createAnonNotesService().addSharedDocComment(token, input);
   },
 };

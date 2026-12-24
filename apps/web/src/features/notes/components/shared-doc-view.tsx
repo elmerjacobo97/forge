@@ -3,11 +3,13 @@ import { sharedProjectPath, type SharedDoc } from "@forge/core";
 import { format } from "date-fns";
 
 import { Badge } from "@/components/ui/badge";
+import { getCommentSection } from "../utils/comment-section";
 import { extractHeadings } from "../utils/extract-headings";
 import { DocCommentItem } from "./doc-comment-item";
 import { DocMarkdown } from "./doc-markdown";
 import { DocMetaBadges } from "./doc-meta-badges";
 import { DocPublicCommentForm } from "./doc-public-comment-form";
+import { DocSectionComments } from "./doc-section-comments";
 import { DocToc } from "./doc-toc";
 import { SharedPageHeader } from "./shared-page-header";
 import { SharedProjectNav, type SharedProjectContext } from "./shared-project-nav";
@@ -21,6 +23,19 @@ interface SharedDocViewProps {
 
 export function SharedDocView({ doc, token, projectContext }: SharedDocViewProps) {
   const headings = extractHeadings(doc.content);
+
+  function renderSectionAction(sectionId: string) {
+    const heading = headings.find(({ id }) => id === sectionId);
+    if (!heading) return null;
+
+    return (
+      <DocSectionComments
+        token={token}
+        section={{ id: heading.id, title: heading.text }}
+        comments={doc.comments.filter((comment) => comment.sectionId === sectionId)}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -58,40 +73,47 @@ export function SharedDocView({ doc, token, projectContext }: SharedDocViewProps
 
         <div className="flex gap-10">
           <div className="min-w-0 max-w-3xl flex-1">
-            <DocMarkdown content={doc.content} />
+            <DocMarkdown
+              content={doc.content}
+              renderSectionAction={doc.commentsEnabled ? renderSectionAction : undefined}
+            />
 
-            <section
-              aria-label="Comments"
-              className="mt-12 space-y-4 border-t border-border pt-8"
-            >
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm font-semibold">Comments</h2>
-                <Badge
-                  variant="secondary"
-                  className="h-5 px-2 font-mono text-xs"
-                >
-                  {doc.comments.length}
-                </Badge>
-              </div>
+            {doc.commentsEnabled ? (
+              <section
+                aria-label="Comments"
+                className="mt-12 space-y-4 border-t border-border pt-8"
+              >
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm font-semibold">Comments</h2>
+                  <Badge
+                    variant="secondary"
+                    className="h-5 px-2 font-mono text-xs"
+                  >
+                    {doc.comments.length}
+                  </Badge>
+                </div>
 
-              {doc.comments.length > 0 ? (
-                <ul className="space-y-3">
-                  {doc.comments.map((comment) => (
-                    <DocCommentItem
-                      key={comment.id}
-                      comment={comment}
-                      size="comfortable"
-                    />
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-xs text-muted-foreground">
-                  No comments yet. Leave your feedback below.
-                </p>
-              )}
+                {doc.comments.length > 0 ? (
+                  <ul className="space-y-3">
+                    {doc.comments.map((comment) => (
+                      <DocCommentItem
+                        key={comment.id}
+                        comment={comment}
+                        section={getCommentSection(comment, headings)}
+                        size="comfortable"
+                      />
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    No comments yet. Use the button next to a heading, or leave general feedback
+                    below.
+                  </p>
+                )}
 
-              <DocPublicCommentForm token={token} />
-            </section>
+                <DocPublicCommentForm token={token} />
+              </section>
+            ) : null}
 
             {projectContext ? (
               <SharedProjectNav

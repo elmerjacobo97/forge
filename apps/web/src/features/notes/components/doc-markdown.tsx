@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import type { Components, ExtraProps } from "react-markdown";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -32,25 +32,62 @@ function CodeBlock({ node, ...props }: ComponentProps<"pre"> & ExtraProps) {
   );
 }
 
+type RenderSectionAction = (sectionId: string) => ReactNode;
+
+const SECTION_HEADINGS = {
+  h1: {
+    spacing: "mt-6 mb-3 border-b border-border/60 pb-2 first:mt-0",
+    text: "scroll-mt-6 text-xl font-semibold tracking-tight",
+  },
+  h2: {
+    spacing: "mt-6 mb-2.5 first:mt-0",
+    text: "scroll-mt-6 text-lg font-semibold tracking-tight",
+  },
+  h3: {
+    spacing: "mt-5 mb-2 first:mt-0",
+    text: "scroll-mt-6 text-base font-semibold",
+  },
+} as const;
+
+function createSectionHeading(
+  Heading: keyof typeof SECTION_HEADINGS,
+  renderSectionAction?: RenderSectionAction,
+) {
+  const { spacing, text } = SECTION_HEADINGS[Heading];
+
+  return function SectionHeading({ node: _node, ...props }: ComponentProps<"h1"> & ExtraProps) {
+    const action = props.id ? renderSectionAction?.(props.id) : null;
+    if (!action) {
+      return (
+        <Heading
+          className={cn(spacing, text)}
+          {...props}
+        />
+      );
+    }
+
+    return (
+      <div className={cn("flex items-center gap-1", spacing)}>
+        <Heading
+          className={cn("min-w-0", text)}
+          {...props}
+        />
+        {action}
+      </div>
+    );
+  };
+}
+
+function createSectionHeadings(renderSectionAction?: RenderSectionAction): Components {
+  return {
+    h1: createSectionHeading("h1", renderSectionAction),
+    h2: createSectionHeading("h2", renderSectionAction),
+    h3: createSectionHeading("h3", renderSectionAction),
+  };
+}
+
 const components: Components = {
-  h1: ({ node: _node, ...props }) => (
-    <h1
-      className="mt-6 mb-3 scroll-mt-6 border-b border-border/60 pb-2 text-xl font-semibold tracking-tight first:mt-0"
-      {...props}
-    />
-  ),
-  h2: ({ node: _node, ...props }) => (
-    <h2
-      className="mt-6 mb-2.5 scroll-mt-6 text-lg font-semibold tracking-tight first:mt-0"
-      {...props}
-    />
-  ),
-  h3: ({ node: _node, ...props }) => (
-    <h3
-      className="mt-5 mb-2 scroll-mt-6 text-base font-semibold first:mt-0"
-      {...props}
-    />
-  ),
+  ...createSectionHeadings(),
   h4: ({ node: _node, ...props }) => (
     <h4
       className="mt-4 mb-1.5 text-sm font-semibold first:mt-0"
@@ -144,13 +181,27 @@ const components: Components = {
   ),
 };
 
-export function DocMarkdown({ content, className }: { content: string; className?: string }) {
+interface DocMarkdownProps {
+  content: string;
+  className?: string;
+  /**
+   * Shown next to each section heading. Pass it only from a Server Component: it makes new
+   * heading components, so a client re-render would reset the state of the action.
+   */
+  renderSectionAction?: RenderSectionAction;
+}
+
+export function DocMarkdown({ content, className, renderSectionAction }: DocMarkdownProps) {
   return (
     <article className={cn("text-sm text-foreground break-words", className)}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeHeadingIds]}
-        components={components}
+        components={
+          renderSectionAction
+            ? { ...components, ...createSectionHeadings(renderSectionAction) }
+            : components
+        }
       >
         {content}
       </ReactMarkdown>

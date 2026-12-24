@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useMemo, useState, type KeyboardEvent } from "react";
 import { format } from "date-fns";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon, Delete02Icon, Message01Icon } from "@hugeicons/core-free-icons";
@@ -12,6 +12,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useDocDraft } from "../hooks/use-doc-draft";
 import type { DocComment, Note, NoteProject } from "../types";
+import { extractHeadings } from "../utils/extract-headings";
 import { DeleteNoteDialog } from "./delete-note-dialog";
 import { DocCommentsPanel } from "./doc-comments-panel";
 import { DocConflictAlert } from "./doc-conflict-alert";
@@ -53,6 +54,10 @@ export function DocWorkspace({
   const openCommentCount = comments.filter((comment) => comment.resolvedAt === null).length;
   const [isCommentsOpen, setIsCommentsOpen] = useState(openCommentCount > 0);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const visibleHeadings = useMemo(
+    () => (mode === "edit" ? [] : extractHeadings(draft.content)),
+    [mode, draft.content],
+  );
 
   function handleModeChange(nextMode: DocEditorMode) {
     setMode(nextMode);
@@ -231,6 +236,7 @@ export function DocWorkspace({
         {isCommentsOpen ? (
           <DocCommentsPanel
             comments={comments}
+            headings={visibleHeadings}
             projectId={doc.projectId}
             shareToken={doc.shareToken}
           />

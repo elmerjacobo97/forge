@@ -9,15 +9,24 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { deleteCommentAction, resolveCommentAction } from "../actions";
 import type { DocComment } from "../types";
+import { getCommentSection } from "../utils/comment-section";
+import type { TocHeading } from "../utils/extract-headings";
 import { DocCommentItem } from "./doc-comment-item";
 
 interface DocCommentsPanelProps {
   comments: DocComment[];
+  /** Headings on screen, so a comment can link to its section. */
+  headings: TocHeading[];
   projectId: string | null;
   shareToken?: string | null;
 }
 
-export function DocCommentsPanel({ comments, projectId, shareToken }: DocCommentsPanelProps) {
+export function DocCommentsPanel({
+  comments,
+  headings,
+  projectId,
+  shareToken,
+}: DocCommentsPanelProps) {
   const [isPending, startTransition] = useTransition();
 
   function handleResolveToggle(comment: DocComment) {
@@ -84,6 +93,7 @@ export function DocCommentsPanel({ comments, projectId, shareToken }: DocComment
               <DocCommentItem
                 key={comment.id}
                 comment={comment}
+                section={getCommentSection(comment, headings)}
                 actions={
                   <>
                     <Button

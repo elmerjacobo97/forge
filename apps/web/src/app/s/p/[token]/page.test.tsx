@@ -51,6 +51,7 @@ const doc: SharedDoc = {
   tags: [],
   projectName: "Events",
   updatedAt: "2026-12-17T12:00:00.000Z",
+  commentsEnabled: true,
   comments: [],
 };
 

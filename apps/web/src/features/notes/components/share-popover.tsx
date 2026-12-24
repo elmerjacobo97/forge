@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Copy01Icon, Link01Icon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
@@ -61,6 +61,8 @@ interface SharePopoverProps {
   description: string;
   onEnable: (options?: { regenerate: boolean }) => Promise<ShareChange>;
   onDisable: () => Promise<ShareChange>;
+  /** Extra settings, shown only while sharing is on. */
+  children?: ReactNode;
 }
 
 export function SharePopover({
@@ -70,6 +72,7 @@ export function SharePopover({
   description,
   onEnable,
   onDisable,
+  children,
 }: SharePopoverProps) {
   const [isPending, startTransition] = useTransition();
   const [confirmRegenerate, setConfirmRegenerate] = useState(false);
@@ -137,6 +140,8 @@ export function SharePopover({
         {isShared ? (
           <div className="space-y-2.5 border-t border-border pt-3">
             <ShareLinkField sharePath={sharePath} />
+
+            {children}
 
             {confirmRegenerate ? (
               <div className="space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-2.5">

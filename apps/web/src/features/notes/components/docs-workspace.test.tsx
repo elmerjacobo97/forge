@@ -55,6 +55,7 @@ const personalNote: Note = {
   status: null,
   shareToken: null,
   sharedAt: null,
+  commentsEnabled: true,
   createdAt: "2026-12-10T10:00:00.000Z",
   updatedAt: "2026-12-10T10:00:00.000Z",
 };
@@ -69,6 +70,7 @@ const projectSpec: Note = {
   status: "in_review",
   shareToken: "a".repeat(48),
   sharedAt: "2026-12-17T10:00:00.000Z",
+  commentsEnabled: true,
   createdAt: "2026-12-16T10:00:00.000Z",
   updatedAt: "2026-12-17T10:00:00.000Z",
 };
@@ -78,6 +80,8 @@ const sampleComment: DocComment = {
   noteId: projectSpec.id,
   authorName: "Ada Lovelace",
   body: "Can we clarify the share token expiry?",
+  sectionId: null,
+  sectionTitle: null,
   resolvedAt: null,
   createdAt: "2026-12-17T12:00:00.000Z",
 };
@@ -306,6 +310,20 @@ describe("DocSharePopover", () => {
     });
   });
 
+  it("turns reader comments off without touching the link", async () => {
+    mocks.enableShareAction.mockResolvedValue({ ok: true });
+    render(<DocSharePopover doc={sharedNote} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Shared" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Allow comments" }));
+
+    await waitFor(() => {
+      expect(mocks.enableShareAction).toHaveBeenCalledWith(sharedNote.id, {
+        commentsEnabled: false,
+      });
+    });
+  });
+
   it("follows a change made in another tab", () => {
     const { rerender } = render(<DocSharePopover doc={personalNote} />);
 
@@ -329,6 +347,7 @@ describe("DocCommentsPanel", () => {
     render(
       <DocCommentsPanel
         comments={[sampleComment]}
+        headings={[]}
         projectId={projects[0].id}
         shareToken={token}
       />,

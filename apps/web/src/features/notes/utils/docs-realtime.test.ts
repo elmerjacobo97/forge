@@ -16,6 +16,8 @@ const commentRow = {
   note_id: docRow.id,
   author_name: "Ada Lovelace",
   body: "Looks great — one question on retries.",
+  section_id: null,
+  section_title: null,
   resolved_at: null,
   created_at: "2026-12-18T20:16:00+00:00",
 };
@@ -58,6 +60,8 @@ describe("docs-realtime", () => {
           noteId: commentRow.note_id,
           authorName: commentRow.author_name,
           body: commentRow.body,
+          sectionId: null,
+          sectionTitle: null,
           resolvedAt: null,
           createdAt: commentRow.created_at,
         },
