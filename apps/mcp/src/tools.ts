@@ -308,14 +308,16 @@ export function createToolHandlers(services: ForgeServices) {
       noteId,
       enabled,
       regenerate,
+      commentsEnabled,
     }: {
       noteId: string;
       enabled: boolean;
       regenerate?: boolean;
+      commentsEnabled?: boolean;
     }): Promise<WithDocUrls> =>
       withDocUrl(
         enabled
-          ? await services.notes.enableShare(noteId, { regenerate })
+          ? await services.notes.enableShare(noteId, { regenerate, commentsEnabled })
           : await services.notes.disableShare(noteId),
       ),
 

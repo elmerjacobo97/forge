@@ -355,10 +355,15 @@ export const shareDocInput = z
     noteId: noteIdSchema,
     enabled: z.boolean(),
     regenerate: z.boolean().optional(),
+    commentsEnabled: z.boolean().optional(),
   })
   .refine((value) => value.enabled || !value.regenerate, {
     message: "Cannot regenerate share token while disabling sharing.",
     path: ["regenerate"],
+  })
+  .refine((value) => value.enabled || value.commentsEnabled === undefined, {
+    message: "Cannot change comments while disabling sharing.",
+    path: ["commentsEnabled"],
   });
 
 export const shareProjectInput = z

@@ -350,7 +350,7 @@ export class ForgeMcp extends McpAgent<Env, Record<string, never>, ForgeMcpProps
       "forge_share_doc",
       {
         description:
-          "Enable, disable, or regenerate the public read-only share link (/s/[token]) for a Forge doc. Setting enabled=true generates a 48-char hex token if needed (or rotates it when regenerate=true). Setting enabled=false invalidates the public link immediately. Result includes forgeUrl (and shareUrl when enabled): give them to the user.",
+          "Enable, disable, or regenerate the public read-only share link (/s/[token]) for a Forge doc. Setting enabled=true generates a 48-char hex token if needed (or rotates it when regenerate=true). Setting enabled=false invalidates the public link immediately. commentsEnabled (only with enabled=true) turns reader comments on or off: while off, readers neither see nor write them; the owner keeps the existing ones. Omit it to leave it as it is. Result includes forgeUrl (and shareUrl when enabled): give them to the user.",
         inputSchema: shareDocInput,
       },
       (args) => run((handlers) => handlers.shareDoc(args)),
@@ -359,7 +359,7 @@ export class ForgeMcp extends McpAgent<Env, Record<string, never>, ForgeMcpProps
     this.server.registerTool(
       "forge_list_doc_comments",
       {
-        description: "List review comments on a Forge doc, oldest first.",
+        description: "List review comments on a Forge doc, oldest first. sectionTitle is the heading the comment is about (sectionId is its anchor); both are null when it is about the whole doc.",
         inputSchema: listDocCommentsInput,
       },
       (args) => run((handlers) => handlers.listDocComments(args)),

@@ -41,6 +41,12 @@ describe("doc tool schemas and note alias parity", () => {
       shareDocInput.safeParse({ noteId: "n1", enabled: false, regenerate: true }).success,
     ).toBe(false);
     expect(shareDocInput.safeParse({ noteId: "n1" }).success).toBe(false);
+    expect(
+      shareDocInput.safeParse({ noteId: "n1", enabled: true, commentsEnabled: false }).success,
+    ).toBe(true);
+    expect(
+      shareDocInput.safeParse({ noteId: "n1", enabled: false, commentsEnabled: false }).success,
+    ).toBe(false);
 
     expect(z.object(listDocCommentsInput).safeParse({ noteId: "n1" }).success).toBe(true);
 
@@ -116,6 +122,9 @@ describe("doc tool handlers", () => {
       sharedWithUrls,
     );
     expect(services.notes.enableShare).toHaveBeenCalledWith("n1", { regenerate: undefined });
+
+    await handlers.shareDoc({ noteId: "n1", enabled: true, commentsEnabled: false });
+    expect(services.notes.enableShare).toHaveBeenLastCalledWith("n1", { commentsEnabled: false });
 
     await expect(
       handlers.shareDoc({ noteId: "n1", enabled: true, regenerate: true }),
