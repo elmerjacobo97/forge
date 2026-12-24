@@ -3,6 +3,7 @@ import { runInit } from "./commands/init.js";
 import { runLog } from "./commands/log.js";
 import { runLogin } from "./commands/login.js";
 import { runLogout } from "./commands/logout.js";
+import { runPost } from "./commands/post.js";
 import { runProject } from "./commands/project.js";
 import { runResource } from "./commands/resource.js";
 import { runTicket } from "./commands/ticket.js";
@@ -27,6 +28,7 @@ Commands:
   doc       Manage docs & specs (add|list|get|update|delete|share|comments)
   note      Alias for doc
   log       Manage work logs (add|list|get|update|delete)
+  post      Manage TikTok posts (create|list|get|update|delete)
   project   Manage Dev Board projects (create|list|get|update|delete)
   ticket    Manage Dev Board tickets (create|list|get|update|delete|move|next|comment|comments|report)
 
@@ -75,6 +77,9 @@ async function main(argv: string[]): Promise<void> {
       return;
     case "log":
       await runLog(rest);
+      return;
+    case "post":
+      await runPost(rest);
       return;
     case "project":
       await runProject(rest);

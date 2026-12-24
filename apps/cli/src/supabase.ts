@@ -3,6 +3,7 @@ import {
   createDevBoardService,
   createForgeClient,
   createNotesService,
+  createPostsService,
   createProjectsService,
   createResourcesService,
   createWorkLogsService,
@@ -93,6 +94,11 @@ export async function createAuthedNotesService() {
 export async function createAuthedWorkLogsService() {
   const { client } = await createAuthedClient();
   return createWorkLogsService({ client });
+}
+
+export async function createAuthedPostsService() {
+  const { client } = await createAuthedClient();
+  return createPostsService({ client });
 }
 
 export async function createAuthedDevBoardService() {

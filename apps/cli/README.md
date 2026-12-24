@@ -155,6 +155,22 @@ forge-cli note delete <id>
 content and exact tag. Notes sync to the Supabase `notes` table (same as the web
 `/notes` tool). `--json` applies to `add|list|get|update|delete`.
 
+## Posts
+
+```bash
+forge-cli post list --status scheduled --from 2027-01-01
+forge-cli post get <id> --json
+forge-cli post create "ripgrep" --account @name --date 2027-01-17 --time 12:30 --scheduled
+forge-cli post create --input post.json --json   # exact captions; "-" reads stdin
+forge-cli post update <id> --date 2027-01-20 --clear music
+forge-cli post delete <id>
+```
+
+TikTok posts of the web `/posts` calendar. A post is an idea or scheduled;
+it becomes published by itself when its date passes (Lima time). `list` leaves
+out the caption and notes. `--input` takes the field names of `post get --json`,
+and unknown names fail.
+
 ## Dev Board projects
 
 ```bash
@@ -272,7 +288,7 @@ without `--json` keep their text output.
 ## JSON output and errors
 
 `--json` is available on every command across `bookmark`, `resource`,
-`project`, and `ticket`, including the `delete` subcommands. Deletes accept
+`post`, `project`, and `ticket`, including the `delete` subcommands. Deletes accept
 `--json` and return `{"deleted":true,"id":"..."}`. When `--json` is active,
 failures write `{"error":{"message":"..."}}` to stderr and exit 1; stdout
 carries only the successful payload.

@@ -1,15 +1,18 @@
 import {
   docForgeUrl,
   docShareUrl,
+  postForgeUrl,
   projectForgeUrl,
   resourceForgeUrl,
   ticketForgeUrl,
+  toPostSummary,
   workLogForgeUrl,
 } from "@forge/core";
 import type {
   DocComment,
   NextTicketContext,
   Note,
+  Post,
   Project,
   Resource,
   Ticket,
@@ -450,5 +453,77 @@ export function writeWorkLogOutput(workLog: WorkLog, json: boolean): void {
 export function writeWorkLogListOutput(workLogs: WorkLog[], json: boolean): void {
   process.stdout.write(
     json ? formatWorkLogListJson(workLogs) : `${formatWorkLogListText(workLogs)}\n`,
+  );
+}
+
+function formatPostSchedule(post: Post): string {
+  if (!post.scheduledOn) return "(none)";
+  return post.scheduledTime ? `${post.scheduledOn} ${post.scheduledTime}` : post.scheduledOn;
+}
+
+function formatPostSummaryText(post: Post): string {
+  return [
+    `id:        ${post.id}`,
+    `title:     ${post.title}`,
+    `status:    ${post.status}`,
+    `account:   ${post.account}`,
+    `date:      ${formatPostSchedule(post)}`,
+    `format:    ${formatNullable(post.format)}`,
+    `forge:     ${postForgeUrl(post)}`,
+  ].join("\n");
+}
+
+export function formatPostText(post: Post): string {
+  const details: [string, string | number | null][] = [
+    ["asset", post.assetPath],
+    ["music", post.music],
+    ["keyword", post.keyword],
+    ["context", post.context],
+    ["source", post.sourceUrl],
+    ["pillar", post.pillar],
+    ["category", post.category],
+    ["goal", post.goal],
+    ["blog", post.blogStatus],
+    ["views", post.views],
+    ["likes", post.likes],
+    ["comments", post.comments],
+    ["shares", post.shares],
+  ];
+  const texts: [string, string | null][] = [
+    ["post title", post.postTitle],
+    ["caption", post.caption],
+    ["pinned comment", post.pinnedComment],
+    ["notes", post.notes],
+  ];
+
+  return [
+    formatPostSummaryText(post),
+    ...details
+      .filter(([, value]) => value !== null)
+      .map(([label, value]) => `${`${label}:`.padEnd(10)} ${value}`),
+    ...texts.filter(([, value]) => value !== null).map(([label, value]) => `${label}:\n${value}`),
+  ].join("\n");
+}
+
+export function writePostOutput(post: Post, json: boolean): void {
+  process.stdout.write(
+    json
+      ? `${JSON.stringify({ ...post, forgeUrl: postForgeUrl(post) }, null, 2)}\n`
+      : `${formatPostText(post)}\n`,
+  );
+}
+
+/** Lists leave out the caption and notes; `post get` returns them. */
+export function writePostListOutput(posts: Post[], json: boolean): void {
+  if (json) {
+    const summaries = posts.map((post) => ({
+      ...toPostSummary(post),
+      forgeUrl: postForgeUrl(post),
+    }));
+    process.stdout.write(`${JSON.stringify(summaries, null, 2)}\n`);
+    return;
+  }
+  process.stdout.write(
+    posts.length === 0 ? "No posts.\n" : `${posts.map(formatPostSummaryText).join("\n\n")}\n`,
   );
 }

@@ -1,6 +1,6 @@
 {
   "name": "@codigoconelmer/forge-cli",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "CLI for Forge resources, notes, and Dev Board against Supabase",
   "license": "MIT",
   "type": "module",

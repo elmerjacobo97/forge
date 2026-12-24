@@ -50,6 +50,9 @@ export const BOOLEAN_FLAGS = new Set([
   "--clear-project",
   "--clear-duration",
   "--clear-notes",
+  "--idea",
+  "--scheduled",
+  "--latest-first",
 ]);
 
 export function getPositionals(args: string[]): string[] {
@@ -61,7 +64,8 @@ export function getPositionals(args: string[]): string[] {
         const arity = arg === "--update-entry" ? 2 : 1;
         for (let valueIndex = 0; valueIndex < arity; valueIndex += 1) {
           const next = args[i + 1];
-          if (!next || next.startsWith("-")) break;
+          // A bare "-" is a value: it means stdin.
+          if (!next || (next.startsWith("-") && next !== "-")) break;
           i += 1;
         }
       }
