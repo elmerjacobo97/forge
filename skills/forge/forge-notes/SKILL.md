@@ -4,7 +4,7 @@ description: "Use when saving or looking up Forge docs & specs (notes, specs, me
 license: MIT
 metadata:
   author: elmerjacobo97
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Forge Docs & Specs (`forge-cli doc` / `note` or MCP)
@@ -45,6 +45,10 @@ One-time CLI setup: `forge-cli init --from-web-env` (inside the forge monorepo) 
 - **Statuses (`--status`):** `draft`, `in_review`, `approved`, or `null` (omitted).
   - Creating a `spec` without an explicit status defaults to `draft`.
   - Creating a `note`, `meeting`, or `decision` without an explicit status leaves it `null`.
+
+## Diagrams
+
+A ```` ```mermaid ```` block is drawn in the web and in shared links (flowcharts, states, sequences, and the other Mermaid 13 types). Put labels with spaces, parentheses, or symbols in quotes: `a["Fecha (opcional)"]`. A block with an error shows its text and the reason instead of the drawing.
 
 ## When to search
 
