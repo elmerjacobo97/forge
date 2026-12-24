@@ -97,6 +97,8 @@ const sampleProject: Project = {
   id: "p1",
   name: "Forge",
   description: "Dev tools",
+  shareToken: null,
+  sharedAt: null,
   createdAt: "2026-07-19T08:00:00.000Z",
 };
 

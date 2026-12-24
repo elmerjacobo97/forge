@@ -5,6 +5,7 @@ import {
   postForgeUrl,
   postPath,
   projectForgeUrl,
+  projectShareUrl,
   resourceForgeUrl,
   ticketForgeUrl,
   workLogForgeUrl,
@@ -42,6 +43,10 @@ describe("forge-links", () => {
       "https://forge.elmerjacobo.dev/s/abc123",
     );
     expect(docShareUrl({ shareToken: "abc123", sharedAt: null })).toBeNull();
+    expect(
+      projectShareUrl({ shareToken: "abc123", sharedAt: "2026-12-18T18:00:00.000Z" }),
+    ).toBe("https://forge.elmerjacobo.dev/s/p/abc123");
+    expect(projectShareUrl({ shareToken: "abc123", sharedAt: null })).toBeNull();
     expect(docShareUrl({ shareToken: null, sharedAt: "2026-12-18T18:00:00.000Z" })).toBeNull();
   });
 });

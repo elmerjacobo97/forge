@@ -6,6 +6,15 @@ export function projectForgeUrl(project: Pick<Project, "id">): string {
   return `${FORGE_WEB_URL}/dev-board/${project.id}`;
 }
 
+export function sharedProjectPath(token: string): string {
+  return `/s/p/${encodeURIComponent(token)}`;
+}
+
+export function projectShareUrl(project: Pick<Project, "shareToken" | "sharedAt">): string | null {
+  if (!project.sharedAt || !project.shareToken) return null;
+  return `${FORGE_WEB_URL}${sharedProjectPath(project.shareToken)}`;
+}
+
 export function ticketForgeUrl(ticket: Pick<Ticket, "projectId">): string {
   return `${FORGE_WEB_URL}/dev-board/${ticket.projectId}`;
 }

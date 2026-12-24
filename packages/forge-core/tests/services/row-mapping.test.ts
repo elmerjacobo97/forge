@@ -15,6 +15,8 @@ describe("Supabase row mapping", () => {
       id: "project-1",
       name: "Forge",
       description: "Developer tools",
+      shareToken: null,
+      sharedAt: null,
       createdAt: "2026-07-20T00:00:00.000Z",
     });
   });

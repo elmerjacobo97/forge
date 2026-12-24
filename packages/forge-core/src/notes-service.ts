@@ -26,7 +26,7 @@ function asTags(value: unknown, context = "note row"): string[] {
   return value;
 }
 
-function asNullableString(value: unknown, field: string, context = "note row"): string | null {
+export function asNullableString(value: unknown, field: string, context = "note row"): string | null {
   if (value === null || value === undefined) return null;
   if (typeof value !== "string") {
     throw new Error(`Invalid ${context}: ${field} must be a string or null.`);
@@ -34,14 +34,14 @@ function asNullableString(value: unknown, field: string, context = "note row"): 
   return value;
 }
 
-function asDocKind(value: unknown, context = "note row"): DocKind {
+export function asDocKind(value: unknown, context = "note row"): DocKind {
   if (typeof value !== "string" || !(DOC_KINDS as readonly string[]).includes(value)) {
     throw new Error(`Invalid ${context}: kind must be one of ${DOC_KINDS.join(", ")}.`);
   }
   return value as DocKind;
 }
 
-function asDocStatus(value: unknown, context = "note row"): DocStatus | null {
+export function asDocStatus(value: unknown, context = "note row"): DocStatus | null {
   if (value === null || value === undefined) return null;
   if (typeof value !== "string" || !(DOC_STATUSES as readonly string[]).includes(value)) {
     throw new Error(`Invalid ${context}: status must be one of ${DOC_STATUSES.join(", ")} or null.`);

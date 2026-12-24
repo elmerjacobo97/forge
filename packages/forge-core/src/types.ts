@@ -54,6 +54,8 @@ export type Project = {
   id: string;
   name: string;
   description: string;
+  shareToken: string | null;
+  sharedAt: string | null;
   createdAt: string;
 };
 
@@ -302,6 +304,19 @@ export interface SharedDoc {
   projectName: string | null;
   updatedAt: string;
   comments: Omit<DocComment, "noteId">[];
+}
+
+export interface SharedProjectDoc {
+  shareToken: string;
+  title: string;
+  kind: DocKind;
+  status: DocStatus | null;
+  updatedAt: string;
+}
+
+export interface SharedProject {
+  name: string;
+  docs: SharedProjectDoc[];
 }
 
 export const WORK_LOG_KINDS = ["meeting", "review", "support", "milestone", "other"] as const;

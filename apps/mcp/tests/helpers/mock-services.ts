@@ -14,7 +14,14 @@ import type {
 import type { ForgeServices } from "../../src/services.js";
 
 export interface MockServices {
-  projects: { list: Mock; get: Mock; create: Mock; delete: Mock };
+  projects: {
+    list: Mock;
+    get: Mock;
+    create: Mock;
+    enableShare: Mock;
+    disableShare: Mock;
+    delete: Mock;
+  };
   board: {
     list: Mock;
     get: Mock;
@@ -52,7 +59,14 @@ export interface MockServices {
 
 export function createMockServices(): MockServices {
   return {
-    projects: { list: vi.fn(), get: vi.fn(), create: vi.fn(), delete: vi.fn() },
+    projects: {
+      list: vi.fn(),
+      get: vi.fn(),
+      create: vi.fn(),
+      enableShare: vi.fn(),
+      disableShare: vi.fn(),
+      delete: vi.fn(),
+    },
     board: {
       delete: vi.fn(),
       list: vi.fn(),
@@ -116,7 +130,14 @@ export function asForgeServices(services: MockServices): ForgeServices {
 }
 
 export function project(id: string, name = id): Project {
-  return { id, name, description: "", createdAt: "2026-09-01T00:00:00.000Z" };
+  return {
+    id,
+    name,
+    description: "",
+    shareToken: null,
+    sharedAt: null,
+    createdAt: "2026-09-01T00:00:00.000Z",
+  };
 }
 
 export function ticket(id: string, overrides: Partial<Ticket> = {}): Ticket {
