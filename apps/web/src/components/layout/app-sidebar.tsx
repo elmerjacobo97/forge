@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { HammerIcon } from "@hugeicons/core-free-icons";
 
+import { ForgeLogo } from "@/components/forge-logo";
 import { NavMain } from "@/components/layout/nav-main";
 import {
   Sidebar,
@@ -41,12 +40,7 @@ export function AppSidebar({ activePath, version }: AppSidebarProps) {
                 />
               }
             >
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <HugeiconsIcon
-                  icon={HammerIcon}
-                  strokeWidth={2}
-                />
-              </div>
+              <ForgeLogo />
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-pixel text-base tracking-wide">Forge</span>
                 <span className="truncate font-mono text-[11px] text-muted-foreground">
