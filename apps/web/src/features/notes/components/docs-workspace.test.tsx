@@ -272,31 +272,23 @@ describe("DocWorkspace", () => {
 });
 
 describe("DocSharePopover", () => {
-  it("enables sharing and regenerates token with confirmation", async () => {
-    const token = "b".repeat(48);
-    const nextToken = "c".repeat(48);
-    mocks.enableShareAction
-      .mockResolvedValueOnce({
-        ok: true,
-        shareToken: token,
-        sharedAt: "2026-12-17T12:00:00.000Z",
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        shareToken: nextToken,
-        sharedAt: "2026-12-17T12:05:00.000Z",
-      });
+  const sharedNote: Note = {
+    ...personalNote,
+    shareToken: "b".repeat(48),
+    sharedAt: "2026-12-17T12:00:00.000Z",
+  };
 
-    render(<DocSharePopover doc={personalNote} />);
+  it("enables sharing, and regenerates the link only after confirmation", async () => {
+    mocks.enableShareAction.mockResolvedValue({ ok: true });
+    const { rerender } = render(<DocSharePopover doc={personalNote} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Share" }));
     fireEvent.click(screen.getByRole("switch", { name: "Enable public share link" }));
-
     await waitFor(() => {
-      expect(
-        (screen.getByRole("textbox", { name: "Public share URL" }) as HTMLInputElement).value,
-      ).toBe(`/s/${token}`);
+      expect(mocks.enableShareAction).toHaveBeenCalledWith(personalNote.id, undefined);
     });
+
+    rerender(<DocSharePopover doc={sharedNote} />);
 
     // A click on a disabled button is dropped, so wait until sharing has settled.
     const regenerateButton = screen.getByRole<HTMLButtonElement>("button", {
@@ -304,16 +296,27 @@ describe("DocSharePopover", () => {
     });
     await waitFor(() => expect(regenerateButton.disabled).toBe(false));
     fireEvent.click(regenerateButton);
+    expect(mocks.enableShareAction).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole("button", { name: "Confirm regenerate" }));
 
     await waitFor(() => {
       expect(mocks.enableShareAction).toHaveBeenLastCalledWith(personalNote.id, {
         regenerate: true,
       });
-      expect(
-        (screen.getByRole("textbox", { name: "Public share URL" }) as HTMLInputElement).value,
-      ).toBe(`/s/${nextToken}`);
     });
+  });
+
+  it("follows a change made in another tab", () => {
+    const { rerender } = render(<DocSharePopover doc={personalNote} />);
+
+    rerender(<DocSharePopover doc={sharedNote} />);
+    fireEvent.click(screen.getByRole("button", { name: "Shared" }));
+    expect(
+      screen.getByRole<HTMLInputElement>("textbox", { name: "Public share URL" }).value,
+    ).toBe(`${window.location.origin}/s/${sharedNote.shareToken}`);
+
+    rerender(<DocSharePopover doc={{ ...sharedNote, sharedAt: null }} />);
+    expect(screen.queryByRole("textbox", { name: "Public share URL" })).toBeNull();
   });
 });
 

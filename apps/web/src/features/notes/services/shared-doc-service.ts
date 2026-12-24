@@ -2,27 +2,36 @@ import "server-only";
 
 import {
   createNotesService,
+  createProjectsService,
   type DocComment,
   type SharedDoc,
+  type SharedProject,
 } from "@forge/core";
 import { createClient } from "@supabase/supabase-js";
 
 import { supabaseEnv } from "@/lib/supabase/config";
 
-function createAnonNotesService() {
+function createAnonClient() {
   const { url, key } = supabaseEnv();
-  const client = createClient(url, key, {
+  return createClient(url, key, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
     },
   });
-  return createNotesService({ client });
+}
+
+function createAnonNotesService() {
+  return createNotesService({ client: createAnonClient() });
 }
 
 export const sharedDocService = {
   async getSharedDoc(token: string): Promise<SharedDoc | null> {
     return createAnonNotesService().getSharedDoc(token);
+  },
+
+  async getSharedProject(token: string): Promise<SharedProject | null> {
+    return createProjectsService({ client: createAnonClient() }).getSharedProject(token);
   },
 
   async addSharedDocComment(

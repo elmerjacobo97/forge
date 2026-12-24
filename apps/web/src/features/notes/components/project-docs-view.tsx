@@ -2,12 +2,14 @@ import { ProjectHeader } from "@/features/dev-board/components/project-header";
 import { cn } from "@/lib/utils";
 import { Notes } from "../notes";
 import type { NoteFilters } from "../schemas/note-filters";
-import type { DocComment, Note, NoteProject } from "../types";
+import type { DocComment, Note, NoteProject, ProjectShare } from "../types";
 import { DOCS_VIEWPORT_HEIGHT_CLASS } from "../utils/docs-layout";
+import { ProjectSharePopover } from "./project-share-popover";
 
 interface ProjectDocsViewProps {
   userId?: string;
   project: NoteProject;
+  share: ProjectShare;
   notes: Note[];
   selectedDoc: Note | null;
   comments: DocComment[];
@@ -19,6 +21,7 @@ interface ProjectDocsViewProps {
 export function ProjectDocsView({
   userId,
   project,
+  share,
   notes,
   selectedDoc,
   comments,
@@ -31,6 +34,12 @@ export function ProjectDocsView({
       <ProjectHeader
         project={project}
         description="Specs, notes, and decisions scoped to this project."
+        actions={
+          <ProjectSharePopover
+            projectId={project.id}
+            share={share}
+          />
+        }
       />
 
       <div className="min-h-0 flex-1">

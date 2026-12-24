@@ -36,6 +36,7 @@ export async function addPublicDocCommentAction(
       parsedInput.data,
     );
     revalidatePath(`/s/${parsedToken.data}`);
+    revalidatePath("/s/p/[token]/[docToken]", "page");
     return { ok: true, comment };
   } catch (error) {
     if (error instanceof Error && error.message) {

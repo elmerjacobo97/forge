@@ -6,7 +6,7 @@ import { SharedDocView } from "@/features/notes/components/shared-doc-view";
 import { sharedDocService } from "@/features/notes/services/shared-doc-service";
 
 export const metadata: Metadata = {
-  title: "Shared Doc · Forge",
+  title: "Shared doc",
   robots: { index: false, follow: false },
 };
 

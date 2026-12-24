@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   getProject: vi.fn(),
   fetchNotesPage: vi.fn(),
   listComments: vi.fn(),
+  getShare: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -31,6 +32,9 @@ vi.mock("@/features/notes/services/notes-service", () => ({
     fetchNotesPage: mocks.fetchNotesPage,
     listComments: mocks.listComments,
   },
+}));
+vi.mock("@/features/notes/services/project-share-service", () => ({
+  projectShareService: { getShare: mocks.getShare },
 }));
 
 import type { Project } from "@/features/dev-board/types/project";
@@ -93,6 +97,7 @@ describe("DevBoardProjectDocsPage", () => {
       total: 1,
     });
     mocks.listComments.mockResolvedValue([]);
+    mocks.getShare.mockResolvedValue({ shareToken: null, sharedAt: null, sharedDocCount: 0 });
 
     await renderPage({ kind: "spec" });
 
@@ -104,5 +109,6 @@ describe("DevBoardProjectDocsPage", () => {
       expect.any(Number),
     );
     expect(mocks.listComments).toHaveBeenCalledWith(sampleDoc.id);
+    expect(mocks.getShare).toHaveBeenCalledWith(project.id);
   });
 });

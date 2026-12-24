@@ -1,4 +1,5 @@
-import type { SharedDoc } from "@forge/core";
+import Link from "next/link";
+import { sharedProjectPath, type SharedDoc } from "@forge/core";
 import { format } from "date-fns";
 
 import { Badge } from "@/components/ui/badge";
@@ -8,28 +9,33 @@ import { DocMarkdown } from "./doc-markdown";
 import { DocMetaBadges } from "./doc-meta-badges";
 import { DocPublicCommentForm } from "./doc-public-comment-form";
 import { DocToc } from "./doc-toc";
+import { SharedPageHeader } from "./shared-page-header";
+import { SharedProjectNav, type SharedProjectContext } from "./shared-project-nav";
 
 interface SharedDocViewProps {
   doc: SharedDoc;
   token: string;
+  /** Set when the reader came from the project link. */
+  projectContext?: SharedProjectContext;
 }
 
-export function SharedDocView({ doc, token }: SharedDocViewProps) {
+export function SharedDocView({ doc, token, projectContext }: SharedDocViewProps) {
   const headings = extractHeadings(doc.content);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border bg-card/60">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-6 py-4">
-          <div className="flex items-center gap-2">
-            <span className="font-pixel text-sm tracking-tight">Forge</span>
-            <span className="text-xs text-muted-foreground">/ Shared document</span>
-          </div>
-          <span className="text-xs text-muted-foreground">
-            Updated {format(new Date(doc.updatedAt), "MMM d, yyyy")}
-          </span>
-        </div>
-      </header>
+      <SharedPageHeader aside={`Updated ${format(new Date(doc.updatedAt), "MMM d, yyyy")}`}>
+        {projectContext ? (
+          <Link
+            href={sharedProjectPath(projectContext.token)}
+            className="truncate underline-offset-4 hover:text-foreground hover:underline"
+          >
+            {projectContext.project.name}
+          </Link>
+        ) : (
+          "Shared document"
+        )}
+      </SharedPageHeader>
 
       <main className="mx-auto max-w-5xl px-6 py-8">
         <div className="mb-8 space-y-3 border-b border-border pb-6">
@@ -37,7 +43,7 @@ export function SharedDocView({ doc, token }: SharedDocViewProps) {
             <DocMetaBadges
               kind={doc.kind}
               status={doc.status}
-              projectName={doc.projectName}
+              projectName={projectContext ? null : doc.projectName}
             />
           </div>
 
@@ -86,6 +92,14 @@ export function SharedDocView({ doc, token }: SharedDocViewProps) {
 
               <DocPublicCommentForm token={token} />
             </section>
+
+            {projectContext ? (
+              <SharedProjectNav
+                token={projectContext.token}
+                project={projectContext.project}
+                currentDocToken={token}
+              />
+            ) : null}
           </div>
 
           {headings.length > 0 ? (
