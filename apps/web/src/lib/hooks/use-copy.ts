@@ -1,7 +1,10 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export function useCopy(timeout = 1500) {
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => () => clearTimeout(timerRef.current), []);
 
   const copy = useCallback(
     async (text: string): Promise<boolean> => {
@@ -11,7 +14,8 @@ export function useCopy(timeout = 1500) {
         return false;
       }
       setCopied(true);
-      setTimeout(() => setCopied(false), timeout);
+      clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setCopied(false), timeout);
       return true;
     },
     [timeout],
