@@ -1,6 +1,6 @@
 # SPEC 37 — Docs compartidos: revisión con el equipo
 
-> **Estado:** En desarrollo
+> **Estado:** Implementado
 > **Depende de:** SPEC 34 — Docs & Specs
 > **Fecha:** 2026-12-23
 > **Objetivo:** Que cualquier documento, o un grupo de ellos, se pueda compartir con el equipo para leerlo, ver sus diagramas y comentarlo por sección, sin crear cuenta.

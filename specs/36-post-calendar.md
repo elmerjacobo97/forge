@@ -1,6 +1,6 @@
 # SPEC 36 — Posts: calendario de contenido
 
-> **Estado:** En desarrollo
+> **Estado:** Implementado
 > **Depende de:** SPEC 18 — Servidor MCP remoto · SPEC 33 — Work Log · SPEC 35 — Today
 > **Fecha:** 2026-12-23
 > **Objetivo:** Planear, preparar y copiar los posts de redes desde Forge, con acceso para agentes, y reemplazar la base "Calendario de contenido TikTok" de Notion.
@@ -69,9 +69,9 @@
 
 ## Criterios de aceptación
 
-- [ ] El calendario muestra los posts del mes en su día, y arrastrar uno guarda la fecha nueva sin tocar la hora.
-- [ ] Copiar la descripción conserva saltos de línea, emojis y hashtags exactos.
-- [ ] El filtro de cuenta se aplica igual en calendario y tablero, y se conserva en la URL.
+- [x] El calendario muestra los posts del mes en su día, y arrastrar uno guarda la fecha nueva sin tocar la hora.
+- [x] Copiar la descripción conserva saltos de línea, emojis y hashtags exactos.
+- [x] El filtro de cuenta se aplica igual en calendario y tablero, y se conserva en la URL.
 - [x] Un cambio hecho por un agente aparece en la web sin recargar.
 - [x] Hay 95 posts importados; fechas y textos coinciden con Notion, y repetir la importación no crea duplicados.
 - [x] Nada se borra ni se edita en Notion.
