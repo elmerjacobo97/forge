@@ -37,6 +37,7 @@ pnpm test:coverage # Core, web, and CLI tests with V8 coverage
 pnpm lint          # ESLint
 pnpm format        # Prettier
 pnpm doctor        # React Doctor (web)
+pnpm check         # Build, test, lint, MCP typecheck, and React Doctor
 ```
 
 To run a single web test: `pnpm --filter @forge/web exec vitest run --config tests.config.ts <path>`. For the CLI: `pnpm --filter ./apps/cli exec vitest run tests/<group>/<file>.test.ts`.
@@ -100,9 +101,6 @@ The argument is `claude`, `cursor`, `codex`, `antigravity`, or `opencode`. Run i
 
 ## Documentation
 
-- `docs/product.md`: scope and principles.
-- `docs/ROADMAP.md`: current status and next steps.
-- [`docs/CODING_STANDARDS.md`](docs/CODING_STANDARDS.md): project-specific review and architecture conventions.
-- [`docs/github-oauth-setup.md`](docs/github-oauth-setup.md): set up GitHub OAuth for Forge Web locally and in production.
+- [`docs/README.md`](docs/README.md): index of product scope, coding standards, and setup guides.
 - [`apps/mcp/README.md`](apps/mcp/README.md): remote MCP tools, Cloudflare Worker deploy, and session rotation.
 - `AGENTS.md`: agent guidelines and repository conventions.

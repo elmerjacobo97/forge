@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Full project conventions live in `AGENTS.md` — read it, it is authoritative. This file adds commands and architecture notes for working productively in the codebase.
+Before writing code, read `docs/CODING_STANDARDS.md`. Full project conventions live in `AGENTS.md` — read it, it is authoritative. `docs/README.md` indexes the rest of the documentation. This file adds commands and architecture notes for working productively in the codebase.
 
 ## Commands
 
@@ -12,11 +12,11 @@ See the root `package.json` for workspace scripts. Command scope and single-file
 
 **Workspace**: pnpm workspace with `apps/web` (Next.js 16), `apps/cli` (`forge-cli`), and `apps/mcp` (remote Cloudflare Worker). They share Supabase backend data. `packages/forge-core` contains shared CLI/MCP services.
 
-**Feature-first structure**: `apps/web/src/features/<feature>/` owns each feature's `components/`, `hooks/`, `services/`, `schemas/`, `types/`, `utils/`, and `actions.ts`. Active product features: `dev-board`, `work-log`, `posts`, `notes`, `resources`, and `auth`. Keep feature logic inside its feature folder unless it is genuinely shared.
+**Feature-first structure**: `apps/web/src/features/<feature>/` owns each feature's `components/`, `hooks/`, `services/`, `schemas/`, `types/`, `utils/`, and `actions.ts`. Active features: `today`, `dev-board`, `work-log`, `posts`, `notes` (the Docs tool), `resources`, `search`, `notifications`, and `auth`. Keep feature logic inside its feature folder unless it is genuinely shared.
 
 **Tests**: web tests are colocated with the module they cover (`<module>.test.ts(x)`), with shared setup in `apps/web/src/test/setup.ts`. CLI-only tests live in `apps/cli/tests/`. Schema and service tests live in `packages/forge-core/tests/`. MCP tests live in `apps/mcp/tests/`.
 
-**Routing**: Next.js App Router under `apps/web/src/app/`. `(auth)` holds login/register and `(authenticated)` performs the server-side session guard. Keep pages thin.
+**Routing**: Next.js App Router under `apps/web/src/app/`. `(auth)` holds login, `(authenticated)` performs the server-side session guard, and `s/` serves the public review links. Keep pages thin.
 
 **Tool registry**: `apps/web/src/lib/tools.ts` drives sidebar and command palette. It lists Today, Projects (`/dev-board`), Work Log, Posts, Docs, and Resources.
 
@@ -28,7 +28,7 @@ See the root `package.json` for workspace scripts. Command scope and single-file
 
 **Styling**: Tailwind v4, theme tokens in `apps/web/src/index.css` (no separate `tailwind.config`). shadcn components in `apps/web/src/components/ui`, config in `apps/web/components.json`. Brand marks live in `apps/web/src/components/brand-icons/`.
 
-**Env**: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are public.
+**Env**: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are public. `NEXT_PUBLIC_APP_URL` is the public origin of the web app; GitHub login needs it.
 
 ## graphify
 
