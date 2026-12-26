@@ -14,7 +14,7 @@ interface ProjectDocsViewProps {
 
 export function ProjectDocsView({ project, share, children }: ProjectDocsViewProps) {
   return (
-    <div className={cn("flex h-full min-h-0 flex-col gap-4", DOCS_VIEWPORT_HEIGHT_CLASS)}>
+    <div className={cn("flex min-h-0 flex-col gap-4", DOCS_VIEWPORT_HEIGHT_CLASS)}>
       <ProjectHeader
         project={project}
         description="Specs, notes, and decisions scoped to this project."

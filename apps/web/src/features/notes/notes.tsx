@@ -111,8 +111,8 @@ export function Notes({ docs, selectedDoc, comments }: NotesProps) {
   return (
     <div
       className={cn(
-        "flex h-full min-h-0 flex-col gap-4",
-        !lockedProjectId && DOCS_VIEWPORT_HEIGHT_CLASS,
+        "flex min-h-0 flex-col gap-4",
+        lockedProjectId ? "h-full" : DOCS_VIEWPORT_HEIGHT_CLASS,
       )}
     >
       {!lockedProjectId ? (
@@ -128,7 +128,7 @@ export function Notes({ docs, selectedDoc, comments }: NotesProps) {
 
       <div
         className={cn(
-          "grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-rows-[minmax(0,1fr)]",
+          "grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] gap-4",
           !isListCollapsed && "lg:grid-cols-[290px_minmax(0,1fr)]",
         )}
       >

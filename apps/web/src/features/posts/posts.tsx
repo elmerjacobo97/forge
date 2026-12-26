@@ -7,6 +7,7 @@ import { PlusSignIcon } from "@hugeicons/core-free-icons";
 
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BOARD_VIEWPORT_CLASS } from "@/lib/board-layout";
 import { cn } from "@/lib/utils";
 import { DeletePostDialog } from "./components/delete-post-dialog";
 import { PostDetailDialog } from "./components/post-detail-dialog";
@@ -21,9 +22,6 @@ import { usePostMoves } from "./hooks/use-post-moves";
 import { buildPostsQuery, type PostFilters, type PostView } from "./schemas/post-filters";
 import type { Post, PostFields } from "./types";
 import { formatMonth, toMonth } from "./utils/dates";
-
-/** The screen without the app header and page padding, so each column scrolls on its own. */
-const BOARD_HEIGHT_CLASS = "h-[calc(100svh-6rem)]";
 
 interface PostsProps {
   userId: string;
@@ -122,7 +120,7 @@ export function Posts({
     <Tabs
       value={filters.view}
       onValueChange={(view) => applyFilters({ view: view as PostView })}
-      className={cn("min-h-0 gap-4", filters.view === "board" ? BOARD_HEIGHT_CLASS : "flex-1")}
+      className={cn("min-h-0 gap-4", filters.view === "board" ? BOARD_VIEWPORT_CLASS : "flex-1")}
     >
       <PostsRealtimeRefresh userId={userId} />
       <div className="flex flex-wrap items-center justify-between gap-3">

@@ -12,6 +12,8 @@ import {
 } from "@dnd-kit/core";
 
 import { boardCollisionDetection } from "@/lib/board-collision";
+import { BOARD_VIEWPORT_CLASS } from "@/lib/board-layout";
+import { cn } from "@/lib/utils";
 import { useBoardRealtime } from "../hooks/use-board-realtime";
 import { useBoardDrag } from "../hooks/use-board-drag";
 import { useBoardMutations, type MovePrompt } from "../hooks/use-board-mutations";
@@ -169,7 +171,7 @@ export function ProjectBoard({
   const ticketCount = COLUMNS.reduce((total, column) => total + columns[column].total, 0);
 
   return (
-    <div className="flex h-full flex-col gap-3">
+    <div className={cn("flex min-h-0 flex-col gap-3", BOARD_VIEWPORT_CLASS)}>
       <ProjectBoardHeader
         project={project}
         ticketCount={ticketCount}
@@ -188,7 +190,7 @@ export function ProjectBoard({
         onDragCancel={handleDragCancel}
       >
         <TicketActionsProvider actions={ticketActions}>
-          <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto pb-1">
+          <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto">
             {COLUMNS.map((columnId) => (
               <ColumnView
                 key={columnId}
