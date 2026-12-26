@@ -34,12 +34,14 @@ export function AuthenticatedShell({
   version,
   projects = [],
   initialNotifications = EMPTY_NOTIFICATIONS,
+  isSidebarOpen = true,
 }: {
   children: React.ReactNode;
   user: AuthUser;
   version: string;
   projects?: Project[];
   initialNotifications?: NotificationsInitialData;
+  isSidebarOpen?: boolean;
 }) {
   const pathname = usePathname();
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -77,7 +79,7 @@ export function AuthenticatedShell({
   return (
     <AuthUserProvider user={user}>
       <TooltipProvider delay={300}>
-        <SidebarProvider>
+        <SidebarProvider defaultOpen={isSidebarOpen}>
           <AppSidebar
             activePath={pathname}
             version={version}
