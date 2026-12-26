@@ -62,7 +62,7 @@ function warnLostEdits(title: string, content: string, reason: string) {
 }
 
 /** Owns the editable copy of a doc and saves it on demand, or when the editor closes. */
-export function useDocDraft(doc: Note) {
+export function useDocDraft(doc: Note, { isBeingDeleted = false } = {}) {
   const [prevDoc, setPrevDoc] = useState(doc);
   const [draft, setDraft] = useState<DocDraft>(() => draftFromDoc(doc));
   const [saved, setSaved] = useState<SavedDoc>(() => savedFromDoc(doc));
@@ -96,6 +96,11 @@ export function useDocDraft(doc: Note) {
 
   const inFlightRef = useRef<Promise<NoteUpdateResult> | null>(null);
   const isDiscardedRef = useRef(false);
+
+  /** A doc that is being deleted must not be saved on leaving. */
+  useEffect(() => {
+    isDiscardedRef.current = isBeingDeleted;
+  }, [isBeingDeleted]);
 
   async function save() {
     if (inFlightRef.current || !isDirty || remoteDoc) return;
@@ -180,11 +185,6 @@ export function useDocDraft(doc: Note) {
     setRemoteDoc(null);
   }
 
-  /** Stops the save on leaving, for a doc that is being deleted. */
-  function setDiscarded(isDiscarded: boolean) {
-    isDiscardedRef.current = isDiscarded;
-  }
-
   return {
     draft,
     values,
@@ -195,6 +195,5 @@ export function useDocDraft(doc: Note) {
     save,
     keepMine,
     loadLatest,
-    setDiscarded,
   };
 }

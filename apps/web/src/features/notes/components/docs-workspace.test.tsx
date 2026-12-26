@@ -38,7 +38,7 @@ vi.mock("../actions", () => ({
 
 import type { DocComment, Note, NoteProject } from "../types";
 import { DocCommentsPanel } from "./doc-comments-panel";
-import { DocSharePopover } from "./doc-share-popover";
+import { DocShareDialog } from "./doc-share-dialog";
 import { DocWorkspace } from "./doc-workspace";
 
 const projects: NoteProject[] = [{ id: "92acfbba-6bc4-456a-96eb-965ce5b090fd", name: "Forge" }];
@@ -95,6 +95,7 @@ describe("DocWorkspace", () => {
         doc={projectSpec}
         comments={[]}
         projects={projects}
+        onDeletingChange={vi.fn()}
       />,
     );
 
@@ -122,6 +123,7 @@ describe("DocWorkspace", () => {
         doc={projectSpec}
         comments={[]}
         projects={projects}
+        onDeletingChange={vi.fn()}
       />,
     );
 
@@ -140,6 +142,7 @@ describe("DocWorkspace", () => {
         doc={projectSpec}
         comments={[sampleComment]}
         projects={projects}
+        onDeletingChange={vi.fn()}
       />,
     );
 
@@ -157,6 +160,7 @@ describe("DocWorkspace", () => {
         doc={projectSpec}
         comments={[{ ...sampleComment, resolvedAt: "2026-12-18T12:00:00.000Z" }]}
         projects={projects}
+        onDeletingChange={vi.fn()}
       />,
     );
 
@@ -170,6 +174,7 @@ describe("DocWorkspace", () => {
         doc={personalNote}
         comments={[]}
         projects={projects}
+        onDeletingChange={vi.fn()}
       />,
     );
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
@@ -193,6 +198,7 @@ describe("DocWorkspace", () => {
         doc={personalNote}
         comments={[]}
         projects={projects}
+        onDeletingChange={vi.fn()}
       />,
     );
 
@@ -200,7 +206,7 @@ describe("DocWorkspace", () => {
   });
 });
 
-describe("DocSharePopover", () => {
+describe("DocShareDialog", () => {
   const sharedNote: Note = {
     ...personalNote,
     shareToken: "b".repeat(48),
@@ -209,15 +215,24 @@ describe("DocSharePopover", () => {
 
   it("enables sharing, and regenerates the link only after confirmation", async () => {
     mocks.enableShareAction.mockResolvedValue({ ok: true });
-    const { rerender } = render(<DocSharePopover doc={personalNote} />);
+    const { rerender } = render(
+      <DocShareDialog
+        doc={personalNote}
+        onClose={vi.fn()}
+      />,
+    );
 
-    fireEvent.click(screen.getByRole("button", { name: "Share" }));
     fireEvent.click(screen.getByRole("switch", { name: "Enable public share link" }));
     await waitFor(() => {
       expect(mocks.enableShareAction).toHaveBeenCalledWith(personalNote.id, undefined);
     });
 
-    rerender(<DocSharePopover doc={sharedNote} />);
+    rerender(
+      <DocShareDialog
+        doc={sharedNote}
+        onClose={vi.fn()}
+      />,
+    );
 
     // A click on a disabled button is dropped, so wait until sharing has settled.
     const regenerateButton = screen.getByRole<HTMLButtonElement>("button", {
@@ -237,9 +252,13 @@ describe("DocSharePopover", () => {
 
   it("turns reader comments off without touching the link", async () => {
     mocks.enableShareAction.mockResolvedValue({ ok: true });
-    render(<DocSharePopover doc={sharedNote} />);
+    render(
+      <DocShareDialog
+        doc={sharedNote}
+        onClose={vi.fn()}
+      />,
+    );
 
-    fireEvent.click(screen.getByRole("button", { name: "Shared" }));
     fireEvent.click(screen.getByRole("switch", { name: "Allow comments" }));
 
     await waitFor(() => {
@@ -250,15 +269,29 @@ describe("DocSharePopover", () => {
   });
 
   it("follows a change made in another tab", () => {
-    const { rerender } = render(<DocSharePopover doc={personalNote} />);
+    const { rerender } = render(
+      <DocShareDialog
+        doc={personalNote}
+        onClose={vi.fn()}
+      />,
+    );
 
-    rerender(<DocSharePopover doc={sharedNote} />);
-    fireEvent.click(screen.getByRole("button", { name: "Shared" }));
+    rerender(
+      <DocShareDialog
+        doc={sharedNote}
+        onClose={vi.fn()}
+      />,
+    );
     expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Public share URL" }).value).toBe(
       `${window.location.origin}/s/${sharedNote.shareToken}`,
     );
 
-    rerender(<DocSharePopover doc={{ ...sharedNote, sharedAt: null }} />);
+    rerender(
+      <DocShareDialog
+        doc={{ ...sharedNote, sharedAt: null }}
+        onClose={vi.fn()}
+      />,
+    );
     expect(screen.queryByRole("textbox", { name: "Public share URL" })).toBeNull();
   });
 });
@@ -309,6 +342,7 @@ describe("DocWorkspace realtime prop sync", () => {
         doc={projectSpec}
         comments={[]}
         projects={projects}
+        onDeletingChange={vi.fn()}
       />,
     );
 
@@ -326,6 +360,7 @@ describe("DocWorkspace realtime prop sync", () => {
         doc={remotelyUpdated}
         comments={[]}
         projects={projects}
+        onDeletingChange={vi.fn()}
       />,
     );
 
@@ -348,6 +383,7 @@ describe("DocWorkspace realtime prop sync", () => {
         doc={secondRemoteUpdate}
         comments={[]}
         projects={projects}
+        onDeletingChange={vi.fn()}
       />,
     );
 

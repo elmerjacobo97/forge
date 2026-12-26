@@ -13,10 +13,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { deleteNoteAction } from "../actions";
-import type { Note } from "../types";
+import type { DocSummary } from "../types";
 
 interface DeleteNoteDialogProps {
-  note: Note;
+  note: DocSummary;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   /** True once deletion starts, false again only if it fails. */

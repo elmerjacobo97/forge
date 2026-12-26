@@ -27,6 +27,7 @@ interface DocsSidebarProps {
   lockedProjectId?: string;
   onNewDoc: () => void;
   onSelectDoc?: (docId: string) => void;
+  onDeletingChange: (docId: string, isDeleting: boolean) => void;
 }
 
 export function DocsSidebar({
@@ -39,6 +40,7 @@ export function DocsSidebar({
   lockedProjectId,
   onNewDoc,
   onSelectDoc,
+  onDeletingChange,
 }: DocsSidebarProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -139,6 +141,7 @@ export function DocsSidebar({
                 isOpen={isFiltered ? !closedResultGroups.has(group.key) : isGroupOpen(group.key)}
                 onOpenChange={(isOpen) => handleGroupOpenChange(group.key, isOpen)}
                 onSelectDoc={handleSelect}
+                onDeletingChange={onDeletingChange}
               />
             ))}
           </div>

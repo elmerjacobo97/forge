@@ -10,6 +10,12 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: mocks.replace }),
 }));
 
+vi.mock("../actions", () => ({
+  deleteNoteAction: vi.fn(),
+  enableShareAction: vi.fn(),
+  disableShareAction: vi.fn(),
+}));
+
 import type { NoteFilters } from "../schemas/note-filters";
 import type { DocSummary, NoteProject } from "../types";
 import { DocsSidebar } from "./docs-sidebar";
@@ -72,6 +78,7 @@ describe("DocsSidebar", () => {
         tags={["spec", "setup"]}
         projects={projects}
         onNewDoc={vi.fn()}
+        onDeletingChange={vi.fn()}
       />,
     );
   }
@@ -89,6 +96,24 @@ describe("DocsSidebar", () => {
     expect(screen.getByRole("button", { name: /^Personal Setup/ })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /^Personal1/ }));
     expect(screen.queryByRole("button", { name: /^Personal Setup/ })).toBeNull();
+  });
+
+  it("offers share and delete from the row menu", async () => {
+    renderSidebar();
+
+    fireEvent.click(screen.getByRole("button", { name: "Actions for Spec 34 Docs" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+
+    expect(await screen.findByRole("dialog", { name: "Delete note?" })).toBeTruthy();
+  });
+
+  it("offers the same actions on right click", async () => {
+    renderSidebar();
+
+    fireEvent.contextMenu(screen.getByRole("button", { name: /^Spec 34 Docs/ }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Share" }));
+
+    expect(await screen.findByRole("dialog", { name: "Share doc" })).toBeTruthy();
   });
 
   it("opens every group with results while filtering", () => {
@@ -124,6 +149,7 @@ describe("DocsSidebar", () => {
         tags={[]}
         projects={projects}
         onNewDoc={vi.fn()}
+        onDeletingChange={vi.fn()}
       />,
     );
 
@@ -141,6 +167,7 @@ describe("DocsSidebar", () => {
         tags={["spec"]}
         projects={projects}
         onNewDoc={vi.fn()}
+        onDeletingChange={vi.fn()}
       />,
     );
 

@@ -33,7 +33,9 @@ const SAVED_AT = "2026-12-10T10:05:00.000Z";
 const LATER = "2026-12-10T10:06:00.000Z";
 
 function renderDraft() {
-  return renderHook(({ current }) => useDocDraft(current), { initialProps: { current: doc } });
+  return renderHook(({ current, isBeingDeleted }) => useDocDraft(current, { isBeingDeleted }), {
+    initialProps: { current: doc, isBeingDeleted: false },
+  });
 }
 
 type DraftHook = ReturnType<typeof renderDraft>["result"];
@@ -130,10 +132,10 @@ describe("useDocDraft", () => {
   });
 
   it("does not save a doc that is being deleted", async () => {
-    const { result, unmount } = renderDraft();
+    const { result, rerender, unmount } = renderDraft();
 
     act(() => result.current.updateDraft({ content: "Edited" }));
-    act(() => result.current.setDiscarded(true));
+    rerender({ current: doc, isBeingDeleted: true });
     unmount();
     await vi.advanceTimersByTimeAsync(0);
 
@@ -174,7 +176,10 @@ describe("useDocDraft", () => {
 
     act(() => result.current.updateDraft({ title: "Release plan v2 ", tagsString: "plan, " }));
     await save(result);
-    rerender({ current: { ...doc, title: "Release plan v2", updatedAt: SAVED_AT } });
+    rerender({
+      current: { ...doc, title: "Release plan v2", updatedAt: SAVED_AT },
+      isBeingDeleted: false,
+    });
 
     expect(result.current.draft.title).toBe("Release plan v2 ");
     expect(result.current.draft.tagsString).toBe("plan, ");
@@ -186,7 +191,7 @@ describe("useDocDraft", () => {
 
     act(() => result.current.updateDraft({ content: "Second version" }));
     await save(result);
-    rerender({ current: { ...doc } });
+    rerender({ current: { ...doc }, isBeingDeleted: false });
 
     expect(result.current.draft.content).toBe("Second version");
   });
@@ -196,7 +201,7 @@ describe("useDocDraft", () => {
     const { result, rerender } = renderDraft();
 
     act(() => result.current.updateDraft({ content: "My version" }));
-    rerender({ current: remoteDoc });
+    rerender({ current: remoteDoc, isBeingDeleted: false });
     await save(result);
     expect(result.current.hasConflict).toBe(true);
     expect(mocks.updateNoteAction).not.toHaveBeenCalled();

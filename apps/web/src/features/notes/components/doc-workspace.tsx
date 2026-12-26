@@ -3,10 +3,17 @@
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { format } from "date-fns";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft01Icon, Delete02Icon, Message01Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, Link01Icon, Message01Icon } from "@hugeicons/core-free-icons";
 
+import { ActionsMenuTrigger } from "@/components/actions-menu-trigger";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -14,13 +21,12 @@ import { cn } from "@/lib/utils";
 import { useDocDraft } from "../hooks/use-doc-draft";
 import type { DocComment, Note, NoteProject } from "../types";
 import { extractHeadings } from "../utils/extract-headings";
-import { DeleteNoteDialog } from "./delete-note-dialog";
+import { DocActionDialogs, DocActionItems, type DocAction } from "./doc-actions";
 import { DocCommentsPanel } from "./doc-comments-panel";
 import { DocConflictAlert } from "./doc-conflict-alert";
 import { DocEditor, DOC_EDITOR_MODES, type DocEditorMode } from "./doc-editor";
 import { DocMetaBadges } from "./doc-meta-badges";
 import { DocMetaFields } from "./doc-meta-fields";
-import { DocSharePopover } from "./doc-share-popover";
 
 interface DocWorkspaceProps {
   doc: Note;
@@ -29,6 +35,8 @@ interface DocWorkspaceProps {
   lockedProjectId?: string;
   onBackToList?: () => void;
   onEditStart?: () => void;
+  isBeingDeleted?: boolean;
+  onDeletingChange: (docId: string, isDeleting: boolean) => void;
 }
 
 export function DocWorkspace({
@@ -38,23 +46,15 @@ export function DocWorkspace({
   lockedProjectId,
   onBackToList,
   onEditStart,
+  isBeingDeleted,
+  onDeletingChange,
 }: DocWorkspaceProps) {
   const [mode, setMode] = useState<DocEditorMode>("view");
-  const {
-    draft,
-    values,
-    updateDraft,
-    isDirty,
-    isSaving,
-    hasConflict,
-    save,
-    keepMine,
-    loadLatest,
-    setDiscarded,
-  } = useDocDraft(doc);
+  const { draft, values, updateDraft, isDirty, isSaving, hasConflict, save, keepMine, loadLatest } =
+    useDocDraft(doc, { isBeingDeleted });
   const openCommentCount = comments.filter((comment) => comment.resolvedAt === null).length;
   const [isCommentsOpen, setIsCommentsOpen] = useState(openCommentCount > 0);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [action, setAction] = useState<DocAction | null>(null);
   const visibleHeadings = useMemo(
     () => (mode === "view" || mode === "split" ? extractHeadings(draft.content) : []),
     [mode, draft.content],
@@ -176,22 +176,16 @@ export function DocWorkspace({
               ) : null}
             </Button>
 
-            <DocSharePopover doc={doc} />
-
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="ghost"
-              className="size-8 text-muted-foreground hover:text-destructive"
-              aria-label={`Delete ${doc.title}`}
-              onClick={() => setIsDeleteOpen(true)}
-            >
-              <HugeiconsIcon
-                icon={Delete02Icon}
-                strokeWidth={2}
-                className="size-4"
-              />
-            </Button>
+            <DropdownMenu>
+              <ActionsMenuTrigger label={`Actions for ${doc.title}`} />
+              <DropdownMenuContent align="end">
+                <DocActionItems
+                  Item={DropdownMenuItem}
+                  Separator={DropdownMenuSeparator}
+                  onAction={setAction}
+                />
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
 
@@ -203,6 +197,15 @@ export function DocWorkspace({
                 status={values.status}
                 projectName={projectName}
               />
+              {doc.sharedAt && doc.shareToken ? (
+                <Badge variant="secondary">
+                  <HugeiconsIcon
+                    icon={Link01Icon}
+                    strokeWidth={2}
+                  />
+                  Shared
+                </Badge>
+              ) : null}
               {values.tags.length > 0 ? (
                 <span className="font-mono text-[11px] text-muted-foreground">
                   {values.tags.map((tag) => `#${tag}`).join(" ")}
@@ -249,14 +252,12 @@ export function DocWorkspace({
         ) : null}
       </div>
 
-      {isDeleteOpen ? (
-        <DeleteNoteDialog
-          note={doc}
-          isOpen
-          onOpenChange={setIsDeleteOpen}
-          onDeletingChange={setDiscarded}
-        />
-      ) : null}
+      <DocActionDialogs
+        doc={doc}
+        action={action}
+        onClose={() => setAction(null)}
+        onDeletingChange={(isDeleting) => onDeletingChange(doc.id, isDeleting)}
+      />
     </div>
   );
 }

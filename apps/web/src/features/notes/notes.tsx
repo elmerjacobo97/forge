@@ -49,6 +49,7 @@ export function Notes({
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [prevLinkedDocId, setPrevLinkedDocId] = useState(filters.doc);
   const [mobileView, setMobileView] = useState<"list" | "doc">(filters.doc ? "doc" : "list");
+  const [deletingDocId, setDeletingDocId] = useState<string | null>(null);
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   if (filters.doc !== prevLinkedDocId) {
@@ -110,6 +111,10 @@ export function Notes({
     setMobileView("doc");
   }
 
+  function handleDeletingChange(docId: string, isDeleting: boolean) {
+    setDeletingDocId(isDeleting ? docId : null);
+  }
+
   /** Without a linked doc the newest one opens, so another update could replace the open doc. */
   function linkActiveDoc() {
     if (!activeDocId || filters.doc === activeDocId) return;
@@ -154,6 +159,7 @@ export function Notes({
               lockedProjectId={lockedProjectId}
               onNewDoc={() => setIsAddOpen(true)}
               onSelectDoc={() => setMobileView("doc")}
+              onDeletingChange={handleDeletingChange}
             />
           </div>
         </div>
@@ -173,6 +179,8 @@ export function Notes({
               lockedProjectId={lockedProjectId}
               onBackToList={() => setMobileView("list")}
               onEditStart={linkActiveDoc}
+              isBeingDeleted={deletingDocId === selectedDoc.id}
+              onDeletingChange={handleDeletingChange}
             />
           ) : (
             <div className="flex h-full min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card/40 p-8 text-center">

@@ -53,10 +53,9 @@ function ShareLinkField({ sharePath }: { sharePath: string }) {
   );
 }
 
-interface SharePopoverProps {
+interface ShareSettingsProps {
   /** Null while sharing is off. Always the saved value, so every open tab agrees. */
   sharePath: string | null;
-  triggerLabel: string;
   title: string;
   description: string;
   onEnable: (options?: { regenerate: boolean }) => Promise<ShareChange>;
@@ -65,15 +64,15 @@ interface SharePopoverProps {
   children?: ReactNode;
 }
 
-export function SharePopover({
+/** Mounted only while its popover or dialog is open, so a pending confirmation resets on close. */
+export function ShareSettings({
   sharePath,
-  triggerLabel,
   title,
   description,
   onEnable,
   onDisable,
   children,
-}: SharePopoverProps) {
+}: ShareSettingsProps) {
   const [isPending, startTransition] = useTransition();
   const [confirmRegenerate, setConfirmRegenerate] = useState(false);
   const isShared = sharePath !== null;
@@ -103,7 +102,93 @@ export function SharePopover({
   }
 
   return (
-    <Popover onOpenChange={(open) => !open && setConfirmRegenerate(false)}>
+    <>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-medium">{title}</p>
+          <p className="text-[11px] text-muted-foreground">{description}</p>
+        </div>
+        <Switch
+          checked={isShared}
+          disabled={isPending}
+          aria-label="Enable public share link"
+          onCheckedChange={handleToggle}
+        />
+      </div>
+
+      {isShared ? (
+        <div className="space-y-2.5 border-t border-border pt-3">
+          <ShareLinkField sharePath={sharePath} />
+
+          {children}
+
+          {confirmRegenerate ? (
+            <div className="space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-2.5">
+              <p className="text-[11px] text-muted-foreground">
+                Regenerating immediately invalidates the current link.
+              </p>
+              <div className="flex items-center justify-end gap-1.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={isPending}
+                  onClick={() => setConfirmRegenerate(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="destructive"
+                  disabled={isPending}
+                  onClick={handleRegenerate}
+                >
+                  Confirm regenerate
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between">
+              <a
+                href={sharePath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[11px] text-primary underline underline-offset-4 hover:opacity-80"
+              >
+                Open public view
+              </a>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="text-xs text-muted-foreground"
+                disabled={isPending}
+                onClick={() => setConfirmRegenerate(true)}
+              >
+                <HugeiconsIcon
+                  icon={RefreshIcon}
+                  strokeWidth={2}
+                  className="size-3"
+                />
+                Regenerate link
+              </Button>
+            </div>
+          )}
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+export function SharePopover({
+  triggerLabel,
+  ...settings
+}: ShareSettingsProps & { triggerLabel: string }) {
+  const isShared = settings.sharePath !== null;
+
+  return (
+    <Popover>
       <PopoverTrigger
         render={
           <Button
@@ -124,80 +209,7 @@ export function SharePopover({
         align="end"
         className="w-80 gap-3"
       >
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-medium">{title}</p>
-            <p className="text-[11px] text-muted-foreground">{description}</p>
-          </div>
-          <Switch
-            checked={isShared}
-            disabled={isPending}
-            aria-label="Enable public share link"
-            onCheckedChange={handleToggle}
-          />
-        </div>
-
-        {isShared ? (
-          <div className="space-y-2.5 border-t border-border pt-3">
-            <ShareLinkField sharePath={sharePath} />
-
-            {children}
-
-            {confirmRegenerate ? (
-              <div className="space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-2.5">
-                <p className="text-[11px] text-muted-foreground">
-                  Regenerating immediately invalidates the current link.
-                </p>
-                <div className="flex items-center justify-end gap-1.5">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    disabled={isPending}
-                    onClick={() => setConfirmRegenerate(false)}
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="destructive"
-                    disabled={isPending}
-                    onClick={handleRegenerate}
-                  >
-                    Confirm regenerate
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center justify-between">
-                <a
-                  href={sharePath}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[11px] text-primary underline underline-offset-4 hover:opacity-80"
-                >
-                  Open public view
-                </a>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  className="text-xs text-muted-foreground"
-                  disabled={isPending}
-                  onClick={() => setConfirmRegenerate(true)}
-                >
-                  <HugeiconsIcon
-                    icon={RefreshIcon}
-                    strokeWidth={2}
-                    className="size-3"
-                  />
-                  Regenerate link
-                </Button>
-              </div>
-            )}
-          </div>
-        ) : null}
+        <ShareSettings {...settings} />
       </PopoverContent>
     </Popover>
   );
