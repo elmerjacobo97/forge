@@ -25,27 +25,7 @@ const sample: AppNotification = {
 };
 
 const originalNotification = window.Notification;
-const originalLocalStorageDescriptor = Object.getOwnPropertyDescriptor(window, "localStorage");
 const originalHiddenDescriptor = Object.getOwnPropertyDescriptor(document, "hidden");
-
-function installMemoryStorage() {
-  const store = new Map<string, string>();
-  Object.defineProperty(window, "localStorage", {
-    configurable: true,
-    value: {
-      getItem: (key: string) => store.get(key) ?? null,
-      setItem: (key: string, value: string) => {
-        store.set(key, value);
-      },
-      removeItem: (key: string) => {
-        store.delete(key);
-      },
-      clear: () => {
-        store.clear();
-      },
-    },
-  });
-}
 
 function setDocumentHidden(hidden: boolean) {
   Object.defineProperty(document, "hidden", {
@@ -82,7 +62,7 @@ function createNotificationMock(permission: NotificationPermission) {
 }
 
 beforeEach(() => {
-  installMemoryStorage();
+  document.cookie = "forge_browser_alerts_muted=; max-age=0; path=/";
   setDocumentHidden(false);
 });
 
@@ -92,9 +72,6 @@ afterEach(() => {
     writable: true,
     value: originalNotification,
   });
-  if (originalLocalStorageDescriptor) {
-    Object.defineProperty(window, "localStorage", originalLocalStorageDescriptor);
-  }
   if (originalHiddenDescriptor) {
     Object.defineProperty(document, "hidden", originalHiddenDescriptor);
   }

@@ -192,6 +192,34 @@ describe("DocWorkspace", () => {
     expect(saveButton.disabled).toBe(true);
   });
 
+  it("offers to hide the docs list, and to show it again", () => {
+    const onToggleList = vi.fn();
+    const { rerender } = render(
+      <DocWorkspace
+        doc={personalNote}
+        comments={[]}
+        projects={projects}
+        onToggleList={onToggleList}
+        onDeletingChange={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Hide docs list" }));
+    expect(onToggleList).toHaveBeenCalledOnce();
+
+    rerender(
+      <DocWorkspace
+        doc={personalNote}
+        comments={[]}
+        projects={projects}
+        isListHidden
+        onToggleList={onToggleList}
+        onDeletingChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Show docs list" })).toBeTruthy();
+  });
+
   it("hides TOC when document has no headings", () => {
     render(
       <DocWorkspace

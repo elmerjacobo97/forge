@@ -1,8 +1,9 @@
+import { readCookie, writeCookie } from "@/lib/cookies";
 import type { AppNotification } from "../types";
 
 export type BrowserNotificationStatus = NotificationPermission | "unsupported";
 
-const MUTED_STORAGE_KEY = "forge:browser-notifications-muted";
+const MUTED_COOKIE = "forge_browser_alerts_muted";
 
 export function getBrowserNotificationPermission(): BrowserNotificationStatus {
   if (typeof window === "undefined" || !("Notification" in window)) {
@@ -12,25 +13,13 @@ export function getBrowserNotificationPermission(): BrowserNotificationStatus {
 }
 
 export function loadBrowserAlertsMuted(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    return window.localStorage.getItem(MUTED_STORAGE_KEY) === "1";
-  } catch {
-    return false;
-  }
+  if (typeof document === "undefined") return false;
+  return readCookie(MUTED_COOKIE) === "1";
 }
 
 export function saveBrowserAlertsMuted(muted: boolean): void {
-  if (typeof window === "undefined") return;
-  try {
-    if (muted) {
-      window.localStorage.setItem(MUTED_STORAGE_KEY, "1");
-    } else {
-      window.localStorage.removeItem(MUTED_STORAGE_KEY);
-    }
-  } catch {
-    // Storage may be unavailable in restricted contexts.
-  }
+  if (typeof document === "undefined") return;
+  writeCookie(MUTED_COOKIE, muted ? "1" : "0");
 }
 
 export async function requestBrowserNotificationPermission(): Promise<BrowserNotificationStatus> {

@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/features/auth/server";
 import { projectsService } from "@/features/dev-board/services/projects-service";
 import { ProjectDocsView } from "@/features/notes/components/project-docs-view";
 import { parseNoteFilters } from "@/features/notes/schemas/note-filters";
+import { getDocsPreferences } from "@/features/notes/services/docs-preferences-service";
 import { notesService } from "@/features/notes/services/notes-service";
 import { projectShareService } from "@/features/notes/services/project-share-service";
 import { selectDoc } from "@/features/notes/utils/select-doc";
@@ -28,9 +29,10 @@ export default async function DevBoardProjectDocsPage({
   const parsedFilters = parseNoteFilters(resolvedSearchParams);
   const filters = { ...parsedFilters, project: project.id };
 
-  const [{ docs, tags }, share] = await Promise.all([
+  const [{ docs, tags }, share, preferences] = await Promise.all([
     notesService.listDocs(filters),
     projectShareService.getShare(project.id),
+    getDocsPreferences(),
   ]);
   const { selectedDoc, comments } = await selectDoc({
     docId: filters.doc,
@@ -48,6 +50,7 @@ export default async function DevBoardProjectDocsPage({
       comments={comments}
       filters={filters}
       tags={tags}
+      preferences={preferences}
     />
   );
 }

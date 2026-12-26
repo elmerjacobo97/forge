@@ -35,6 +35,9 @@ vi.mock("@/features/notes/services/notes-service", () => ({
     listComments: mocks.listComments,
   },
 }));
+vi.mock("@/features/notes/services/docs-preferences-service", () => ({
+  getDocsPreferences: async () => ({ listHidden: "", openGroups: "" }),
+}));
 vi.mock("@/features/notes/services/project-share-service", () => ({
   projectShareService: { getShare: mocks.getShare },
 }));

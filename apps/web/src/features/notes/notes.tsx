@@ -10,11 +10,13 @@ import { cn } from "@/lib/utils";
 import { AddNoteDialog } from "./components/add-note-dialog";
 import { DocWorkspace } from "./components/doc-workspace";
 import { DocsSidebar } from "./components/docs-sidebar";
+import { useDocsListVisibility } from "./hooks/use-docs-list-visibility";
 import { useDocsRealtime } from "./hooks/use-docs-realtime";
 import type { NoteFilters } from "./schemas/note-filters";
 import type { DocComment, DocSummary, Note, NoteProject } from "./types";
 import { DOCS_VIEWPORT_HEIGHT_CLASS } from "./utils/docs-layout";
 import { getDocGroupKey } from "./utils/doc-groups";
+import type { DocsPreferences } from "./utils/docs-preferences";
 import { buildDocsQuery } from "./utils/doc-meta";
 import type { DocChange, DocCommentChange } from "./utils/docs-realtime";
 
@@ -30,6 +32,7 @@ interface NotesProps {
   projects: NoteProject[];
   lockedProjectId?: string;
   hideHeader?: boolean;
+  preferences?: DocsPreferences;
 }
 
 export function Notes({
@@ -42,6 +45,7 @@ export function Notes({
   projects,
   lockedProjectId,
   hideHeader = false,
+  preferences,
 }: NotesProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -57,7 +61,10 @@ export function Notes({
     if (filters.doc) setMobileView("doc");
   }
 
+  const { isListHidden, toggleList } = useDocsListVisibility(preferences?.listHidden);
   const activeDocId = selectedDoc?.id ?? null;
+  // Without an open doc there is no button to bring the list back, so it stays.
+  const isListCollapsed = isListHidden && selectedDoc !== null;
   const loadedDocIds = useMemo(() => new Set(docs.map((doc) => doc.id)), [docs]);
 
   useEffect(() => {
@@ -141,11 +148,17 @@ export function Notes({
         </div>
       ) : null}
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[290px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+      <div
+        className={cn(
+          "grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-rows-[minmax(0,1fr)]",
+          !isListCollapsed && "lg:grid-cols-[290px_minmax(0,1fr)]",
+        )}
+      >
         <div
           className={cn(
             "min-h-0 flex-col",
             mobileView === "doc" && selectedDoc ? "hidden lg:flex" : "flex",
+            isListCollapsed && "lg:hidden",
           )}
         >
           <div className="min-h-0 flex-1">
@@ -157,6 +170,7 @@ export function Notes({
               tags={tags}
               projects={projects}
               lockedProjectId={lockedProjectId}
+              savedOpenGroups={preferences?.openGroups}
               onNewDoc={() => setIsAddOpen(true)}
               onSelectDoc={() => setMobileView("doc")}
               onDeletingChange={handleDeletingChange}
@@ -178,6 +192,8 @@ export function Notes({
               projects={projects}
               lockedProjectId={lockedProjectId}
               onBackToList={() => setMobileView("list")}
+              isListHidden={isListCollapsed}
+              onToggleList={toggleList}
               onEditStart={linkActiveDoc}
               isBeingDeleted={deletingDocId === selectedDoc.id}
               onDeletingChange={handleDeletingChange}

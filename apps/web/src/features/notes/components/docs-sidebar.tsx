@@ -25,6 +25,7 @@ interface DocsSidebarProps {
   tags: string[];
   projects: NoteProject[];
   lockedProjectId?: string;
+  savedOpenGroups?: string;
   onNewDoc: () => void;
   onSelectDoc?: (docId: string) => void;
   onDeletingChange: (docId: string, isDeleting: boolean) => void;
@@ -38,6 +39,7 @@ export function DocsSidebar({
   tags,
   projects,
   lockedProjectId,
+  savedOpenGroups,
   onNewDoc,
   onSelectDoc,
   onDeletingChange,
@@ -45,7 +47,7 @@ export function DocsSidebar({
   const router = useRouter();
   const pathname = usePathname();
   const [isNavigating, startNavigating] = useTransition();
-  const { isGroupOpen, setGroupOpen } = useOpenDocGroups(selectedGroupKey);
+  const { isGroupOpen, setGroupOpen } = useOpenDocGroups(selectedGroupKey, savedOpenGroups);
   const [closedResultGroups, setClosedResultGroups] = useState<ReadonlySet<string>>(new Set());
 
   const applyFilters = useCallback(

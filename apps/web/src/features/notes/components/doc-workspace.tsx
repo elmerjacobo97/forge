@@ -3,7 +3,12 @@
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { format } from "date-fns";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft01Icon, Link01Icon, Message01Icon } from "@hugeicons/core-free-icons";
+import {
+  ArrowLeft01Icon,
+  Link01Icon,
+  Message01Icon,
+  SidebarLeft01Icon,
+} from "@hugeicons/core-free-icons";
 
 import { ActionsMenuTrigger } from "@/components/actions-menu-trigger";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +39,8 @@ interface DocWorkspaceProps {
   projects: NoteProject[];
   lockedProjectId?: string;
   onBackToList?: () => void;
+  isListHidden?: boolean;
+  onToggleList?: () => void;
   onEditStart?: () => void;
   isBeingDeleted?: boolean;
   onDeletingChange: (docId: string, isDeleting: boolean) => void;
@@ -45,6 +52,8 @@ export function DocWorkspace({
   projects,
   lockedProjectId,
   onBackToList,
+  isListHidden = false,
+  onToggleList,
   onEditStart,
   isBeingDeleted,
   onDeletingChange,
@@ -92,6 +101,24 @@ export function DocWorkspace({
               >
                 <HugeiconsIcon
                   icon={ArrowLeft01Icon}
+                  strokeWidth={2}
+                  className="size-4"
+                />
+              </Button>
+            ) : null}
+
+            {onToggleList ? (
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                className="hidden text-muted-foreground lg:inline-flex"
+                aria-label={isListHidden ? "Show docs list" : "Hide docs list"}
+                aria-pressed={isListHidden}
+                onClick={onToggleList}
+              >
+                <HugeiconsIcon
+                  icon={SidebarLeft01Icon}
                   strokeWidth={2}
                   className="size-4"
                 />

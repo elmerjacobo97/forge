@@ -4,6 +4,7 @@ import { Notes } from "../notes";
 import type { NoteFilters } from "../schemas/note-filters";
 import type { DocComment, DocSummary, Note, NoteProject, ProjectShare } from "../types";
 import { DOCS_VIEWPORT_HEIGHT_CLASS } from "../utils/docs-layout";
+import type { DocsPreferences } from "../utils/docs-preferences";
 import { ProjectSharePopover } from "./project-share-popover";
 
 interface ProjectDocsViewProps {
@@ -15,6 +16,7 @@ interface ProjectDocsViewProps {
   comments: DocComment[];
   filters: NoteFilters;
   tags: string[];
+  preferences: DocsPreferences;
 }
 
 export function ProjectDocsView({
@@ -26,6 +28,7 @@ export function ProjectDocsView({
   comments,
   filters,
   tags,
+  preferences,
 }: ProjectDocsViewProps) {
   return (
     <div className={cn("flex h-full min-h-0 flex-col gap-4", DOCS_VIEWPORT_HEIGHT_CLASS)}>
@@ -51,6 +54,7 @@ export function ProjectDocsView({
           projects={[project]}
           lockedProjectId={project.id}
           hideHeader
+          preferences={preferences}
         />
       </div>
     </div>

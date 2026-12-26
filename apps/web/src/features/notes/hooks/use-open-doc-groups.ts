@@ -1,53 +1,42 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import { z } from "zod";
 
-const STORAGE_KEY = "forge:open-doc-groups";
+import { getCookieValue, setCookieValue, useCookieValue } from "@/lib/hooks/use-cookie-value";
+import { OPEN_DOC_GROUPS_COOKIE } from "../utils/docs-preferences";
+
 const openGroupsSchema = z.array(z.string());
-const listeners = new Set<() => void>();
 
-/** Keeps the open groups when the browser blocks storage, such as in some private windows. */
-let currentGroups: string[] | null = null;
-
-function readOpenGroups(): string[] {
-  if (currentGroups === null) {
-    try {
-      const stored: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]");
-      currentGroups = openGroupsSchema.parse(stored);
-    } catch {
-      currentGroups = [];
-    }
+function parseOpenGroups(value: string): string[] {
+  try {
+    return openGroupsSchema.parse(JSON.parse(value));
+  } catch {
+    return [];
   }
-  return currentGroups;
 }
 
 function setGroupOpen(key: string, isOpen: boolean) {
-  const groups = readOpenGroups();
+  const groups = parseOpenGroups(getCookieValue(OPEN_DOC_GROUPS_COOKIE));
   if (groups.includes(key) === isOpen) return;
 
-  currentGroups = isOpen ? [...groups, key] : groups.filter((group) => group !== key);
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(currentGroups));
-  } catch {
-    // The open groups still last until the page is closed.
-  }
-  listeners.forEach((listener) => listener());
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => void listeners.delete(listener);
+  const nextGroups = isOpen ? [...groups, key] : groups.filter((group) => group !== key);
+  setCookieValue(OPEN_DOC_GROUPS_COOKIE, JSON.stringify(nextGroups));
 }
 
 /** Groups the user left open. Opening a doc also opens its group, so the doc is never hidden. */
-export function useOpenDocGroups(activeGroupKey: string | null) {
-  const openGroups = useSyncExternalStore(subscribe, readOpenGroups, () => null);
+export function useOpenDocGroups(activeGroupKey: string | null, savedValue = "") {
+  // The server cannot run the effect below, so its value already includes the open doc's group.
+  const serverGroups = parseOpenGroups(savedValue);
+  if (activeGroupKey && !serverGroups.includes(activeGroupKey)) serverGroups.push(activeGroupKey);
+  const openGroups = parseOpenGroups(
+    useCookieValue(OPEN_DOC_GROUPS_COOKIE, JSON.stringify(serverGroups)),
+  );
 
   useEffect(() => {
     if (activeGroupKey) setGroupOpen(activeGroupKey, true);
   }, [activeGroupKey]);
 
   function isGroupOpen(key: string): boolean {
-    return openGroups === null ? key === activeGroupKey : openGroups.includes(key);
+    return openGroups.includes(key);
   }
 
   return { isGroupOpen, setGroupOpen };
