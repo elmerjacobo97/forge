@@ -31,6 +31,7 @@ import type { CommentChange, TicketChange } from "../utils/board-realtime";
 import { ColumnView } from "./column-view";
 import { ProjectBoardHeader } from "./project-board-header";
 import { StaleMovePrompt } from "./stale-move-prompt";
+import { TicketActionsProvider, type TicketActions } from "./ticket-actions-provider";
 import { TicketCommentsDialog } from "./ticket-comments-dialog";
 import { TicketDetailDialog } from "./ticket-detail-dialog";
 import { TicketDragOverlay } from "./ticket-drag-overlay";
@@ -147,6 +148,16 @@ export function ProjectBoard({
     );
   }
 
+  const ticketActions: TicketActions = {
+    onOpen: openTicketDetail,
+    onEdit: openEditTicket,
+    onComments: setCommentsTicket,
+    onAdjust: setTimeTicket,
+    onUpdate: handleUpdate,
+    onDelete: handleDelete,
+    onMoveToColumn: (id, target) => moveToColumn(tickets, id, target),
+  };
+
   const currentDetailTicket =
     tickets.find((ticket) => ticket.id === detailTicket?.id) ?? detailTicket;
   const ticketCount = COLUMNS.reduce((total, column) => total + columns[column].total, 0);
@@ -170,28 +181,23 @@ export function ProjectBoard({
         onDragEnd={handleDragEnd}
         onDragCancel={handleDragCancel}
       >
-        <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto pb-1">
-          {COLUMNS.map((columnId) => (
-            <ColumnView
-              key={columnId}
-              columnId={columnId}
-              tickets={visibleTickets}
-              isHighlighted={overColumn === columnId}
-              onOpen={openTicketDetail}
-              onEdit={openEditTicket}
-              onComments={setCommentsTicket}
-              onAdjust={setTimeTicket}
-              onUpdate={handleUpdate}
-              onDelete={handleDelete}
-              onMoveToColumn={(id, target) => moveToColumn(tickets, id, target)}
-              onAddTicket={openNewTicket}
-              totalTickets={columns[columnId].total}
-              hasNextPage={columns[columnId].nextCursor !== null}
-              isFetchingNextPage={Boolean(loadingColumns[columnId])}
-              onLoadMore={() => void loadMore(columnId)}
-            />
-          ))}
-        </div>
+        <TicketActionsProvider actions={ticketActions}>
+          <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto pb-1">
+            {COLUMNS.map((columnId) => (
+              <ColumnView
+                key={columnId}
+                columnId={columnId}
+                tickets={visibleTickets}
+                isHighlighted={overColumn === columnId}
+                onAddTicket={openNewTicket}
+                totalTickets={columns[columnId].total}
+                hasNextPage={columns[columnId].nextCursor !== null}
+                isFetchingNextPage={Boolean(loadingColumns[columnId])}
+                onLoadMore={() => void loadMore(columnId)}
+              />
+            ))}
+          </div>
+        </TicketActionsProvider>
 
         <DragOverlay dropAnimation={null}>
           {activeTicket ? <TicketDragOverlay ticket={activeTicket} /> : null}

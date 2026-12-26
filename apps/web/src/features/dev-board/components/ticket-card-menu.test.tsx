@@ -3,7 +3,9 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 
+import { noopTicketActions } from "@/test/ticket-actions";
 import { COLUMNS, type Ticket } from "../types/board";
+import { TicketActionsProvider } from "./ticket-actions-provider";
 import { TicketCardMenu } from "./ticket-card-menu";
 
 function makeTicket(column: Ticket["column"]): Ticket {
@@ -29,20 +31,12 @@ function makeTicket(column: Ticket["column"]): Ticket {
   };
 }
 
-const noop = () => {};
-
 describe("TicketCardMenu", () => {
   it.each(COLUMNS)("offers Adjust time for a 0m ticket in %s", async (column) => {
     render(
-      <TicketCardMenu
-        ticket={makeTicket(column)}
-        onEdit={noop}
-        onComments={noop}
-        onAdjust={noop}
-        onMoveToColumn={noop}
-        onUpdate={noop}
-        onDelete={noop}
-      />,
+      <TicketActionsProvider actions={noopTicketActions}>
+        <TicketCardMenu ticket={makeTicket(column)} />
+      </TicketActionsProvider>,
     );
 
     fireEvent.mouseDown(screen.getByRole("button", { name: "Ticket actions" }), {

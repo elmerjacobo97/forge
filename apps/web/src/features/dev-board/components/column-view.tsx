@@ -18,13 +18,6 @@ interface ColumnViewProps {
   columnId: ColumnId;
   tickets: Ticket[];
   isHighlighted: boolean;
-  onOpen: (ticket: Ticket) => void;
-  onEdit: (ticket: Ticket) => void;
-  onComments: (ticket: Ticket) => void;
-  onAdjust: (ticket: Ticket) => void;
-  onUpdate: (ticket: Ticket) => void;
-  onDelete: (ticket: Ticket) => void;
-  onMoveToColumn: (id: string, column: ColumnId) => void;
   onAddTicket: () => void;
   totalTickets: number;
   hasNextPage: boolean;
@@ -36,13 +29,6 @@ export function ColumnView({
   columnId,
   tickets,
   isHighlighted,
-  onOpen,
-  onEdit,
-  onComments,
-  onAdjust,
-  onUpdate,
-  onDelete,
-  onMoveToColumn,
   onAddTicket,
   totalTickets,
   hasNextPage,
@@ -103,13 +89,6 @@ export function ColumnView({
               <TicketCard
                 key={ticket.id}
                 ticket={ticket}
-                onOpen={onOpen}
-                onEdit={onEdit}
-                onComments={onComments}
-                onAdjust={onAdjust}
-                onUpdate={onUpdate}
-                onDelete={onDelete}
-                onMoveToColumn={onMoveToColumn}
               />
             ))}
           </SortableContext>

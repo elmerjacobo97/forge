@@ -5,8 +5,10 @@ import { renderToString } from "react-dom/server";
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { DndContext } from "@dnd-kit/core";
 
+import { noopTicketActions } from "@/test/ticket-actions";
 import type { Ticket } from "../types/board";
 import { formatLocalDateTime } from "../utils/planning-dates";
+import { TicketActionsProvider } from "./ticket-actions-provider";
 import { TicketCard } from "./ticket-card";
 
 function makeTicket(overrides: Partial<Ticket> = {}): Ticket {
@@ -33,8 +35,6 @@ function makeTicket(overrides: Partial<Ticket> = {}): Ticket {
   };
 }
 
-const noop = () => {};
-
 function timerText(markup: string): string {
   return markup.match(/>(\d+:\d{2}(?::\d{2})?)</)?.[1] ?? "";
 }
@@ -42,16 +42,9 @@ function timerText(markup: string): string {
 function renderCard(ticket: Ticket): string {
   return renderToString(
     <DndContext>
-      <TicketCard
-        ticket={ticket}
-        onOpen={noop}
-        onEdit={noop}
-        onComments={noop}
-        onAdjust={noop}
-        onMoveToColumn={noop}
-        onUpdate={noop}
-        onDelete={noop}
-      />
+      <TicketActionsProvider actions={noopTicketActions}>
+        <TicketCard ticket={ticket} />
+      </TicketActionsProvider>
     </DndContext>,
   );
 }
@@ -83,16 +76,9 @@ describe("TicketCard", () => {
     const dueDate = "2026-09-29T21:29:00.000Z";
     const { container } = render(
       <DndContext>
-        <TicketCard
-          ticket={makeTicket({ startDate, dueDate, complexity: "medium" })}
-          onOpen={noop}
-          onEdit={noop}
-          onComments={noop}
-          onAdjust={noop}
-          onMoveToColumn={noop}
-          onUpdate={noop}
-          onDelete={noop}
-        />
+        <TicketActionsProvider actions={noopTicketActions}>
+          <TicketCard ticket={makeTicket({ startDate, dueDate, complexity: "medium" })} />
+        </TicketActionsProvider>
       </DndContext>,
     );
 
@@ -145,16 +131,9 @@ describe("TicketCard", () => {
     const ticket = makeTicket({ title: "Open me" });
     const { getByRole } = render(
       <DndContext>
-        <TicketCard
-          ticket={ticket}
-          onOpen={onOpen}
-          onEdit={noop}
-          onComments={noop}
-          onAdjust={noop}
-          onMoveToColumn={noop}
-          onUpdate={noop}
-          onDelete={noop}
-        />
+        <TicketActionsProvider actions={{ ...noopTicketActions, onOpen }}>
+          <TicketCard ticket={ticket} />
+        </TicketActionsProvider>
       </DndContext>,
     );
 

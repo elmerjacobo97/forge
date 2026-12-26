@@ -25,7 +25,6 @@ import { cn } from "@/lib/utils";
 import { useCopy } from "@/lib/hooks/use-copy";
 
 import {
-  type ColumnId,
   type Priority,
   type Ticket,
   COLUMN_LABELS,
@@ -35,26 +34,14 @@ import {
   PRIORITY_LABELS,
 } from "../types/board";
 import { pauseTimer, resumeTimer } from "../utils/timer";
+import { useTicketActions } from "./ticket-actions-provider";
 
 interface TicketCardMenuProps {
   ticket: Ticket;
-  onEdit: (ticket: Ticket) => void;
-  onComments: (ticket: Ticket) => void;
-  onAdjust: (ticket: Ticket) => void;
-  onMoveToColumn: (id: string, column: ColumnId) => void;
-  onUpdate: (ticket: Ticket) => void;
-  onDelete: (ticket: Ticket) => void;
 }
 
-export function TicketCardMenu({
-  ticket,
-  onEdit,
-  onComments,
-  onAdjust,
-  onMoveToColumn,
-  onUpdate,
-  onDelete,
-}: TicketCardMenuProps) {
+export function TicketCardMenu({ ticket }: TicketCardMenuProps) {
+  const { onEdit, onComments, onAdjust, onUpdate, onDelete, onMoveToColumn } = useTicketActions();
   const { copied, copy } = useCopy();
   const timerActive = isTimerColumn(ticket.column);
   const timerPaused = timerActive && ticket.isPaused;

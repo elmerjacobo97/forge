@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import { DndContext } from "@dnd-kit/core";
 
+import { noopTicketActions } from "@/test/ticket-actions";
 import type { Ticket } from "../types/board";
+import { TicketActionsProvider } from "./ticket-actions-provider";
 import { ColumnView } from "./column-view";
 
 function makeTicket(overrides: Partial<Ticket> = {}): Ticket {
@@ -38,23 +40,18 @@ function timeLabel(markup: string): string {
 function renderColumn(tickets: Ticket[]): string {
   return renderToString(
     <DndContext>
-      <ColumnView
-        columnId="in_progress"
-        tickets={tickets}
-        isHighlighted={false}
-        onOpen={noop}
-        onEdit={noop}
-        onComments={noop}
-        onAdjust={noop}
-        onUpdate={noop}
-        onDelete={noop}
-        onMoveToColumn={noop}
-        onAddTicket={noop}
-        totalTickets={tickets.length}
-        hasNextPage={false}
-        isFetchingNextPage={false}
-        onLoadMore={noop}
-      />
+      <TicketActionsProvider actions={noopTicketActions}>
+        <ColumnView
+          columnId="in_progress"
+          tickets={tickets}
+          isHighlighted={false}
+          onAddTicket={noop}
+          totalTickets={tickets.length}
+          hasNextPage={false}
+          isFetchingNextPage={false}
+          onLoadMore={noop}
+        />
+      </TicketActionsProvider>
     </DndContext>,
   );
 }

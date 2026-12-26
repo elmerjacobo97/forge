@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 import { DndContext } from "@dnd-kit/core";
 
+import { noopTicketActions } from "@/test/ticket-actions";
 import type { Ticket } from "../types/board";
+import { TicketActionsProvider } from "./ticket-actions-provider";
 import { TicketCard } from "./ticket-card";
 import { TicketDragOverlay } from "./ticket-drag-overlay";
 
@@ -30,8 +32,6 @@ const ticket: Ticket = {
   commentCount: 2,
 };
 
-const noop = () => {};
-
 function metadata(root: HTMLElement) {
   return {
     badges: root.querySelector(".mt-2.flex.flex-wrap")?.outerHTML,
@@ -46,16 +46,9 @@ describe("TicketDragOverlay", () => {
       <>
         <div data-testid="card">
           <DndContext>
-            <TicketCard
-              ticket={ticket}
-              onOpen={noop}
-              onEdit={noop}
-              onComments={noop}
-              onAdjust={noop}
-              onMoveToColumn={noop}
-              onUpdate={noop}
-              onDelete={noop}
-            />
+            <TicketActionsProvider actions={noopTicketActions}>
+              <TicketCard ticket={ticket} />
+            </TicketActionsProvider>
           </DndContext>
         </div>
         <div data-testid="overlay">

@@ -7,8 +7,9 @@ import { GripVerticalIcon } from "@hugeicons/core-free-icons";
 import { markdownToPlainText } from "@/lib/markdown-text";
 import { cn } from "@/lib/utils";
 
-import type { ColumnId, Ticket } from "../types/board";
+import type { Ticket } from "../types/board";
 import { useTicketCardState } from "../hooks/use-ticket-card-state";
+import { useTicketActions } from "./ticket-actions-provider";
 import { TicketCardMenu } from "./ticket-card-menu";
 import {
   TicketCardFooter,
@@ -19,25 +20,10 @@ import {
 
 interface TicketCardProps {
   ticket: Ticket;
-  onOpen: (ticket: Ticket) => void;
-  onEdit: (ticket: Ticket) => void;
-  onComments: (ticket: Ticket) => void;
-  onAdjust: (ticket: Ticket) => void;
-  onMoveToColumn: (id: string, column: ColumnId) => void;
-  onUpdate: (ticket: Ticket) => void;
-  onDelete: (ticket: Ticket) => void;
 }
 
-export function TicketCard({
-  ticket,
-  onOpen,
-  onEdit,
-  onComments,
-  onAdjust,
-  onMoveToColumn,
-  onUpdate,
-  onDelete,
-}: TicketCardProps) {
+export function TicketCard({ ticket }: TicketCardProps) {
+  const { onOpen } = useTicketActions();
   const sortable = useSortable({
     id: ticket.id,
   });
@@ -109,15 +95,7 @@ export function TicketCard({
           />
         </div>
 
-        <TicketCardMenu
-          ticket={ticket}
-          onEdit={onEdit}
-          onComments={onComments}
-          onAdjust={onAdjust}
-          onMoveToColumn={onMoveToColumn}
-          onUpdate={onUpdate}
-          onDelete={onDelete}
-        />
+        <TicketCardMenu ticket={ticket} />
       </div>
 
       {hasFooter && (
