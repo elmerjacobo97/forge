@@ -14,29 +14,24 @@ import {
 } from "@/components/ui/dialog";
 import { deleteNoteAction } from "../actions";
 import type { DocSummary } from "../types";
+import { useDocs } from "./docs-provider";
 
 interface DeleteNoteDialogProps {
   note: DocSummary;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  /** True once deletion starts, false again only if it fails. */
-  onDeletingChange?: (isDeleting: boolean) => void;
 }
 
-export function DeleteNoteDialog({
-  note,
-  isOpen,
-  onOpenChange,
-  onDeletingChange,
-}: DeleteNoteDialogProps) {
+export function DeleteNoteDialog({ note, isOpen, onOpenChange }: DeleteNoteDialogProps) {
+  const { setDeletingDocId } = useDocs();
   const [isDeleting, startDeleting] = useTransition();
 
   function confirmDelete() {
-    onDeletingChange?.(true);
+    setDeletingDocId(note.id);
     startDeleting(async () => {
       const result = await deleteNoteAction(note.id, note.projectId);
       if (!result.ok) {
-        onDeletingChange?.(false);
+        setDeletingDocId(null);
         toast.error(result.message);
         return;
       }

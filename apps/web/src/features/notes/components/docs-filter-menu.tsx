@@ -13,13 +13,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { NoteFilters } from "../schemas/note-filters";
-import { DOC_KINDS, DOC_STATUSES, type NoteProject } from "../types";
+import { DOC_KINDS, DOC_STATUSES } from "../types";
 import {
   countActiveDocFilters,
   DOC_KIND_LABELS,
   DOC_STATUS_LABELS,
   EMPTY_DOC_FILTERS,
 } from "../utils/doc-meta";
+import { useDocs } from "./docs-provider";
 
 const KIND_OPTIONS = [
   { value: "all", label: "All types" },
@@ -75,20 +76,11 @@ function FilterSelect({ label, value, options, onChange }: FilterSelectProps) {
 }
 
 interface DocsFilterMenuProps {
-  filters: NoteFilters;
-  tags: string[];
-  projects: NoteProject[];
-  lockedProjectId?: string;
   onChange: (patch: Partial<NoteFilters>) => void;
 }
 
-export function DocsFilterMenu({
-  filters,
-  tags,
-  projects,
-  lockedProjectId,
-  onChange,
-}: DocsFilterMenuProps) {
+export function DocsFilterMenu({ onChange }: DocsFilterMenuProps) {
+  const { filters, tags, projects, lockedProjectId } = useDocs();
   const activeCount = countActiveDocFilters(filters, lockedProjectId);
 
   return (

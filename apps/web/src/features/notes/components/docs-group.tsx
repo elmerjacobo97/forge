@@ -40,10 +40,9 @@ interface DocRowProps {
   doc: DocSummary;
   isSelected: boolean;
   onSelect: (docId: string) => void;
-  onDeletingChange: (docId: string, isDeleting: boolean) => void;
 }
 
-function DocRow({ doc, isSelected, onSelect, onDeletingChange }: DocRowProps) {
+function DocRow({ doc, isSelected, onSelect }: DocRowProps) {
   const [action, setAction] = useState<DocAction | null>(null);
   const isShared = Boolean(doc.sharedAt && doc.shareToken);
   const details = [doc.status ? DOC_STATUS_LABELS[doc.status] : null, isShared ? "Shared" : null]
@@ -69,9 +68,7 @@ function DocRow({ doc, isSelected, onSelect, onDeletingChange }: DocRowProps) {
           title={label}
           aria-label={label}
           aria-current={isSelected ? "true" : undefined}
-          className={cn(
-            "flex h-10 min-w-0 flex-1 items-center gap-2 pr-1 pl-6 text-left text-sm lg:h-8 lg:text-xs",
-          )}
+          className="flex h-10 min-w-0 flex-1 items-center gap-2 pr-1 pl-6 text-left text-sm lg:h-8 lg:text-xs"
         >
           <HugeiconsIcon
             icon={doc.status ? STATUS_ICONS[doc.status] : Note01Icon}
@@ -112,7 +109,6 @@ function DocRow({ doc, isSelected, onSelect, onDeletingChange }: DocRowProps) {
         doc={doc}
         action={action}
         onClose={() => setAction(null)}
-        onDeletingChange={(isDeleting) => onDeletingChange(doc.id, isDeleting)}
       />
     </ContextMenu>
   );
@@ -124,7 +120,6 @@ interface DocsGroupProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onSelectDoc: (docId: string) => void;
-  onDeletingChange: (docId: string, isDeleting: boolean) => void;
 }
 
 export function DocsGroup({
@@ -133,7 +128,6 @@ export function DocsGroup({
   isOpen,
   onOpenChange,
   onSelectDoc,
-  onDeletingChange,
 }: DocsGroupProps) {
   return (
     <Collapsible
@@ -160,7 +154,6 @@ export function DocsGroup({
                 doc={doc}
                 isSelected={doc.id === selectedDocId}
                 onSelect={onSelectDoc}
-                onDeletingChange={onDeletingChange}
               />
             </li>
           ))}

@@ -50,15 +50,9 @@ interface DocActionDialogsProps {
   doc: DocSummary;
   action: DocAction | null;
   onClose: () => void;
-  onDeletingChange: (isDeleting: boolean) => void;
 }
 
-export function DocActionDialogs({
-  doc,
-  action,
-  onClose,
-  onDeletingChange,
-}: DocActionDialogsProps) {
+export function DocActionDialogs({ doc, action, onClose }: DocActionDialogsProps) {
   if (action === "share") {
     return (
       <DocShareDialog
@@ -73,7 +67,6 @@ export function DocActionDialogs({
         note={doc}
         isOpen
         onOpenChange={onClose}
-        onDeletingChange={onDeletingChange}
       />
     );
   }

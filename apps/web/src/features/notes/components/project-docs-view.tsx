@@ -1,35 +1,18 @@
+import type { ReactNode } from "react";
+
 import { ProjectHeader } from "@/features/dev-board/components/project-header";
 import { cn } from "@/lib/utils";
-import { Notes } from "../notes";
-import type { NoteFilters } from "../schemas/note-filters";
-import type { DocComment, DocSummary, Note, NoteProject, ProjectShare } from "../types";
+import type { NoteProject, ProjectShare } from "../types";
 import { DOCS_VIEWPORT_HEIGHT_CLASS } from "../utils/docs-layout";
-import type { DocsPreferences } from "../utils/docs-preferences";
 import { ProjectSharePopover } from "./project-share-popover";
 
 interface ProjectDocsViewProps {
-  userId?: string;
   project: NoteProject;
   share: ProjectShare;
-  docs: DocSummary[];
-  selectedDoc: Note | null;
-  comments: DocComment[];
-  filters: NoteFilters;
-  tags: string[];
-  preferences: DocsPreferences;
+  children: ReactNode;
 }
 
-export function ProjectDocsView({
-  userId,
-  project,
-  share,
-  docs,
-  selectedDoc,
-  comments,
-  filters,
-  tags,
-  preferences,
-}: ProjectDocsViewProps) {
+export function ProjectDocsView({ project, share, children }: ProjectDocsViewProps) {
   return (
     <div className={cn("flex h-full min-h-0 flex-col gap-4", DOCS_VIEWPORT_HEIGHT_CLASS)}>
       <ProjectHeader
@@ -43,20 +26,7 @@ export function ProjectDocsView({
         }
       />
 
-      <div className="min-h-0 flex-1">
-        <Notes
-          userId={userId}
-          docs={docs}
-          selectedDoc={selectedDoc}
-          comments={comments}
-          filters={filters}
-          tags={tags}
-          projects={[project]}
-          lockedProjectId={project.id}
-          hideHeader
-          preferences={preferences}
-        />
-      </div>
+      <div className="min-h-0 flex-1">{children}</div>
     </div>
   );
 }

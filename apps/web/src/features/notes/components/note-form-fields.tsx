@@ -9,8 +9,9 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 import { NO_PROJECT, NO_STATUS, type NoteSchema } from "../schemas/note-schema";
-import { DOC_KINDS, DOC_STATUSES, type NoteProject } from "../types";
+import { DOC_KINDS, DOC_STATUSES } from "../types";
 import { DOC_KIND_LABELS, DOC_STATUS_LABELS } from "../utils/doc-meta";
+import { useDocs } from "./docs-provider";
 
 type NoteFormFieldApi = {
   name: string;
@@ -31,15 +32,9 @@ export type NoteFormApi = {
   setFieldValue?: (name: keyof NoteSchema, value: string) => void;
 };
 
-export function NoteFormFields({
-  form,
-  projects,
-  lockedProjectId,
-}: {
-  form: NoteFormApi;
-  projects: NoteProject[];
-  lockedProjectId?: string;
-}) {
+export function NoteFormFields({ form }: { form: NoteFormApi }) {
+  const { projects, lockedProjectId } = useDocs();
+
   return (
     <FieldGroup>
       <form.Field name="title">

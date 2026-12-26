@@ -36,6 +36,7 @@ vi.mock("../actions", () => ({
   deleteCommentAction: mocks.deleteCommentAction,
 }));
 
+import { renderInDocs } from "@/test/render-in-docs";
 import type { DocComment, Note, NoteProject } from "../types";
 import { DocCommentsPanel } from "./doc-comments-panel";
 import { DocShareDialog } from "./doc-share-dialog";
@@ -90,12 +91,12 @@ beforeEach(() => {
 
 describe("DocWorkspace", () => {
   it("renders Markdown with heading anchors and automatic TOC, and toggles View / Markdown / Split", () => {
-    render(
+    renderInDocs(
       <DocWorkspace
         doc={projectSpec}
         comments={[]}
-        projects={projects}
-        onDeletingChange={vi.fn()}
+        onBackToList={vi.fn()}
+        onEditStart={vi.fn()}
       />,
     );
 
@@ -118,12 +119,12 @@ describe("DocWorkspace", () => {
   });
 
   it("keeps heading ids matching the TOC links after re-rendering", () => {
-    render(
+    renderInDocs(
       <DocWorkspace
         doc={projectSpec}
         comments={[]}
-        projects={projects}
-        onDeletingChange={vi.fn()}
+        onBackToList={vi.fn()}
+        onEditStart={vi.fn()}
       />,
     );
 
@@ -137,12 +138,12 @@ describe("DocWorkspace", () => {
   });
 
   it("opens the comments panel when there are open comments and toggles it from the header", () => {
-    render(
+    renderInDocs(
       <DocWorkspace
         doc={projectSpec}
         comments={[sampleComment]}
-        projects={projects}
-        onDeletingChange={vi.fn()}
+        onBackToList={vi.fn()}
+        onEditStart={vi.fn()}
       />,
     );
 
@@ -155,12 +156,12 @@ describe("DocWorkspace", () => {
   });
 
   it("keeps the comments panel closed when every comment is resolved", () => {
-    render(
+    renderInDocs(
       <DocWorkspace
         doc={projectSpec}
         comments={[{ ...sampleComment, resolvedAt: "2026-12-18T12:00:00.000Z" }]}
-        projects={projects}
-        onDeletingChange={vi.fn()}
+        onBackToList={vi.fn()}
+        onEditStart={vi.fn()}
       />,
     );
 
@@ -169,12 +170,12 @@ describe("DocWorkspace", () => {
 
   it("enables Save only with unsaved edits and saves them", async () => {
     mocks.updateNoteAction.mockResolvedValue({ ok: true, updatedAt: "2026-12-18T10:00:00.000Z" });
-    render(
+    renderInDocs(
       <DocWorkspace
         doc={personalNote}
         comments={[]}
-        projects={projects}
-        onDeletingChange={vi.fn()}
+        onBackToList={vi.fn()}
+        onEditStart={vi.fn()}
       />,
     );
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
@@ -192,41 +193,30 @@ describe("DocWorkspace", () => {
     expect(saveButton.disabled).toBe(true);
   });
 
-  it("offers to hide the docs list, and to show it again", () => {
-    const onToggleList = vi.fn();
-    const { rerender } = render(
+  it("hides the docs list, and shows it again", () => {
+    renderInDocs(
       <DocWorkspace
         doc={personalNote}
         comments={[]}
-        projects={projects}
-        onToggleList={onToggleList}
-        onDeletingChange={vi.fn()}
+        onBackToList={vi.fn()}
+        onEditStart={vi.fn()}
       />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Hide docs list" }));
-    expect(onToggleList).toHaveBeenCalledOnce();
+    expect(document.cookie).toContain("forge_docs_list_hidden=1");
 
-    rerender(
-      <DocWorkspace
-        doc={personalNote}
-        comments={[]}
-        projects={projects}
-        isListHidden
-        onToggleList={onToggleList}
-        onDeletingChange={vi.fn()}
-      />,
-    );
-    expect(screen.getByRole("button", { name: "Show docs list" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Show docs list" }));
+    expect(screen.getByRole("button", { name: "Hide docs list" })).toBeTruthy();
   });
 
   it("hides TOC when document has no headings", () => {
-    render(
+    renderInDocs(
       <DocWorkspace
         doc={personalNote}
         comments={[]}
-        projects={projects}
-        onDeletingChange={vi.fn()}
+        onBackToList={vi.fn()}
+        onEditStart={vi.fn()}
       />,
     );
 
@@ -365,12 +355,12 @@ describe("DocCommentsPanel", () => {
 
 describe("DocWorkspace realtime prop sync", () => {
   it("syncs updated doc props when clean and preserves unsaved local edits when dirty", () => {
-    const { rerender } = render(
+    const { rerender } = renderInDocs(
       <DocWorkspace
         doc={projectSpec}
         comments={[]}
-        projects={projects}
-        onDeletingChange={vi.fn()}
+        onBackToList={vi.fn()}
+        onEditStart={vi.fn()}
       />,
     );
 
@@ -387,8 +377,8 @@ describe("DocWorkspace realtime prop sync", () => {
       <DocWorkspace
         doc={remotelyUpdated}
         comments={[]}
-        projects={projects}
-        onDeletingChange={vi.fn()}
+        onBackToList={vi.fn()}
+        onEditStart={vi.fn()}
       />,
     );
 
@@ -410,8 +400,8 @@ describe("DocWorkspace realtime prop sync", () => {
       <DocWorkspace
         doc={secondRemoteUpdate}
         comments={[]}
-        projects={projects}
-        onDeletingChange={vi.fn()}
+        onBackToList={vi.fn()}
+        onEditStart={vi.fn()}
       />,
     );
 

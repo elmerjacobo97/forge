@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -28,6 +28,7 @@ vi.mock("./actions", () => ({
   deleteCommentAction: vi.fn(),
 }));
 
+import { renderInDocs } from "@/test/render-in-docs";
 import { useDocsRealtime } from "./hooks/use-docs-realtime";
 import { Notes } from "./notes";
 import type { NoteFilters } from "./schemas/note-filters";
@@ -72,16 +73,13 @@ describe("Notes realtime", () => {
   it("refreshes with debounce on doc changes and comments for the active doc", () => {
     vi.useFakeTimers();
 
-    render(
+    renderInDocs(
       <Notes
-        userId="user-1"
         docs={[doc1]}
         selectedDoc={doc1}
         comments={[]}
-        filters={baseFilters}
-        tags={["spec"]}
-        projects={[{ id: projectId, name: "Forge" }]}
       />,
+      { filters: baseFilters, tags: ["spec"], projects: [{ id: projectId, name: "Forge" }] },
     );
 
     const handlers = vi.mocked(useDocsRealtime).mock.lastCall?.[1];
@@ -144,17 +142,18 @@ describe("Notes realtime", () => {
   it("ignores docs from other projects when lockedProjectId is set, unless the doc was already loaded", () => {
     vi.useFakeTimers();
 
-    render(
+    renderInDocs(
       <Notes
-        userId="user-1"
         docs={[doc1]}
         selectedDoc={doc1}
         comments={[]}
-        filters={{ ...baseFilters, project: projectId }}
-        tags={["spec"]}
-        projects={[{ id: projectId, name: "Forge" }]}
-        lockedProjectId={projectId}
       />,
+      {
+        filters: { ...baseFilters, project: projectId },
+        tags: ["spec"],
+        projects: [{ id: projectId, name: "Forge" }],
+        lockedProjectId: projectId,
+      },
     );
 
     const handlers = vi.mocked(useDocsRealtime).mock.lastCall?.[1];
@@ -198,14 +197,13 @@ describe("Notes realtime", () => {
 
 describe("Notes linked doc", () => {
   it("links the open doc in the URL when editing starts, keeping other params", () => {
-    render(
+    renderInDocs(
       <Notes
         docs={[doc1]}
         selectedDoc={doc1}
-        filters={baseFilters}
-        tags={[]}
-        projects={[]}
+        comments={[]}
       />,
+      { filters: baseFilters, tags: [], projects: [] },
     );
 
     fireEvent.click(screen.getByRole("button", { name: "edit" }));

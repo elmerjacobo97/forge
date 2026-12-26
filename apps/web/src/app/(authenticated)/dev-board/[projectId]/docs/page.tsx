@@ -2,7 +2,9 @@ import { notFound, redirect } from "next/navigation";
 
 import { getCurrentUser } from "@/features/auth/server";
 import { projectsService } from "@/features/dev-board/services/projects-service";
+import { DocsProvider } from "@/features/notes/components/docs-provider";
 import { ProjectDocsView } from "@/features/notes/components/project-docs-view";
+import { Notes } from "@/features/notes/notes";
 import { parseNoteFilters } from "@/features/notes/schemas/note-filters";
 import { getDocsPreferences } from "@/features/notes/services/docs-preferences-service";
 import { notesService } from "@/features/notes/services/notes-service";
@@ -40,17 +42,26 @@ export default async function DevBoardProjectDocsPage({
     projectId: project.id,
   });
 
+  const docsProject = { id: project.id, name: project.name };
+
   return (
     <ProjectDocsView
-      userId={user.id}
-      project={{ id: project.id, name: project.name }}
+      project={docsProject}
       share={share}
-      docs={docs}
-      selectedDoc={selectedDoc}
-      comments={comments}
-      filters={filters}
-      tags={tags}
-      preferences={preferences}
-    />
+    >
+      <DocsProvider
+        filters={filters}
+        tags={tags}
+        projects={[docsProject]}
+        lockedProjectId={project.id}
+        preferences={preferences}
+      >
+        <Notes
+          docs={docs}
+          selectedDoc={selectedDoc}
+          comments={comments}
+        />
+      </DocsProvider>
+    </ProjectDocsView>
   );
 }

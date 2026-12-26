@@ -8,9 +8,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { NO_PROJECT, NO_STATUS } from "../schemas/note-schema";
-import { DOC_KINDS, DOC_STATUSES, type DocKind, type NoteProject } from "../types";
+import { DOC_KINDS, DOC_STATUSES, type DocKind } from "../types";
 import type { DocDraft } from "../utils/doc-draft";
 import { DOC_KIND_LABELS, DOC_STATUS_LABELS } from "../utils/doc-meta";
+import { useDocs } from "./docs-provider";
 
 const KIND_OPTIONS = DOC_KINDS.map((kind) => ({ value: kind, label: DOC_KIND_LABELS[kind] }));
 const STATUS_OPTIONS = [
@@ -57,12 +58,12 @@ function MetaSelect({ label, value, options, onChange }: MetaSelectProps) {
 
 interface DocMetaFieldsProps {
   draft: DocDraft;
-  projects: NoteProject[];
-  isProjectLocked: boolean;
   onChange: (patch: Partial<DocDraft>) => void;
 }
 
-export function DocMetaFields({ draft, projects, isProjectLocked, onChange }: DocMetaFieldsProps) {
+export function DocMetaFields({ draft, onChange }: DocMetaFieldsProps) {
+  const { projects, lockedProjectId } = useDocs();
+
   function handleKindChange(kind: DocKind) {
     const needsStatus = kind === "spec" && draft.status === NO_STATUS;
     onChange(needsStatus ? { kind, status: "draft" } : { kind });
@@ -82,7 +83,7 @@ export function DocMetaFields({ draft, projects, isProjectLocked, onChange }: Do
         options={STATUS_OPTIONS}
         onChange={(status) => onChange({ status })}
       />
-      {!isProjectLocked ? (
+      {!lockedProjectId ? (
         <MetaSelect
           label="Document project"
           value={draft.projectId}

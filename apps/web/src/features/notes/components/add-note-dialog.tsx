@@ -14,30 +14,23 @@ import { useForm } from "@tanstack/react-form";
 import { tagsFromString } from "@/lib/tags";
 import { createNoteAction } from "../actions";
 import { NO_PROJECT, NO_STATUS, noteSchema, type NoteSchema } from "../schemas/note-schema";
-import type { DocStatus, NoteProject } from "../types";
+import type { DocStatus } from "../types";
 import { projectIdFromValue } from "../utils/note-form";
+import { useDocs } from "./docs-provider";
 import { NoteFormFields, type NoteFormApi } from "./note-form-fields";
 
 interface AddNoteDialogProps {
-  projects: NoteProject[];
-  defaultProjectId?: string;
-  lockedProjectId?: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated?: (id: string) => void;
 }
 
-export function AddNoteDialog({
-  projects,
-  defaultProjectId,
-  lockedProjectId,
-  isOpen,
-  onOpenChange,
-  onCreated,
-}: AddNoteDialogProps) {
+export function AddNoteDialog({ isOpen, onOpenChange, onCreated }: AddNoteDialogProps) {
+  const { filters, lockedProjectId } = useDocs();
   const [isSaving, startSaving] = useTransition();
 
-  const initialProject = lockedProjectId ?? defaultProjectId ?? NO_PROJECT;
+  const filteredProject = filters.project === "all" ? NO_PROJECT : filters.project;
+  const initialProject = lockedProjectId ?? filteredProject;
 
   const form = useForm({
     defaultValues: {
@@ -108,11 +101,7 @@ export function AddNoteDialog({
               form.handleSubmit();
             }}
           >
-            <NoteFormFields
-              form={form as unknown as NoteFormApi}
-              projects={projects}
-              lockedProjectId={lockedProjectId}
-            />
+            <NoteFormFields form={form as unknown as NoteFormApi} />
           </form>
         </div>
 

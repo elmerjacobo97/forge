@@ -10,44 +10,29 @@ import { Button } from "@/components/ui/button";
 import { useUrlSearch } from "@/lib/hooks/use-url-search";
 import { useOpenDocGroups } from "../hooks/use-open-doc-groups";
 import type { NoteFilters } from "../schemas/note-filters";
-import type { DocSummary, NoteProject } from "../types";
-import { groupDocs } from "../utils/doc-groups";
+import type { DocSummary } from "../types";
+import { getDocGroupKey, groupDocs } from "../utils/doc-groups";
 import { buildDocsQuery, countActiveDocFilters } from "../utils/doc-meta";
 import { DocsFilterMenu } from "./docs-filter-menu";
 import { DocsGroup } from "./docs-group";
+import { useDocs } from "./docs-provider";
 
 interface DocsSidebarProps {
   docs: DocSummary[];
-  selectedDocId: string | null;
-  /** Group of the open doc, which may be missing from a filtered list. */
-  selectedGroupKey: string | null;
-  filters: NoteFilters;
-  tags: string[];
-  projects: NoteProject[];
-  lockedProjectId?: string;
-  savedOpenGroups?: string;
+  /** The open doc, which may be missing from a filtered list. */
+  selectedDoc: DocSummary | null;
   onNewDoc: () => void;
-  onSelectDoc?: (docId: string) => void;
-  onDeletingChange: (docId: string, isDeleting: boolean) => void;
+  onSelectDoc: () => void;
 }
 
-export function DocsSidebar({
-  docs,
-  selectedDocId,
-  selectedGroupKey,
-  filters,
-  tags,
-  projects,
-  lockedProjectId,
-  savedOpenGroups,
-  onNewDoc,
-  onSelectDoc,
-  onDeletingChange,
-}: DocsSidebarProps) {
+export function DocsSidebar({ docs, selectedDoc, onNewDoc, onSelectDoc }: DocsSidebarProps) {
+  const { filters, projects, lockedProjectId } = useDocs();
   const router = useRouter();
   const pathname = usePathname();
   const [isNavigating, startNavigating] = useTransition();
-  const { isGroupOpen, setGroupOpen } = useOpenDocGroups(selectedGroupKey, savedOpenGroups);
+  const { isGroupOpen, setGroupOpen } = useOpenDocGroups(
+    selectedDoc ? getDocGroupKey(selectedDoc) : null,
+  );
   const [closedResultGroups, setClosedResultGroups] = useState<ReadonlySet<string>>(new Set());
 
   const applyFilters = useCallback(
@@ -83,7 +68,7 @@ export function DocsSidebar({
 
   function handleSelect(docId: string) {
     applyFilters({ doc: docId });
-    onSelectDoc?.(docId);
+    onSelectDoc();
   }
 
   return (
@@ -111,13 +96,7 @@ export function DocsSidebar({
             New
           </Button>
         </div>
-        <DocsFilterMenu
-          filters={filters}
-          tags={tags}
-          projects={projects}
-          lockedProjectId={lockedProjectId}
-          onChange={applyFilters}
-        />
+        <DocsFilterMenu onChange={applyFilters} />
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
@@ -139,11 +118,10 @@ export function DocsSidebar({
               <DocsGroup
                 key={group.key}
                 group={group}
-                selectedDocId={selectedDocId}
+                selectedDocId={selectedDoc?.id ?? null}
                 isOpen={isFiltered ? !closedResultGroups.has(group.key) : isGroupOpen(group.key)}
                 onOpenChange={(isOpen) => handleGroupOpenChange(group.key, isOpen)}
                 onSelectDoc={handleSelect}
-                onDeletingChange={onDeletingChange}
               />
             ))}
           </div>

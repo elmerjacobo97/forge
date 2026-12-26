@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { getCurrentUser } from "@/features/auth/server";
 import { projectsService } from "@/features/dev-board/services/projects-service";
+import { DocsProvider } from "@/features/notes/components/docs-provider";
 import { Notes } from "@/features/notes/notes";
 import { parseNoteFilters } from "@/features/notes/schemas/note-filters";
 import { getDocsPreferences } from "@/features/notes/services/docs-preferences-service";
@@ -26,15 +27,17 @@ export default async function DocsPage({
   const { selectedDoc, comments } = await selectDoc({ docId: filters.doc, docs });
 
   return (
-    <Notes
-      userId={user.id}
-      docs={docs}
-      selectedDoc={selectedDoc}
-      comments={comments}
+    <DocsProvider
       filters={filters}
-      preferences={preferences}
       tags={tags}
       projects={projects.map(({ id, name }) => ({ id, name }))}
-    />
+      preferences={preferences}
+    >
+      <Notes
+        docs={docs}
+        selectedDoc={selectedDoc}
+        comments={comments}
+      />
+    </DocsProvider>
   );
 }

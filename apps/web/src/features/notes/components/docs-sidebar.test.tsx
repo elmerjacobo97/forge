@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ replace: vi.fn() }));
@@ -16,6 +16,7 @@ vi.mock("../actions", () => ({
   disableShareAction: vi.fn(),
 }));
 
+import { renderInDocs } from "@/test/render-in-docs";
 import type { NoteFilters } from "../schemas/note-filters";
 import type { DocSummary, NoteProject } from "../types";
 import { DocsSidebar } from "./docs-sidebar";
@@ -69,17 +70,14 @@ afterEach(() => {
 
 describe("DocsSidebar", () => {
   function renderSidebar(filters: NoteFilters = baseFilters) {
-    render(
+    renderInDocs(
       <DocsSidebar
         docs={[personalNote, projectSpec]}
-        selectedDocId={projectSpec.id}
-        selectedGroupKey={projectSpec.projectId}
-        filters={filters}
-        tags={["spec", "setup"]}
-        projects={projects}
+        selectedDoc={projectSpec}
         onNewDoc={vi.fn()}
-        onDeletingChange={vi.fn()}
+        onSelectDoc={vi.fn()}
       />,
+      { filters: filters, tags: ["spec", "setup"], projects },
     );
   }
 
@@ -140,17 +138,14 @@ describe("DocsSidebar", () => {
   });
 
   it("shows an empty state when no docs match", () => {
-    render(
+    renderInDocs(
       <DocsSidebar
         docs={[]}
-        selectedDocId={null}
-        selectedGroupKey={null}
-        filters={baseFilters}
-        tags={[]}
-        projects={projects}
+        selectedDoc={null}
         onNewDoc={vi.fn()}
-        onDeletingChange={vi.fn()}
+        onSelectDoc={vi.fn()}
       />,
+      { filters: baseFilters, tags: [], projects },
     );
 
     expect(screen.getByText("No docs found")).toBeTruthy();
@@ -158,17 +153,14 @@ describe("DocsSidebar", () => {
 
   it("updates URL search params when searching", () => {
     vi.useFakeTimers();
-    render(
+    renderInDocs(
       <DocsSidebar
         docs={[projectSpec]}
-        selectedDocId={projectSpec.id}
-        selectedGroupKey={projectSpec.projectId}
-        filters={{ ...baseFilters, kind: "spec" }}
-        tags={["spec"]}
-        projects={projects}
+        selectedDoc={projectSpec}
         onNewDoc={vi.fn()}
-        onDeletingChange={vi.fn()}
+        onSelectDoc={vi.fn()}
       />,
+      { filters: { ...baseFilters, kind: "spec" }, tags: ["spec"], projects },
     );
 
     fireEvent.change(screen.getByPlaceholderText("Search docs…"), {

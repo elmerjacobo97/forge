@@ -24,7 +24,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { useDocDraft } from "../hooks/use-doc-draft";
-import type { DocComment, Note, NoteProject } from "../types";
+import { useDocsListVisibility } from "../hooks/use-docs-list-visibility";
+import type { DocComment, Note } from "../types";
 import { extractHeadings } from "../utils/extract-headings";
 import { DocActionDialogs, DocActionItems, type DocAction } from "./doc-actions";
 import { DocCommentsPanel } from "./doc-comments-panel";
@@ -32,35 +33,21 @@ import { DocConflictAlert } from "./doc-conflict-alert";
 import { DocEditor, DOC_EDITOR_MODES, type DocEditorMode } from "./doc-editor";
 import { DocMetaBadges } from "./doc-meta-badges";
 import { DocMetaFields } from "./doc-meta-fields";
+import { useDocs } from "./docs-provider";
 
 interface DocWorkspaceProps {
   doc: Note;
   comments: DocComment[];
-  projects: NoteProject[];
-  lockedProjectId?: string;
-  onBackToList?: () => void;
-  isListHidden?: boolean;
-  onToggleList?: () => void;
-  onEditStart?: () => void;
-  isBeingDeleted?: boolean;
-  onDeletingChange: (docId: string, isDeleting: boolean) => void;
+  onBackToList: () => void;
+  onEditStart: () => void;
 }
 
-export function DocWorkspace({
-  doc,
-  comments,
-  projects,
-  lockedProjectId,
-  onBackToList,
-  isListHidden = false,
-  onToggleList,
-  onEditStart,
-  isBeingDeleted,
-  onDeletingChange,
-}: DocWorkspaceProps) {
+export function DocWorkspace({ doc, comments, onBackToList, onEditStart }: DocWorkspaceProps) {
+  const { projects, deletingDocId } = useDocs();
+  const { isListHidden, toggleList } = useDocsListVisibility();
   const [mode, setMode] = useState<DocEditorMode>("view");
   const { draft, values, updateDraft, isDirty, isSaving, hasConflict, save, keepMine, loadLatest } =
-    useDocDraft(doc, { isBeingDeleted });
+    useDocDraft(doc, { isBeingDeleted: deletingDocId === doc.id });
   const openCommentCount = comments.filter((comment) => comment.resolvedAt === null).length;
   const [isCommentsOpen, setIsCommentsOpen] = useState(openCommentCount > 0);
   const [action, setAction] = useState<DocAction | null>(null);
@@ -71,7 +58,7 @@ export function DocWorkspace({
 
   function handleModeChange(nextMode: DocEditorMode) {
     setMode(nextMode);
-    if (nextMode !== "view") onEditStart?.();
+    if (nextMode !== "view") onEditStart();
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -90,40 +77,36 @@ export function DocWorkspace({
       <header className="flex flex-col gap-3 border-b border-border px-5 py-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 flex-1 basis-full items-center gap-2 sm:basis-64">
-            {onBackToList ? (
-              <Button
-                type="button"
-                size="icon-sm"
-                variant="ghost"
-                className="lg:hidden"
-                aria-label="Back to docs list"
-                onClick={onBackToList}
-              >
-                <HugeiconsIcon
-                  icon={ArrowLeft01Icon}
-                  strokeWidth={2}
-                  className="size-4"
-                />
-              </Button>
-            ) : null}
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              className="lg:hidden"
+              aria-label="Back to docs list"
+              onClick={onBackToList}
+            >
+              <HugeiconsIcon
+                icon={ArrowLeft01Icon}
+                strokeWidth={2}
+                className="size-4"
+              />
+            </Button>
 
-            {onToggleList ? (
-              <Button
-                type="button"
-                size="icon-sm"
-                variant="ghost"
-                className="hidden text-muted-foreground lg:inline-flex"
-                aria-label={isListHidden ? "Show docs list" : "Hide docs list"}
-                aria-pressed={isListHidden}
-                onClick={onToggleList}
-              >
-                <HugeiconsIcon
-                  icon={SidebarLeft01Icon}
-                  strokeWidth={2}
-                  className="size-4"
-                />
-              </Button>
-            ) : null}
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              className="hidden text-muted-foreground lg:inline-flex"
+              aria-label={isListHidden ? "Show docs list" : "Hide docs list"}
+              aria-pressed={isListHidden}
+              onClick={toggleList}
+            >
+              <HugeiconsIcon
+                icon={SidebarLeft01Icon}
+                strokeWidth={2}
+                className="size-4"
+              />
+            </Button>
 
             {mode === "view" ? (
               <h2 className="min-w-0 flex-1 truncate text-base font-semibold tracking-tight">
@@ -245,8 +228,6 @@ export function DocWorkspace({
           ) : (
             <DocMetaFields
               draft={draft}
-              projects={projects}
-              isProjectLocked={lockedProjectId !== undefined}
               onChange={updateDraft}
             />
           )}
@@ -283,7 +264,6 @@ export function DocWorkspace({
         doc={doc}
         action={action}
         onClose={() => setAction(null)}
-        onDeletingChange={(isDeleting) => onDeletingChange(doc.id, isDeleting)}
       />
     </div>
   );
