@@ -341,7 +341,12 @@ describe("DocCommentsPanel", () => {
       );
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Delete comment by Ada Lovelace" }));
+    // A click on a disabled button is dropped, so wait until resolving has settled.
+    const deleteButton = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Delete comment by Ada Lovelace",
+    });
+    await waitFor(() => expect(deleteButton.disabled).toBe(false));
+    fireEvent.click(deleteButton);
 
     await waitFor(() => {
       expect(mocks.deleteCommentAction).toHaveBeenCalledWith(
