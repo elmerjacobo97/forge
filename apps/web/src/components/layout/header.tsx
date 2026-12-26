@@ -12,29 +12,19 @@ import { Kbd } from "@/components/ui/kbd";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { signOutAction } from "@/features/auth/actions";
-import type { AuthUser } from "@/features/auth/types";
+import { useAuthUser } from "@/features/auth/components/auth-user-provider";
 import type { Project } from "@/features/dev-board/types/project";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import type { NotificationsInitialData } from "@/features/notifications/types";
-import type { ToolDef } from "@/lib/tools";
 
 interface HeaderProps {
-  tool: ToolDef;
-  path: string;
   projects: Project[];
-  user: AuthUser;
   initialNotifications: NotificationsInitialData;
   onOpenPalette: () => void;
 }
 
-export function Header({
-  tool,
-  path,
-  projects,
-  user,
-  initialNotifications,
-  onOpenPalette,
-}: HeaderProps) {
+export function Header({ projects, initialNotifications, onOpenPalette }: HeaderProps) {
+  const user = useAuthUser();
   const [isSigningOut, startSignOut] = useTransition();
   return (
     <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b border-border/60 bg-background/80 backdrop-blur-md transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
@@ -44,11 +34,7 @@ export function Header({
           orientation="vertical"
           className="mr-2 data-vertical:h-4 data-vertical:self-auto"
         />
-        <HeaderBreadcrumb
-          tool={tool}
-          path={path}
-          projects={projects}
-        />
+        <HeaderBreadcrumb projects={projects} />
       </div>
       <div className="flex shrink-0 items-center gap-1 pr-4">
         <Button

@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import {
   Breadcrumb,
@@ -11,20 +12,15 @@ import {
 } from "@/components/ui/breadcrumb";
 import type { Project } from "@/features/dev-board/types/project";
 import { findProjectByPath, getProjectSections } from "@/lib/project-navigation";
-import type { ToolDef } from "@/lib/tools";
-
-interface HeaderBreadcrumbProps {
-  tool: ToolDef;
-  path: string;
-  projects: Project[];
-}
+import { getToolByPath, tools } from "@/lib/tools";
 
 interface Crumb {
   name: string;
   path: string;
 }
 
-function buildCrumbs({ tool, path, projects }: HeaderBreadcrumbProps): Crumb[] {
+function buildCrumbs(path: string, projects: Project[]): Crumb[] {
+  const tool = getToolByPath(path) ?? tools[0];
   const project = findProjectByPath(projects, path);
   if (!project) return [tool];
 
@@ -34,8 +30,8 @@ function buildCrumbs({ tool, path, projects }: HeaderBreadcrumbProps): Crumb[] {
 }
 
 /** Small screens show only the current page. */
-export function HeaderBreadcrumb(props: HeaderBreadcrumbProps) {
-  const crumbs = buildCrumbs(props);
+export function HeaderBreadcrumb({ projects }: { projects: Project[] }) {
+  const crumbs = buildCrumbs(usePathname(), projects);
   const parents = crumbs.slice(0, -1);
   const current = crumbs[crumbs.length - 1];
 

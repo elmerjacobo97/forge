@@ -15,7 +15,6 @@ import type { AuthUser } from "@/features/auth/types";
 import type { Project } from "@/features/dev-board/types/project";
 import type { NotificationsInitialData } from "@/features/notifications/types";
 import { QuickLogDialog } from "@/features/work-log/components/quick-log-dialog";
-import { getToolByPath, tools } from "@/lib/tools";
 
 function isEditableElement(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -47,7 +46,6 @@ export function AuthenticatedShell({
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [quickLogOpen, setQuickLogOpen] = useState(false);
-  const tool = getToolByPath(pathname) ?? tools[0];
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -86,10 +84,7 @@ export function AuthenticatedShell({
           />
           <SidebarInset className="min-w-0 bg-background text-foreground">
             <Header
-              tool={tool}
-              path={pathname}
               projects={projects}
-              user={user}
               initialNotifications={initialNotifications}
               onOpenPalette={() => setPaletteOpen(true)}
             />
