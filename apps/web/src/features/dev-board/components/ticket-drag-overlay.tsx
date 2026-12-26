@@ -29,12 +29,20 @@ export function TicketDragOverlay({ ticket }: TicketDragOverlayProps) {
   return (
     <div
       className={cn(
-        "relative cursor-grabbing overflow-hidden rounded-lg border border-input/50 bg-card py-2.5 pr-2.5 pl-6 shadow-lg ring-1 ring-primary/20",
+        "relative cursor-grabbing overflow-hidden rounded-lg border border-input/50 bg-card px-3 py-2.5 shadow-lg ring-1 ring-primary/20",
         timerRunning && "border-primary/40 bg-primary/5",
       )}
     >
-      <div className="min-w-0 pr-6">
-        <p className="wrap-anywhere text-[13px] leading-snug font-medium">{ticket.title}</p>
+      <div className="min-w-0">
+        <div className="flex items-start justify-between gap-2">
+          <p className="min-w-0 flex-1 text-[13px] leading-snug font-medium wrap-anywhere">
+            {ticket.title}
+          </p>
+          <span
+            aria-hidden
+            className="-my-1 -mr-1.5 size-8 shrink-0"
+          />
+        </div>
         {ticket.description && (
           <p className="mt-1 line-clamp-2 text-xs wrap-anywhere text-muted-foreground">
             {markdownToPlainText(ticket.description)}

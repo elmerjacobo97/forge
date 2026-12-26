@@ -38,6 +38,8 @@ export function PostMenu({ post, className, onEdit, onDelete, onSetScheduled }: 
       <ActionsMenuTrigger
         label="Post actions"
         className={className}
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
       />
       <DropdownMenuContent
         align="end"

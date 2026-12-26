@@ -50,7 +50,9 @@ export function TicketCardMenu({ ticket }: TicketCardMenuProps) {
     <DropdownMenu>
       <ActionsMenuTrigger
         label="Ticket actions"
-        className="absolute top-1.5 right-1.5 z-10"
+        className="relative z-10 -my-1 -mr-1.5 shrink-0"
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
       />
       <DropdownMenuContent
         align="end"

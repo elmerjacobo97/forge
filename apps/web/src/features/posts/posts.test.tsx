@@ -155,9 +155,26 @@ describe("Posts", () => {
     renderPosts([buildPost({ status: "published" })], { params: { view: "board" } });
 
     expect(screen.queryByRole("button", { name: "Drag" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Git commands" }).className).not.toContain(
+      "cursor-grab",
+    );
     fireEvent.click(screen.getByRole("button", { name: "Post actions" }));
     await screen.findByRole("menuitem", { name: "Edit" });
     expect(screen.queryByRole("menuitem", { name: /Move to/ })).toBeNull();
+  });
+
+  it("drags movable board cards from the full card without a grip handle and isolates the menu", async () => {
+    renderPosts([idea], { params: { view: "board" } });
+
+    expect(screen.queryByRole("button", { name: "Drag" })).toBeNull();
+    const titleButton = screen.getByRole("button", { name: idea.title });
+    expect(titleButton.className).toContain("cursor-grab");
+
+    fireEvent.click(screen.getByRole("button", { name: "Post actions" }));
+    expect(screen.queryByRole("dialog", { name: idea.title })).toBeNull();
+
+    fireEvent.click(titleButton);
+    expect(await screen.findByRole("dialog", { name: idea.title })).toBeTruthy();
   });
 
   it("creates a post on the clicked day with the first account", async () => {

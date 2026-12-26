@@ -126,10 +126,10 @@ describe("TicketCard", () => {
     expect(timerText(markup)).toBe("1:05");
   });
 
-  it("opens the ticket from the card but not from the drag handle", () => {
+  it("opens the ticket from the card, does not render a grip handle, and keeps the menu isolated", () => {
     const onOpen = vi.fn();
     const ticket = makeTicket({ title: "Open me" });
-    const { getByRole } = render(
+    const { getByRole, queryByRole } = render(
       <DndContext>
         <TicketActionsProvider actions={{ ...noopTicketActions, onOpen }}>
           <TicketCard ticket={ticket} />
@@ -137,10 +137,32 @@ describe("TicketCard", () => {
       </DndContext>,
     );
 
-    fireEvent.click(getByRole("button", { name: "Drag" }));
+    expect(queryByRole("button", { name: "Drag" })).toBeNull();
+
+    fireEvent.click(getByRole("button", { name: "Ticket actions" }));
     expect(onOpen).not.toHaveBeenCalled();
 
     fireEvent.click(getByRole("button", { name: "Open me" }));
     expect(onOpen).toHaveBeenCalledWith(ticket);
+  });
+
+  it("stops pointerdown propagation on the actions trigger so opening the menu never starts a drag", () => {
+    const parentPointerDown = vi.fn();
+    const ticket = makeTicket({ title: "Draggable card" });
+    const { getByRole } = render(
+      <div onPointerDown={parentPointerDown}>
+        <DndContext>
+          <TicketActionsProvider actions={noopTicketActions}>
+            <TicketCard ticket={ticket} />
+          </TicketActionsProvider>
+        </DndContext>
+      </div>,
+    );
+
+    fireEvent.pointerDown(getByRole("button", { name: "Ticket actions" }));
+    expect(parentPointerDown).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(getByRole("button", { name: "Draggable card" }));
+    expect(parentPointerDown).toHaveBeenCalledTimes(1);
   });
 });
