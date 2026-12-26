@@ -70,9 +70,13 @@ describe("devBoardService.next", () => {
 
     expect(context.ticket?.id).toBe("high-new");
     expect(context.project).toEqual({ id: "project-1", name: "Forge" });
+    expect(hasCall(calls, "dev_board_tickets", "order", ["position", { ascending: false }])).toBe(
+      true,
+    );
     expect(hasCall(calls, "dev_board_tickets", "order", ["created_at", { ascending: false }])).toBe(
       true,
     );
+    expect(hasCall(calls, "dev_board_tickets", "order", ["id", { ascending: false }])).toBe(true);
   });
 
   it("only considers todo tickets as candidates", async () => {
@@ -634,7 +638,10 @@ describe("adjustTime", () => {
 
   it("sends add_entry with duration and optional endedAt", async () => {
     const { client, rpcCalls } = createDevBoardMockClient({
-      rpc: () => ({ data: ticketRow({ id: "ticket-1", total_elapsed_ms: 2_700_000 }), error: null }),
+      rpc: () => ({
+        data: ticketRow({ id: "ticket-1", total_elapsed_ms: 2_700_000 }),
+        error: null,
+      }),
     });
     const service = createDevBoardService({ client });
 

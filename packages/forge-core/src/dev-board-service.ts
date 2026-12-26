@@ -189,7 +189,9 @@ export function createDevBoardService({ client }: DevBoardServiceDeps) {
           "id,project_id,title,description,column_id,position,priority,created_at,timer_started_at,total_elapsed_ms,is_paused,last_moved_at,branch,pr_url,responsible_name,start_date,due_date,complexity",
         )
         .eq("column_id", column)
+        .order("position", { ascending: false })
         .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
         .range(from, from + 100 - 1);
       if (projectId) query = query.eq("project_id", projectId);
 
@@ -278,7 +280,9 @@ export function createDevBoardService({ client }: DevBoardServiceDeps) {
             "id,project_id,title,description,column_id,position,priority,created_at,timer_started_at,total_elapsed_ms,is_paused,last_moved_at,branch,pr_url,responsible_name,start_date,due_date,complexity",
           )
           .eq("project_id", projectId)
+          .order("position", { ascending: false })
           .order("created_at", { ascending: false })
+          .order("id", { ascending: false })
           .range(from, from + 100 - 1);
         if (column) query = query.eq("column_id", column);
 

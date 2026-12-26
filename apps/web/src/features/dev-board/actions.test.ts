@@ -9,6 +9,7 @@ vi.mock("next/cache", () => ({ revalidatePath }));
 const createComment = vi.hoisted(() => vi.fn());
 const createTicket = vi.hoisted(() => vi.fn());
 const updateTicket = vi.hoisted(() => vi.fn());
+const moveTicket = vi.hoisted(() => vi.fn());
 const deleteTicket = vi.hoisted(() => vi.fn());
 const adjustTicketTime = vi.hoisted(() => vi.fn());
 const lastTimeEntry = vi.hoisted(() => vi.fn());
@@ -21,6 +22,7 @@ vi.mock("./services/dev-board-service", () => ({
     createComment,
     createTicket,
     updateTicket,
+    moveTicket,
     deleteTicket,
     adjustTicketTime,
     lastTimeEntry,
@@ -40,6 +42,7 @@ import {
   deleteTicketAction,
   getLastTimeEntryAction,
   getTimeEntriesAction,
+  moveTicketAction,
   updateProjectAction,
   updateTicketAction,
 } from "./actions";
@@ -255,6 +258,69 @@ describe("ticket planning actions", () => {
       }),
     ).resolves.toMatchObject({ ok: false });
     expect(createTicket).not.toHaveBeenCalled();
+  });
+});
+
+describe("moveTicketAction", () => {
+  const neighborId = "11111111-2222-4333-8444-555555555555";
+
+  it("requires a session", async () => {
+    getCurrentUser.mockResolvedValue(null);
+
+    await expect(moveTicketAction({ ticketId, column: "validation" })).resolves.toEqual({
+      ok: false,
+      message: "You must be signed in to move tickets.",
+    });
+    expect(moveTicket).not.toHaveBeenCalled();
+  });
+
+  it("rejects invalid ids, columns, and self-neighbor moves", async () => {
+    getCurrentUser.mockResolvedValue({ id: "user-1" });
+
+    await expect(
+      moveTicketAction({ ticketId: "bad", column: "validation" }),
+    ).resolves.toMatchObject({ ok: false });
+    await expect(moveTicketAction({ ticketId, column: "invalid" })).resolves.toMatchObject({
+      ok: false,
+    });
+    await expect(
+      moveTicketAction({ ticketId, column: "validation", aboveTicketId: ticketId }),
+    ).resolves.toMatchObject({ ok: false });
+    await expect(
+      moveTicketAction({ ticketId, column: "validation", belowTicketId: ticketId }),
+    ).resolves.toMatchObject({ ok: false });
+    expect(moveTicket).not.toHaveBeenCalled();
+  });
+
+  it("forwards valid move payloads and revalidates /today", async () => {
+    getCurrentUser.mockResolvedValue({ id: "user-1" });
+    moveTicket.mockResolvedValue(adjustedTicket);
+
+    await expect(
+      moveTicketAction({
+        ticketId,
+        column: "validation",
+        aboveTicketId: null,
+        belowTicketId: neighborId,
+      }),
+    ).resolves.toEqual({ ok: true, data: adjustedTicket });
+    expect(moveTicket).toHaveBeenCalledWith({
+      ticketId,
+      column: "validation",
+      aboveTicketId: null,
+      belowTicketId: neighborId,
+    });
+    expect(revalidatePath).toHaveBeenCalledWith("/today");
+  });
+
+  it("surfaces service failures", async () => {
+    getCurrentUser.mockResolvedValue({ id: "user-1" });
+    moveTicket.mockRejectedValue(new Error("boom"));
+
+    await expect(moveTicketAction({ ticketId, column: "validation" })).resolves.toEqual({
+      ok: false,
+      message: "boom",
+    });
   });
 });
 

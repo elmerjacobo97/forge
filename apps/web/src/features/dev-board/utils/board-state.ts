@@ -1,5 +1,6 @@
 import { COLUMNS, type ColumnId, type ColumnPage, type Ticket } from "../types/board";
 import type { TicketChange } from "./board-realtime";
+import { compareTickets } from "./tickets";
 
 export type ColumnRecord = Record<ColumnId, ColumnPage>;
 
@@ -15,13 +16,11 @@ export function toColumnRecord(pages: ColumnPage[]): ColumnRecord {
 }
 
 export function columnTickets(columns: ColumnRecord): Ticket[] {
-  return COLUMNS.flatMap((column) => columns[column].tickets).sort((a, b) =>
-    b.createdAt.localeCompare(a.createdAt),
-  );
+  return COLUMNS.flatMap((column) => columns[column].tickets).sort(compareTickets);
 }
 
 function sortTickets(tickets: Ticket[]): Ticket[] {
-  return [...tickets].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return [...tickets].sort(compareTickets);
 }
 
 export function upsertTicket(columns: ColumnRecord, ticket: Ticket): ColumnRecord {

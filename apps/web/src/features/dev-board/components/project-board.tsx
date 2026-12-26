@@ -78,7 +78,13 @@ export function ProjectBoard({
   }
 
   const { handleUpdate, handleDelete, handleCreate, handleAdjusted, commitMove, moveToColumn } =
-    useBoardMutations({ projectId: project.id, columns, setColumns, onStaleMove: setMovePrompt });
+    useBoardMutations({
+      projectId: project.id,
+      columns,
+      setColumns,
+      onStaleMove: setMovePrompt,
+      refreshBoard,
+    });
   const {
     visibleTickets,
     activeTicket,

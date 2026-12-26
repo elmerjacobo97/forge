@@ -9,6 +9,7 @@ import {
   ticketCommentSchema,
   ticketCreateSchema,
   ticketInputSchema,
+  ticketMoveSchema,
   ticketTimeAdjustSchema,
 } from "./schemas/ticket";
 import { devBoardService } from "./services/dev-board-service";
@@ -150,6 +151,25 @@ export async function updateTicketAction(input: unknown): Promise<DevBoardAction
     return { ok: true, data: ticket };
   } catch (error) {
     return failure(error, "Failed to update ticket.");
+  }
+}
+
+export async function moveTicketAction(input: unknown): Promise<DevBoardActionResult<Ticket>> {
+  if (!(await isAuthenticated())) {
+    return { ok: false, message: "You must be signed in to move tickets." };
+  }
+
+  const parsed = ticketMoveSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? "Invalid ticket move." };
+  }
+
+  try {
+    const ticket = await devBoardService.moveTicket(parsed.data);
+    revalidatePath("/today");
+    return { ok: true, data: ticket };
+  } catch (error) {
+    return failure(error, "Failed to move ticket.");
   }
 }
 

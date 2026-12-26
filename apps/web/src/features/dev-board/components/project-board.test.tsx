@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("../actions", () => ({
   createTicketAction: vi.fn(),
   deleteTicketAction: vi.fn(),
+  moveTicketAction: vi.fn(),
   updateTicketAction: vi.fn(),
 }));
 vi.mock("../hooks/use-board-realtime", () => ({ useBoardRealtime: vi.fn() }));

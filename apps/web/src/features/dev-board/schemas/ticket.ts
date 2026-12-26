@@ -143,6 +143,32 @@ export const ticketInputSchema = z
 
 export type TicketInput = z.infer<typeof ticketInputSchema>;
 
+export const ticketMoveSchema = z
+  .object({
+    ticketId: z.uuid(),
+    column: z.enum(COLUMNS),
+    aboveTicketId: z.uuid().nullable().optional(),
+    belowTicketId: z.uuid().nullable().optional(),
+  })
+  .superRefine((value, context) => {
+    if (value.aboveTicketId === value.ticketId) {
+      context.addIssue({
+        code: "custom",
+        path: ["aboveTicketId"],
+        message: "Neighbor ticket cannot be the moved ticket.",
+      });
+    }
+    if (value.belowTicketId === value.ticketId) {
+      context.addIssue({
+        code: "custom",
+        path: ["belowTicketId"],
+        message: "Neighbor ticket cannot be the moved ticket.",
+      });
+    }
+  });
+
+export type TicketMoveInput = z.infer<typeof ticketMoveSchema>;
+
 export const ticketTimeAdjustSchema = z.discriminatedUnion("action", [
   z.object({
     ticketId: z.uuid(),

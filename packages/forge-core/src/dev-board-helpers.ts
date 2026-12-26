@@ -42,15 +42,21 @@ export function stopTimer(ticket: Ticket): Ticket {
   };
 }
 
-/** Same rule as web `positionAtEnd` (column sorted desc by position). */
+/** Place a ticket at the top of a column sorted desc by position. */
+export function positionAtStart(tickets: Ticket[]): number {
+  const first = tickets[0];
+  return first ? first.position + 1024 : 0;
+}
+
+/** Place a ticket at the bottom of a column sorted desc by position. */
 export function positionAtEnd(tickets: Ticket[]): number {
   const last = tickets[tickets.length - 1];
   return last ? last.position - 1024 : 0;
 }
 
 /**
- * Move a ticket to `target` at the end of that column (append: true),
- * mirroring web `moveTicket(..., append: true)`.
+ * Move a ticket to the top of `target` by default,
+ * mirroring `move_dev_board_ticket` and web `moveTicket`.
  */
 export function applyMoveTicket(ticket: Ticket, target: ColumnId, columnTickets: Ticket[]): Ticket {
   const targetTickets = columnTickets
@@ -67,7 +73,7 @@ export function applyMoveTicket(ticket: Ticket, target: ColumnId, columnTickets:
   return {
     ...updated,
     column: target,
-    position: positionAtEnd(targetTickets),
+    position: positionAtStart(targetTickets),
     lastMovedAt: ticket.column === target ? ticket.lastMovedAt : nowISO(),
   };
 }

@@ -138,7 +138,9 @@ describe("devBoardService.fetchTicketPage", () => {
     ]);
     expect(comments.in).toHaveBeenCalledWith("ticket_id", ["ticket-1"]);
     expect(tickets.select).toHaveBeenCalledWith(TICKET_COLUMNS, { count: "exact" });
-    expect(tickets.order).toHaveBeenCalledWith("created_at", { ascending: false });
+    expect(tickets.order).toHaveBeenNthCalledWith(1, "position", { ascending: false });
+    expect(tickets.order).toHaveBeenNthCalledWith(2, "created_at", { ascending: false });
+    expect(tickets.order).toHaveBeenNthCalledWith(3, "id", { ascending: false });
     expect(tickets.range).toHaveBeenCalledWith(0, 24);
     expect(page.nextCursor).toBeNull();
     expect(page.total).toBe(1);
@@ -374,6 +376,55 @@ describe("devBoardService.updateTicket handoff", () => {
         p_pr_url: "https://github.com/acme/forge/pull/17",
       }),
     );
+  });
+});
+
+describe("devBoardService.moveTicket", () => {
+  it("moves a ticket to the top of a column when no slot is provided", async () => {
+    database.rpc.mockResolvedValue({
+      data: { ...ticketRow, column_id: "validation", position: 2048 },
+      error: null,
+    });
+
+    const moved = await devBoardService.moveTicket({
+      ticketId: "ticket-1",
+      column: "validation",
+    });
+
+    expect(database.rpc).toHaveBeenCalledWith("move_dev_board_ticket", {
+      p_ticket_id: "ticket-1",
+      p_column_id: "validation",
+    });
+    expect(moved).toMatchObject({ column: "validation", position: 2048 });
+  });
+
+  it("forwards explicit neighbor ids when reordering or dropping in a slot", async () => {
+    database.rpc.mockResolvedValue({
+      data: { ...ticketRow, column_id: "validation", position: 1536 },
+      error: null,
+    });
+
+    await devBoardService.moveTicket({
+      ticketId: "ticket-1",
+      column: "validation",
+      aboveTicketId: "ticket-above",
+      belowTicketId: "ticket-below",
+    });
+
+    expect(database.rpc).toHaveBeenCalledWith("move_dev_board_ticket", {
+      p_ticket_id: "ticket-1",
+      p_column_id: "validation",
+      p_above_ticket_id: "ticket-above",
+      p_below_ticket_id: "ticket-below",
+    });
+  });
+
+  it("surfaces RPC errors on move", async () => {
+    database.rpc.mockResolvedValue({ data: null, error: { message: "boom" } });
+
+    await expect(
+      devBoardService.moveTicket({ ticketId: "ticket-1", column: "validation" }),
+    ).rejects.toThrow("boom");
   });
 });
 

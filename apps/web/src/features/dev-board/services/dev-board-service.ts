@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { TicketInput, TicketTimeAdjustInput } from "../schemas/ticket";
+import type { TicketInput, TicketMoveInput, TicketTimeAdjustInput } from "../schemas/ticket";
 import type { TimeEntry } from "../types/analytics";
 import {
   type ColumnId,
@@ -178,7 +178,9 @@ export const devBoardService = {
       .select(TICKET_COLUMNS, { count: "exact" })
       .eq("project_id", projectId)
       .eq("column_id", column)
+      .order("position", { ascending: false })
       .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
       .range(offset, offset + TICKETS_PAGE_SIZE - 1);
     if (error) throw failure(error, "Failed to load tickets.");
     const tickets = ticketRowSchema.array().parse(data).map(toTicket);
@@ -272,6 +274,20 @@ export const devBoardService = {
       ...planningUpdateParams(ticket, previous),
     });
     if (error) throw failure(error, "Failed to update ticket.");
+    return rpcTicket(data);
+  },
+
+  async moveTicket(input: TicketMoveInput): Promise<Ticket> {
+    const supabase = await createSupabaseServerClient();
+    const params: Record<string, unknown> = {
+      p_ticket_id: input.ticketId,
+      p_column_id: input.column,
+    };
+    if (input.aboveTicketId !== undefined) params.p_above_ticket_id = input.aboveTicketId;
+    if (input.belowTicketId !== undefined) params.p_below_ticket_id = input.belowTicketId;
+
+    const { data, error } = await supabase.rpc("move_dev_board_ticket", params);
+    if (error) throw failure(error, "Failed to move ticket.");
     return rpcTicket(data);
   },
 

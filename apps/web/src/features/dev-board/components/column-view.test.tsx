@@ -70,4 +70,23 @@ describe("ColumnView", () => {
     now.mockReturnValue(Date.parse("2026-09-12T10:03:05.000Z"));
     expect(timeLabel(renderColumn([makeTicket()]))).toBe("2m");
   });
+
+  it("renders tickets ordered by position descending instead of createdAt", () => {
+    const olderHigherPos = makeTicket({
+      id: "older-top",
+      title: "Older on top",
+      position: 2048,
+      createdAt: "2026-09-01T10:00:00.000Z",
+    });
+    const newerLowerPos = makeTicket({
+      id: "newer-bottom",
+      title: "Newer below",
+      position: 1024,
+      createdAt: "2026-09-20T10:00:00.000Z",
+    });
+
+    const markup = renderColumn([newerLowerPos, olderHigherPos]);
+
+    expect(markup.indexOf("Older on top")).toBeLessThan(markup.indexOf("Newer below"));
+  });
 });

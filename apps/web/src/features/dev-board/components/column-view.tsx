@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { useClock } from "@/lib/hooks/use-clock";
 
 import { type ColumnId, type Ticket, COLUMN_LABELS } from "../types/board";
+import { compareTickets } from "../utils/tickets";
 import { computeElapsed } from "../utils/timer";
 import { TicketCard } from "./ticket-card";
 
@@ -38,10 +39,7 @@ export function ColumnView({
   const { setNodeRef } = useDroppable({ id: columnId });
 
   const colTickets = useMemo(
-    () =>
-      tickets
-        .filter((t) => t.column === columnId)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    () => tickets.filter((t) => t.column === columnId).sort(compareTickets),
     [tickets, columnId],
   );
 
@@ -82,6 +80,7 @@ export function ColumnView({
       <ScrollArea className="min-h-0 flex-1">
         <div className="flex min-h-full flex-col gap-2 p-2">
           <SortableContext
+            id={columnId}
             items={colTickets.map((t) => t.id)}
             strategy={verticalListSortingStrategy}
           >

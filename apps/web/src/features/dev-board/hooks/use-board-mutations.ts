@@ -1,12 +1,17 @@
 import { useTransition, type Dispatch, type SetStateAction } from "react";
 import { toast } from "sonner";
 
-import { createTicketAction, deleteTicketAction, updateTicketAction } from "../actions";
+import {
+  createTicketAction,
+  deleteTicketAction,
+  moveTicketAction,
+  updateTicketAction,
+} from "../actions";
 import type { TicketFormValues } from "../schemas/ticket";
 import type { ColumnId, Ticket } from "../types/board";
 import { removeTicket, restoreTicket, upsertTicket, type ColumnRecord } from "../utils/board-state";
 import { staleSessionMsForMove } from "../utils/stale-session";
-import { moveTicket } from "../utils/tickets";
+import { planTicketMove, type TicketMovePlan } from "../utils/tickets";
 
 export type MovePrompt = { ticket: Ticket; sessionMs: number };
 
@@ -15,6 +20,7 @@ interface UseBoardMutationsOptions {
   columns: ColumnRecord;
   setColumns: Dispatch<SetStateAction<ColumnRecord>>;
   onStaleMove: (prompt: MovePrompt) => void;
+  refreshBoard?: () => Promise<void>;
 }
 
 export function useBoardMutations({
@@ -22,6 +28,7 @@ export function useBoardMutations({
   columns,
   setColumns,
   onStaleMove,
+  refreshBoard,
 }: UseBoardMutationsOptions) {
   const [, startMutating] = useTransition();
 
@@ -31,15 +38,20 @@ export function useBoardMutations({
     onSaved?: (saved: Ticket) => void,
   ) {
     startMutating(async () => {
-      const result = await updateTicketAction(ticket);
-      if (!result.ok) {
-        setColumns((current) => restoreTicket(current, previous, ticket.id));
-        toast.error(result.message);
-        return;
-      }
+      try {
+        const result = await updateTicketAction(ticket);
+        if (!result.ok) {
+          setColumns((current) => restoreTicket(current, previous, ticket.id));
+          toast.error(result.message);
+          return;
+        }
 
-      setColumns((current) => upsertTicket(current, result.data));
-      onSaved?.(result.data);
+        setColumns((current) => upsertTicket(current, result.data));
+        onSaved?.(result.data);
+      } catch (error) {
+        setColumns((current) => restoreTicket(current, previous, ticket.id));
+        toast.error(error instanceof Error ? error.message : "Failed to update ticket.");
+      }
     });
   }
 
@@ -54,27 +66,36 @@ export function useBoardMutations({
     setColumns((current) => removeTicket(current, ticket));
 
     startMutating(async () => {
-      const result = await deleteTicketAction(ticket.id);
-      if (!result.ok) {
-        setColumns((current) => restoreTicket(current, previous, ticket.id));
-        toast.error(result.message);
-        return;
-      }
+      try {
+        const result = await deleteTicketAction(ticket.id);
+        if (!result.ok) {
+          setColumns((current) => restoreTicket(current, previous, ticket.id));
+          toast.error(result.message);
+          return;
+        }
 
-      toast.success("Ticket deleted.");
+        toast.success("Ticket deleted.");
+      } catch (error) {
+        setColumns((current) => restoreTicket(current, previous, ticket.id));
+        toast.error(error instanceof Error ? error.message : "Failed to delete ticket.");
+      }
     });
   }
 
   function handleCreate(values: TicketFormValues) {
     startMutating(async () => {
-      const result = await createTicketAction({ projectId, ...values });
-      if (!result.ok) {
-        toast.error(result.message);
-        return;
-      }
+      try {
+        const result = await createTicketAction({ projectId, ...values });
+        if (!result.ok) {
+          toast.error(result.message);
+          return;
+        }
 
-      setColumns((current) => upsertTicket(current, result.data));
-      toast.success("Ticket created.");
+        setColumns((current) => upsertTicket(current, result.data));
+        toast.success("Ticket created.");
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Failed to create ticket.");
+      }
     });
   }
 
@@ -82,11 +103,39 @@ export function useBoardMutations({
     setColumns((current) => upsertTicket(current, ticket));
   }
 
-  function commitMove(movedTicket: Ticket, staleSessionMs: number | null) {
+  function commitMove(plan: TicketMovePlan, staleSessionMs: number | null) {
     const previous = columns;
-    setColumns((current) => upsertTicket(current, movedTicket));
-    persistTicket(movedTicket, previous, (saved) => {
-      if (staleSessionMs !== null) onStaleMove({ ticket: saved, sessionMs: staleSessionMs });
+    setColumns((current) => upsertTicket(current, plan.ticket));
+
+    startMutating(async () => {
+      try {
+        const result = await moveTicketAction({
+          ticketId: plan.ticket.id,
+          column: plan.ticket.column,
+          ...(plan.slot
+            ? {
+                aboveTicketId: plan.slot.aboveTicketId,
+                belowTicketId: plan.slot.belowTicketId,
+              }
+            : {}),
+        });
+        if (!result.ok) {
+          setColumns((current) => restoreTicket(current, previous, plan.ticket.id));
+          toast.error(result.message);
+          return;
+        }
+
+        setColumns((current) => upsertTicket(current, result.data));
+        if (plan.needsRebalance || result.data.position !== plan.ticket.position) {
+          void refreshBoard?.();
+        }
+        if (staleSessionMs !== null) {
+          onStaleMove({ ticket: result.data, sessionMs: staleSessionMs });
+        }
+      } catch (error) {
+        setColumns((current) => restoreTicket(current, previous, plan.ticket.id));
+        toast.error(error instanceof Error ? error.message : "Failed to move ticket.");
+      }
     });
   }
 
@@ -95,7 +144,7 @@ export function useBoardMutations({
     if (!ticket) return;
 
     commitMove(
-      moveTicket(ticket, target, tickets, null, true),
+      planTicketMove(ticket, target, tickets, null),
       staleSessionMsForMove(ticket, target),
     );
   }

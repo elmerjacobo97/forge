@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   applyMoveTicket,
   positionAtEnd,
+  positionAtStart,
   resolveUpdateEventType,
   startTimer,
   stopTimer,
@@ -69,6 +70,19 @@ describe("toTicketSummary", () => {
   });
 });
 
+describe("positionAtStart", () => {
+  it("returns 0 for an empty column", () => {
+    expect(positionAtStart([])).toBe(0);
+  });
+
+  it("places above the highest position when sorted desc", () => {
+    const column = [ticket("a", "todo", 100), ticket("b", "todo", 50)].sort(
+      (a, b) => b.position - a.position,
+    );
+    expect(positionAtStart(column)).toBe(100 + 1024);
+  });
+});
+
 describe("positionAtEnd", () => {
   it("returns 0 for an empty column", () => {
     expect(positionAtEnd([])).toBe(0);
@@ -111,7 +125,7 @@ describe("startTimer / stopTimer", () => {
 });
 
 describe("applyMoveTicket", () => {
-  it("appends to the end of the destination column", () => {
+  it("places at the start of the destination column by default", () => {
     const first = ticket("first", "todo", 100);
     const second = ticket("second", "todo", 50);
     const moving = ticket("moving", "backlog", 0);
@@ -119,7 +133,7 @@ describe("applyMoveTicket", () => {
     const moved = applyMoveTicket(moving, "todo", [first, second, moving]);
 
     expect(moved.column).toBe("todo");
-    expect(moved.position).toBe(50 - 1024);
+    expect(moved.position).toBe(100 + 1024);
   });
 
   it("starts timer and updates lastMovedAt when entering in_progress", () => {
@@ -198,7 +212,7 @@ describe("applyMoveTicket", () => {
     const moved = applyMoveTicket(moving, "todo", [peer, moving]);
 
     expect(moved.lastMovedAt).toBe(moving.lastMovedAt);
-    expect(moved.position).toBe(100 - 1024);
+    expect(moved.position).toBe(100 + 1024);
   });
 });
 
